@@ -1,0 +1,40 @@
+nav > ul {
+  list-style: none;
+}
+
+/* mobile navigation */
+nav#mobile-nav {
+  display: block;
+  @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+nav#mobile-nav > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+nav#mobile-nav > img {
+  width: 50px;
+}
+
+/* desktop navigation */
+nav#desktop-nav {
+  display: none;
+  padding-inline: 1em;
+  @media (min-width: 768px) {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+nav#desktop-nav > ul {
+  display: flex;
+  gap: 1em;
+}
+
+nav#desktop-nav > img {
+  width: 50px;
+}

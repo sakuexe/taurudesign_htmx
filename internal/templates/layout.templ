@@ -1,0 +1,54 @@
+package templates
+
+css mobileNav() {
+  background-color: red;
+}
+
+templ headerComponent() {
+	<nav id="mobile-nav">
+    <img src="/static/images/td-white.svg" alt="" class="logo" />
+    <ul>
+      <li>Etusivu</li>
+      <li>Palvelut</li>
+      <li>Yhteystiedot</li>
+    </ul>
+	</nav>
+
+  <nav id="desktop-nav">
+    <img src="/static/images/td-white.svg" alt="" class="logo" />
+    <ul>
+      <li>Etusivu</li>
+      <li>Palvelut</li>
+      <li>Yhteystiedot</li>
+    </ul>
+  </nav>
+}
+
+templ footerComponent() {
+  <footer>
+    &copy; Taurudesign 2025
+  </footer>
+}
+
+templ layout(title string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ title }</title>
+			<link href="/static/css/site.css" rel="stylesheet"/>
+			<link href="/static/css/navigation.css" rel="stylesheet"/>
+			<link href="/static/css/workspreview.css" rel="stylesheet"/>
+			<script src="https://unpkg.com/htmx.org@2.0.4"></script>
+		</head>
+		<body>
+			@headerComponent()
+			<main>
+				{ children... }
+			</main>
+			@footerComponent()
+		</body>
+	</html>
+}
+

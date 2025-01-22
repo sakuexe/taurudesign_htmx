@@ -1,0 +1,58 @@
+package templates
+
+import "fmt"
+
+type Card struct {
+	Id          int
+	Header      string
+	Description string
+	Image       string
+}
+
+type IndexData struct {
+	Cards []Card
+}
+
+templ Index(data *IndexData) {
+	@layout("Home") {
+		@hero()
+		@works(&data.Cards)
+	}
+}
+
+templ hero() {
+	<section class="hero">
+		<h1>Taurudesign</h1>
+		<p>
+			Tervetuloa Taurudesign nettisivuille. Olemme erikoistuneet tekemään monenlaisia 3D-tulosteita yritysten ja
+			yksityisten ihmisten käyttöön. Meille on tärkeää että jokainen joka on kiinostunut palveluistamme, voi olla
+			yhteydessä meihin helposti sekä pienellä kynnyksellä.
+		</p>
+		<p>
+			Ota siis yhteyttä meihin ja kysy lisätietoja palveluistamme. Olemme valmiita auttamaan sinua saavuttamaan
+			3D-tulostusprojektisi tavoitteet!
+		</p>
+	</section>
+}
+
+templ works(cards *[]Card) {
+	<section class="works">
+		<div>
+			for _, card := range *cards {
+				<a href={ templ.URL(fmt.Sprintf("/work/%d", card.Id)) } class="card">
+					<div class="card-header">
+						if (card.Image != "") {
+							<img src={ card.Image } alt=""/>
+						} else {
+							<img src="/static/images/td-white.svg" alt=""/>
+						}
+					</div>
+					<div class="card-content">
+						<h3>{ card.Header }</h3>
+						<p>{ card.Description }</p>
+					</div>
+				</a>
+			}
+		</div>
+	</section>
+}
