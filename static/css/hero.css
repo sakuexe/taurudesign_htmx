@@ -3,6 +3,7 @@
   display: grid;
   place-items: center;
   position: relative;
+  overflow: clip;
 }
 
 #hero > div {
@@ -37,27 +38,40 @@
   font-size: 1.75em;
 }
 
-/* background squares (visual extras) */
-#hero .visual-square {
+/* background squares (background extras) */
+#hero .background-square {
   position: absolute;
-  width: 100px;
-  height: 100px;
+  width: 220px;
+  aspect-ratio: 1/1;
+  z-index: -1;
+  inset: 0;
+  margin: auto;
 }
 
-#hero .visual-square:nth-of-type(2) {
-  background-color: red;
-  top: 2em;
-  left: 0;
+#hero .background-square:nth-of-type(2) {
+  background: var(--color-primary-fg);
+  background: linear-gradient(
+    60deg,
+    var(--color-primary-fg) 0%, 
+    var(--color-primary-bg) 60%);
+  transform: rotate(-12deg) translate(-220px, 0px);
 }
 
-#hero .visual-square:nth-of-type(3) {
-  background-color: green;
-  bottom: 2em;
-  right: 0;
+#hero .background-square:nth-of-type(3) {
+  background: var(--color-primary-fg);
+  background: linear-gradient(
+    -30deg,
+    var(--color-primary-fg) 0%, 
+    var(--color-primary-bg) 50%);
+  transform: rotate(35deg) translate(220px, -50px) scale(1.1);
 }
 
-#hero .visual-square:nth-of-type(4) {
-  background-color: blue;
-  bottom: 50%;
-  right: 50%;
+#hero .background-square:nth-of-type(4) {
+  background: var(--color-secondary);
+  background: linear-gradient(
+    220deg,
+    var(--color-secondary) 0%, 
+    var(--color-primary-bg) 70%);
+  transform: rotate(18deg) translate(150px, -120px) scale(1.1);
+  opacity: 0.3;
 }
