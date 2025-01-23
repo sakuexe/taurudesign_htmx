@@ -1,6 +1,6 @@
 {
   # using zsh, enter the shell using: nix develop --command zsh
-  description = "Development flake for Go and Templ";
+  description = "Development flake for Go and Templ with hot reloading";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -22,6 +22,7 @@
             air # hot reload of the go server
             templ # templating engine
             # nodePackages.browser-sync # hot reload of the browser
+            # https://search.nixos.org/packages?channel=24.11&show=css-html-js-minify&from=0&size=50&sort=relevance&type=packages&query=minify+css
           ];
           shellHook = ''
             clear
