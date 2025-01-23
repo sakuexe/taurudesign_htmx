@@ -1,0 +1,24 @@
+package index
+
+import "github.com/sakuexe/taurudesign/internal/templates"
+
+templ Index() {
+	@templates.Layout("Home") {
+		@hero()
+	}
+}
+
+templ hero() {
+	<section class="hero">
+		<h1>Taurudesign</h1>
+		<p>
+			Tervetuloa Taurudesign nettisivuille. Olemme erikoistuneet tekemään monenlaisia 3D-tulosteita yritysten ja
+			yksityisten ihmisten käyttöön. Meille on tärkeää että jokainen joka on kiinostunut palveluistamme, voi olla
+			yhteydessä meihin helposti sekä pienellä kynnyksellä.
+		</p>
+		<p>
+			Ota siis yhteyttä meihin ja kysy lisätietoja palveluistamme. Olemme valmiita auttamaan sinua saavuttamaan
+			3D-tulostusprojektisi tavoitteet!
+		</p>
+	</section>
+}

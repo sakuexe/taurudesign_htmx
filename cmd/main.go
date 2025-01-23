@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"sakuexe/taurudesign/internal/handlers"
+	"github.com/sakuexe/taurudesign/internal/handlers"
 	"strconv"
 )
 
@@ -16,11 +16,7 @@ func main() {
 	router.Handle("/static/", http.StripPrefix("/static", fileServer))
 
 	router.HandleFunc("/", handlers.IndexHandler)
-
-	// testing
 	router.HandleFunc("GET /work/{id}", handlers.WorkHandler)
-	router.HandleFunc("GET /test", handlers.TodoHandler)
-	router.HandleFunc("POST /create", handlers.CreateHandler)
 
 	server := http.Server{
 		Addr:    ":" + strconv.Itoa(port),
