@@ -3,6 +3,7 @@
   --color-primary-bg: #171717;
   --color-primary-fg: #3F3F46;
   --color-secondary: #DC2626;
+  --default-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @font-face {
@@ -31,4 +32,67 @@ main {
 
 section {
   padding-inline: 2em;
+}
+
+a {
+  color: currentColor;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--color-secondary);
+  text-underline-offset: 0.2em;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: all 0.15s var(--default-timing-function);
+  }
+}
+
+a:hover {
+  color: var(--color-secondary);
+  text-underline-offset: 0.3em;
+}
+
+/* headings */
+.heading p, 
+.heading h2,
+.heading h3,
+.heading h4 {
+  margin-block: 0;
+  line-height: 1;
+}
+
+.heading p {
+  color: var(--color-secondary);
+  font-size: 1.2em;
+}
+
+.heading h2 {
+  font-size: 1.75em;
+  font-weight: 800;
+}
+
+/* buttons */
+.primary-button,
+.secondary-button {
+  text-decoration: none;
+  border: 1px solid currentColor;
+  padding: 0.5em 1em;
+  display: inline-block;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: all 0.15s var(--default-timing-function);
+  }
+}
+
+.primary-button {
+  color: var(--color-primary);
+  background-color: var(--color-secondary);
+}
+
+.secondary-button {
+  background-image: url("/static/images/grid-pattern.svg");
+  background-size: 0px;
+  background-blend-mode: darken;
+}
+
+.secondary-button:hover {
+  background-size: 12px;
+  color: var(--color-primary);
+  /*box-shadow: -4px 4px 0px var(--color-primary);*/
 }

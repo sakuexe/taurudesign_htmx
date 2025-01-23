@@ -1,33 +1,33 @@
 package templates
 
 type LayoutData struct {
-  Title string
-  HeroText HeroText
+	Title    string
+	HeroText HeroText
 }
 
 templ headerComponent() {
 	<nav>
-    <ul>
-      <li>
-        <a href="/">Etusivu</a>
-      </li>
-      <li>
-        <a href="/services">Palvelumme</a>
-      </li>
-      <li>
-        <a href="/works">Töitämme</a>
-      </li>
-      <li>
-        <a href="/contacts">Yhteystiedot</a>
-      </li>
-    </ul>
+		<ul>
+			<li>
+				<a href="/">Etusivu</a>
+			</li>
+			<li>
+				<a href="/services">Palvelumme</a>
+			</li>
+			<li>
+				<a href="/works">Töitämme</a>
+			</li>
+			<li>
+				<a href="/contacts">Yhteystiedot</a>
+			</li>
+		</ul>
 	</nav>
 }
 
 templ footerComponent() {
-  <footer>
-    &copy; Taurudesign 2025
-  </footer>
+	<footer>
+		&copy; Taurudesign 2025
+	</footer>
 }
 
 templ Layout(pageData *LayoutData) {
@@ -37,17 +37,23 @@ templ Layout(pageData *LayoutData) {
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>{ pageData.Title }</title>
+      <!-- favicon -->
+			<link rel="icon" type="image/svg+xml" href="/static/favicon.svg"/>
+			<link rel="icon" type="image/x-icon" href="/static/favicon.ico"/>
+      <!-- css -->
 			<link href="/static/css/site.css" rel="stylesheet"/>
 			<link href="/static/css/navigation.css" rel="stylesheet"/>
 			<link href="/static/css/workspreview.css" rel="stylesheet"/>
 			<link href="/static/css/hero.css" rel="stylesheet"/>
+      <!-- htmx -->
 			<script src="https://unpkg.com/htmx.org@2.0.4"></script>
+      <!-- javascript -->
 		</head>
 		<body>
-      <heading>
-      @hero(&pageData.HeroText)
-			@headerComponent()
-      </heading>
+			<heading>
+				@hero(&pageData.HeroText)
+				@headerComponent()
+			</heading>
 			<main>
 				{ children... }
 			</main>
@@ -55,4 +61,3 @@ templ Layout(pageData *LayoutData) {
 		</body>
 	</html>
 }
-

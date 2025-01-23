@@ -58,7 +58,7 @@ func Index(pageData *IndexData) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = hero().Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = aboutUs().Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -72,7 +72,7 @@ func Index(pageData *IndexData) templ.Component {
 	})
 }
 
-func hero() templ.Component {
+func aboutUs() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -93,7 +93,7 @@ func hero() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"hero\"><h1>Taurudesign</h1><p>Tervetuloa Taurudesign nettisivuille. Olemme erikoistuneet tekemään monenlaisia 3D-tulosteita yritysten ja yksityisten ihmisten käyttöön. Meille on tärkeää että jokainen joka on kiinostunut palveluistamme, voi olla yhteydessä meihin helposti sekä pienellä kynnyksellä.</p><p>Ota siis yhteyttä meihin ja kysy lisätietoja palveluistamme. Olemme valmiita auttamaan sinua saavuttamaan 3D-tulostusprojektisi tavoitteet!</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section><div class=\"heading\"><p>Miksi Taurudesign?</p><h2>3D Tulostusta moniin tarpeisiin</h2></div><p>Tarjoamme räätälöityjä ja henkilökohtaisia 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille. Olemme erikoistuneet pieniin muovitulostuksiin. <a href=\"/services#sizes\">(Katso maksimi koot)</a></p><p>Tarjoamme myös suunnittelupalveluita asiakkaille, jotka tarvitsevat apua tulostettavan kohteen suunnittelussa. Työskentelemme tiiviisti asiakkaidemme kanssa varmistaaksemme, että tulosteet täyttävät heidän tarpeensa ja odotuksensa.</p><a href=\"/services\" class=\"secondary-button\">Tutustu palveluihimme</a></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

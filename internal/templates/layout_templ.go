@@ -105,7 +105,7 @@ func Layout(pageData *LayoutData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</title><link href=\"/static/css/site.css\" rel=\"stylesheet\"><link href=\"/static/css/navigation.css\" rel=\"stylesheet\"><link href=\"/static/css/workspreview.css\" rel=\"stylesheet\"><link href=\"/static/css/hero.css\" rel=\"stylesheet\"><script src=\"https://unpkg.com/htmx.org@2.0.4\"></script></head><body><heading>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</title><!-- favicon --><link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/favicon.svg\"><link rel=\"icon\" type=\"image/x-icon\" href=\"/static/favicon.ico\"><!-- css --><link href=\"/static/css/site.css\" rel=\"stylesheet\"><link href=\"/static/css/navigation.css\" rel=\"stylesheet\"><link href=\"/static/css/workspreview.css\" rel=\"stylesheet\"><link href=\"/static/css/hero.css\" rel=\"stylesheet\"><!-- htmx --><script src=\"https://unpkg.com/htmx.org@2.0.4\"></script><!-- javascript --></head><body><heading>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

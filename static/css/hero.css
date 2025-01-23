@@ -10,7 +10,7 @@
   display: flex;
   flex-flow: column;
   gap: 1em;
-  @media (min-width: 460px) {
+  @media (min-width: 512px) {
     justify-content: center;
     align-items: center;
     flex-flow: row;
