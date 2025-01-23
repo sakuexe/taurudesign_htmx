@@ -76,9 +76,12 @@ a:hover {
 .container > .left-side:has(img),
 .container > .right-side:has(img) {
   overflow: clip;
-  /* contain size matches the height of the other element in a grid 
-  * https://stackoverflow.com/questions/48943233/how-can-you-set-the-height-of-an-outer-div-to-always-be-equal-to-a-particular-in */
-  contain: size;
+  max-height: 400px;
+  @media (min-width: 768px) {
+    /* contain size matches the height of the other element in a grid 
+    * https://stackoverflow.com/questions/48943233/how-can-you-set-the-height-of-an-outer-div-to-always-be-equal-to-a-particular-in */
+    contain: size;
+  }
 }
 
 .container > .left-side > img,
