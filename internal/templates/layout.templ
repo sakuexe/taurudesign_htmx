@@ -1,27 +1,27 @@
 package templates
 
-css mobileNav() {
-  background-color: red;
+type LayoutData struct {
+  Title string
+  HeroText HeroText
 }
 
 templ headerComponent() {
-	<nav id="mobile-nav">
-    <img src="/static/images/td-white.svg" alt="" class="logo" />
+	<nav>
     <ul>
-      <li>Etusivu</li>
-      <li>Palvelut</li>
-      <li>Yhteystiedot</li>
+      <li>
+        <a href="/">Etusivu</a>
+      </li>
+      <li>
+        <a href="/services">Palvelumme</a>
+      </li>
+      <li>
+        <a href="/works">Töitämme</a>
+      </li>
+      <li>
+        <a href="/contacts">Yhteystiedot</a>
+      </li>
     </ul>
 	</nav>
-
-  <nav id="desktop-nav">
-    <img src="/static/images/td-white.svg" alt="" class="logo" />
-    <ul>
-      <li>Etusivu</li>
-      <li>Palvelut</li>
-      <li>Yhteystiedot</li>
-    </ul>
-  </nav>
 }
 
 templ footerComponent() {
@@ -30,20 +30,24 @@ templ footerComponent() {
   </footer>
 }
 
-templ Layout(title string) {
+templ Layout(pageData *LayoutData) {
 	<!DOCTYPE html>
 	<html lang="en">
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
-			<title>{ title }</title>
+			<title>{ pageData.Title }</title>
 			<link href="/static/css/site.css" rel="stylesheet"/>
 			<link href="/static/css/navigation.css" rel="stylesheet"/>
 			<link href="/static/css/workspreview.css" rel="stylesheet"/>
+			<link href="/static/css/hero.css" rel="stylesheet"/>
 			<script src="https://unpkg.com/htmx.org@2.0.4"></script>
 		</head>
 		<body>
+      <heading>
+      @hero(&pageData.HeroText)
 			@headerComponent()
+      </heading>
 			<main>
 				{ children... }
 			</main>

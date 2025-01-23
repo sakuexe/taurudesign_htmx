@@ -2,8 +2,23 @@ package index
 
 import "github.com/sakuexe/taurudesign/internal/templates"
 
-templ Index() {
-	@templates.Layout("Home") {
+type IndexData struct {
+	Layout templates.LayoutData
+}
+
+// use a reference, so that we can change data in the original
+func (data *IndexData) New(title string, heading string, subheading string) {
+	data.Layout = templates.LayoutData{
+		Title: title,
+		HeroText: templates.HeroText{
+			Header:    heading,
+			Subheader: subheading,
+		},
+	}
+}
+
+templ Index(pageData *IndexData) {
+	@templates.Layout(&pageData.Layout) {
 		@hero()
 	}
 }

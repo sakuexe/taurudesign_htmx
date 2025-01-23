@@ -1,0 +1,21 @@
+package templates
+
+type HeroText struct {
+	Header    string
+	Subheader string
+}
+
+templ hero(text *HeroText) {
+	<section id="hero">
+		<div>
+			<img src="/static/images/td-white.svg" alt="Taurudesign logo" class="logo" width="150"/>
+			<div>
+				<p>{ text.Subheader }</p>
+				<h1>{ text.Header }</h1>
+			</div>
+		</div>
+		<div class="visual-square"></div>
+		<div class="visual-square"></div>
+		<div class="visual-square"></div>
+	</section>
+}

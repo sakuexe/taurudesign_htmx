@@ -1,0 +1,63 @@
+#hero {
+  min-height: 400px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+#hero > div {
+  display: flex;
+  flex-flow: column;
+  gap: 1em;
+  @media (min-width: 460px) {
+    justify-content: center;
+    align-items: center;
+    flex-flow: row;
+  }
+}
+
+#hero > div > img {
+  width: clamp(70px, 100%, 150px);
+}
+
+#hero > div > div {
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  max-width: max-content;
+}
+
+#hero p, #hero h1 {
+  margin-block: 0;
+  width: max-content;
+}
+
+#hero h1 {
+  line-height: 1;
+  font-size: 1.75em;
+}
+
+/* background squares (visual extras) */
+#hero .visual-square {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+}
+
+#hero .visual-square:nth-of-type(2) {
+  background-color: red;
+  top: 2em;
+  left: 0;
+}
+
+#hero .visual-square:nth-of-type(3) {
+  background-color: green;
+  bottom: 2em;
+  right: 0;
+}
+
+#hero .visual-square:nth-of-type(4) {
+  background-color: blue;
+  bottom: 50%;
+  right: 50%;
+}

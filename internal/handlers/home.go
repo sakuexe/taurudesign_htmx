@@ -4,11 +4,15 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+
 	"github.com/sakuexe/taurudesign/internal/templates/index"
 )
 
 func IndexHandler(writer http.ResponseWriter, request *http.Request) {
-	component := index.Index()
+  pageData := index.IndexData{}
+  pageData.New("Homepage", "Taurudesign Oy", "3D-tulostusta joustavasti")
+
+	component := index.Index(&pageData)
 	component.Render(request.Context(), writer)
 }
 
