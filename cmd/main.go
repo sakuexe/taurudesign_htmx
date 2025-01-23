@@ -13,10 +13,14 @@ func main() {
 	router := http.NewServeMux()
 
 	fileServer := http.FileServer(http.Dir("./static"))
-	router.Handle("/static/", http.StripPrefix("/static", fileServer))
+	router.Handle("GET /static/", http.StripPrefix("/static", fileServer))
 
-	router.HandleFunc("/", handlers.IndexHandler)
+  // handle the index page
+	router.HandleFunc("GET /{$}", handlers.IndexHandler)
 	router.HandleFunc("GET /work/{id}", handlers.WorkHandler)
+
+  // handle 404
+	router.HandleFunc("GET /", handlers.NotFoundHandler)
 
 	server := http.Server{
 		Addr:    ":" + strconv.Itoa(port),
