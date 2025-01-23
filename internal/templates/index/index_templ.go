@@ -93,7 +93,7 @@ func aboutUs() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section><div class=\"heading\"><p>Miksi Taurudesign?</p><h2>3D Tulostusta moniin tarpeisiin</h2></div><p>Tarjoamme räätälöityjä ja henkilökohtaisia 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille. Olemme erikoistuneet pieniin muovitulostuksiin. <a href=\"/services#sizes\">(Katso maksimi koot)</a></p><p>Tarjoamme myös suunnittelupalveluita asiakkaille, jotka tarvitsevat apua tulostettavan kohteen suunnittelussa. Työskentelemme tiiviisti asiakkaidemme kanssa varmistaaksemme, että tulosteet täyttävät heidän tarpeensa ja odotuksensa.</p><a href=\"/services\" class=\"secondary-button\">Tutustu palveluihimme</a></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"container\"><div class=\"left-side\"><div class=\"heading\"><p>Miksi Taurudesign?</p><h2>3D Tulostusta moniin tarpeisiin</h2></div><p>Tarjoamme räätälöityjä ja henkilökohtaisia 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille. Olemme erikoistuneet pieniin muovitulostuksiin. <a href=\"/services#sizes\">(Katso maksimi koot)</a></p><p>Tarjoamme myös suunnittelupalveluita asiakkaille, jotka tarvitsevat apua tulostettavan kohteen suunnittelussa. Työskentelemme tiiviisti asiakkaidemme kanssa varmistaaksemme, että tulosteet täyttävät heidän tarpeensa ja odotuksensa.</p><a href=\"/services\" class=\"secondary-button\">Tutustu palveluihimme</a></div><div class=\"right-side\"><img src=\"/static/images/process.jpeg\" alt=\"\"></div></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
