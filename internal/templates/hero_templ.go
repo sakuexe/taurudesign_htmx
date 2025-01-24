@@ -34,33 +34,33 @@ func hero(text *HeroText) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section id=\"hero\"><div><img src=\"/static/images/td-white.svg\" alt=\"Taurudesign logo\" class=\"logo\" width=\"150\"><div><p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section id=\"hero\" class=\"relative grid place-items-center min-h-96 overflow-clip \n    [&amp;&gt;.bg-square]:absolute [&amp;&gt;.bg-square]:w-52 [&amp;&gt;.bg-square]:aspect-square \n    [&amp;&gt;.bg-square]:-z-1 [&amp;&gt;.bg-square]:inset-0 [&amp;&gt;.bg-square]:m-auto\"><div class=\"flex flex-col gap-2 xs:justify-center xs:items-center xs:flex-row\"><img src=\"/static/images/td-white.svg\" alt=\"Taurudesign logo\" class=\"w-[clamp(70px,100%,150px)]\" width=\"150\"><div class=\"flex flex-col justify-center max-w-max leading-3\"><p class=\"w-max\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(text.Subheader)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/hero.templ`, Line: 13, Col: 23}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/hero.templ`, Line: 23, Col: 37}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</p><h1>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</p><h1 class=\"w-max font-bold text-4xl\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(text.Header)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/hero.templ`, Line: 14, Col: 21}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/hero.templ`, Line: 24, Col: 54}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</h1></div></div><div class=\"background-square\"></div><div class=\"background-square\"></div><div class=\"background-square\"></div></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</h1></div></div><div class=\"bg-square bg-primary-fg bg-linear-60 from-primary-fg to-primary-bg to-60%\n      -rotate-12 -translate-x-60 translate-y-10\"></div><div class=\"bg-square bg-primary-fg bg-linear-60 from-primary-fg to-primary-bg to-50%\n      -rotate-35 translate-x-60 translate-y-20 scale-110\"></div><div class=\"bg-square bg-primary-fg bg-linear-60 from-secondary to-primary-bg to-70%\n      rotate-[210deg] translate-x-48 -translate-y-20 scale-110 opacity-30\"></div></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

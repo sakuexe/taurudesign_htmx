@@ -1,11 +1,15 @@
 package templates
 
+import "time"
+import "strconv"
+
 type LayoutData struct {
 	Title    string
 	HeroText HeroText
 }
 
-templ headerComponent() {
+templ navigation() {
+	// css in navigation.css (because cascading is nice here)
 	<nav>
 		<ul>
 			<li>
@@ -24,9 +28,41 @@ templ headerComponent() {
 	</nav>
 }
 
-templ footerComponent() {
-	<footer>
-		&copy; Taurudesign 2025
+templ footer() {
+	<footer class="content border-t-2 border-primary-fg py-8">
+
+		<div class="space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-2 xs:mr-12">
+			<h4 class="text-secondary font-bold text-xl">Materiaalit</h4>
+			<ul>
+				<li>PVC-muovi</li>
+				<li>PBT-muovi</li>
+				<li>ABS-muovi</li>
+			</ul>
+		</div>
+
+		<div class="space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-3">
+			<h4 class="text-secondary font-bold text-xl">Yhteystiedot</h4>
+			<ul>
+				<li>Osoitteentie 21</li>
+				<li>13430 Hämeenlinna</li>
+				<li>taurudesign@gmail.com</li>
+			</ul>
+		</div>
+
+		<div class="space-y-2 col-start-2 col-span-2">
+			<h4 class="text-secondary font-bold text-xl">Taurudesign</h4>
+			<p>
+				Taurudesign tarjoaa 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille.
+				Olemme erikoistuneet pienen skaalan 3D tulostukseen muoveilla. Ota yhteyttä meihin
+				ja kysy lisätietoa palveluistamme. Olemme valmiita vastaamaan ja auttamaan sinua,
+				jotta saamme 3D-tulostus projektisi tavoitteet toteutumaan!
+			</p>
+		</div>
+
+		<div class="space-y-2 col-start-2 col-span-2 text-center opacity-75">
+			<p>&copy; Taurudesign 2022-{strconv.Itoa(time.Now().Year())}</p>
+		</div>
+
 	</footer>
 }
 
@@ -37,26 +73,26 @@ templ Layout(pageData *LayoutData) {
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>{ pageData.Title }</title>
-      <!-- favicon -->
+			<!-- favicon -->
 			<link rel="icon" type="image/svg+xml" href="/static/favicon.svg"/>
 			<link rel="icon" type="image/x-icon" href="/static/favicon.ico"/>
-      <!-- global css -->
-			<link href="/static/css/site.css" rel="stylesheet"/>
-      <!-- page specific css -->
+			<!-- global css -->
+			<link href="/static/css/tailwind.css" rel="stylesheet"/>
+			<!-- page specific css -->
 			<link href="/static/css/workspreview.css" rel="stylesheet"/>
-      <!-- htmx -->
+			<!-- htmx -->
 			<script src="https://unpkg.com/htmx.org@2.0.4"></script>
-      <!-- javascript -->
+			<!-- javascript -->
 		</head>
 		<body>
 			<heading>
 				@hero(&pageData.HeroText)
-				@headerComponent()
+				@navigation()
 			</heading>
 			<main>
 				{ children... }
 			</main>
-			@footerComponent()
+			@footer()
 		</body>
 	</html>
 }

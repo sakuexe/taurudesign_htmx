@@ -6,16 +6,35 @@ type HeroText struct {
 }
 
 templ hero(text *HeroText) {
-	<section id="hero">
-		<div>
-			<img src="/static/images/td-white.svg" alt="Taurudesign logo" class="logo" width="150"/>
-			<div>
-				<p>{ text.Subheader }</p>
-				<h1>{ text.Header }</h1>
+	<section
+		id="hero"
+		class="relative grid place-items-center min-h-96 overflow-clip 
+    [&>.bg-square]:absolute [&>.bg-square]:w-52 [&>.bg-square]:aspect-square 
+    [&>.bg-square]:-z-1 [&>.bg-square]:inset-0 [&>.bg-square]:m-auto"
+	>
+		<div class="flex flex-col gap-2 xs:justify-center xs:items-center xs:flex-row">
+			<img
+				src="/static/images/td-white.svg"
+				alt="Taurudesign logo"
+				class="w-[clamp(70px,100%,150px)]"
+				width="150"
+			/>
+			<div class="flex flex-col justify-center max-w-max leading-3">
+				<p class="w-max">{ text.Subheader }</p>
+				<h1 class="w-max font-bold text-4xl">{ text.Header }</h1>
 			</div>
 		</div>
-		<div class="background-square"></div>
-		<div class="background-square"></div>
-		<div class="background-square"></div>
+		<div
+			class="bg-square bg-primary-fg bg-linear-60 from-primary-fg to-primary-bg to-60%
+      -rotate-12 -translate-x-60 translate-y-10"
+		></div>
+		<div
+			class="bg-square bg-primary-fg bg-linear-60 from-primary-fg to-primary-bg to-50%
+      -rotate-35 translate-x-60 translate-y-20 scale-110"
+		></div>
+		<div
+			class="bg-square bg-primary-fg bg-linear-60 from-secondary to-primary-bg to-70%
+      rotate-[210deg] translate-x-48 -translate-y-20 scale-110 opacity-30"
+		></div>
 	</section>
 }

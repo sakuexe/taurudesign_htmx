@@ -24,8 +24,11 @@ templ Index(pageData *IndexData) {
 }
 
 templ aboutUs() {
-	<section class="container">
-		<div class="left-side">
+	<section class="content">
+		<div
+			class="left-side space-y-4 col-start-2 col-span-2 
+      md:col-span-1 md:col-start-2 md:mr-12"
+		>
 			<div class="heading">
 				<p>Miksi Taurudesign?</p>
 				<h2>3D Tulostusta moniin tarpeisiin</h2>
@@ -42,8 +45,15 @@ templ aboutUs() {
 			</p>
 			<a href="/services" class="secondary-button">Tutustu palveluihimme</a>
 		</div>
-    <div class="right-side">
-      <img src="/static/images/process.jpeg" alt="">
-    </div>
+		<div
+			class="right-side overflow-clip col-start-2 col-span-2 max-h-[400px] 
+      md:contain-size md:col-span-2"
+		>
+			<img
+				src="/static/images/process.jpeg"
+				alt=""
+				class="object-cover object-center w-full h-full"
+			/>
+		</div>
 	</section>
 }

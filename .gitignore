@@ -7,5 +7,5 @@ tmp/
 .*.env
 .env.*
 
-# tailwindcss standalone (while waiting for nixpkgs bump)
-tailwindcss
+# tailwindcss npm (while waiting for nixpkgs bump)
+node_modules/

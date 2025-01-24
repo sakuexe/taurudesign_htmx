@@ -1,26 +1,46 @@
 /* import other css files that are applied to every single page (global) */
 @import url("navigation.css");
-@import url("hero.css");
+@import "tailwindcss";
 
-:root {
-  --color-primary: #F5F5F5;
-  --color-primary-bg: #171717;
-  --color-primary-fg: #3F3F46;
-  --color-secondary: #DC2626;
-  --default-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+/* new theme section is the replacement for tailwind.config.js > theme */
+@theme {
+  --breakpoint-xs: 512px;
+  /*primary color*/
+  --color-primary-50: var(--color-neutral-50);
+  --color-primary-100: var(--color-neutral-100);
+  --color-primary-200: var(--color-neutral-200);
+  --color-primary-300: var(--color-neutral-300);
+  --color-primary-400: var(--color-neutral-400);
+  --color-primary-500: var(--color-neutral-500);
+  --color-primary-600: var(--color-neutral-600);
+  --color-primary-700: var(--color-neutral-700);
+  --color-primary-800: var(--color-neutral-800);
+  --color-primary-900: var(--color-neutral-900);
+  --color-primary-950: var(--color-neutral-950);
+  /*main colors*/
+  --color-primary: var(--color-primary-100);
+  --color-primary-bg: var(--color-primary-950);
+  --color-primary-fg: var(--color-primary-800);
+  /*accent color*/
+  --color-secondary-50: var(--color-red-50);
+  --color-secondary-100: var(--color-red-100);
+  --color-secondary-200: var(--color-red-200);
+  --color-secondary-300: var(--color-red-300);
+  --color-secondary-400: var(--color-red-400);
+  --color-secondary-500: var(--color-red-500);
+  --color-secondary-600: var(--color-red-600);
+  --color-secondary-700: var(--color-red-700);
+  --color-secondary-800: var(--color-red-800);
+  --color-secondary-900: var(--color-red-900);
+  --color-secondary-950: var(--color-red-950);
+  /*main colors*/
+  --color-secondary: var(--color-secondary-700);
 }
 
-@font-face {
-  font-family: inter;
-  src: url("../fonts/inter/inter_variable.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
+/* base styles */
 body {
-  background-color: var(--color-primary-bg);
-  color: var(--color-primary);
+  background-color: var(--color-primary-950);
+  color: var(--color-primary-100);
   display: flex;
   flex-direction: column;
   min-height: 90vh;
@@ -38,11 +58,12 @@ main {
 /* links */
 a {
   color: currentColor;
+  text-decoration: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: var(--color-secondary);
   text-underline-offset: 0.2em;
   @media (prefers-reduced-motion: no-preference) {
-    transition: all 0.15s var(--default-timing-function);
+    transition: all 0.15s var(--ease-in-out);
   }
 }
 
@@ -51,47 +72,15 @@ a:hover {
   text-underline-offset: 0.3em;
 }
 
-/* container */
-.container {
+/* container - super nice way of doing this */
+.content {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 3rem;
+  /* 12 columns in total */
+  grid-template-columns: 1fr 5fr 5fr 1fr;
+  gap: 3em 0;
+  max-width: 1200px;
+  margin-inline: auto;
 }
-
-.container > .left-side {
-  grid-column: 2/-2;
-  @media (min-width: 768px) {
-    grid-column: 2/7;
-  }
-}
-
-.container > .right-side {
-  grid-column: 2/-2;
-  background-color: var(--color-primary-fg);
-  @media (min-width: 768px) {
-    grid-column: 7/-1;
-  }
-}
-
-.container > .left-side:has(img),
-.container > .right-side:has(img) {
-  overflow: clip;
-  max-height: 400px;
-  @media (min-width: 768px) {
-    /* contain size matches the height of the other element in a grid 
-    * https://stackoverflow.com/questions/48943233/how-can-you-set-the-height-of-an-outer-div-to-always-be-equal-to-a-particular-in */
-    contain: size;
-  }
-}
-
-.container > .left-side > img,
-.container > .right-side > img {
-  object-fit: cover;
-  object-position: center;
-  width: 100%;
-  height: 100%;
-}
-
 
 /* headings */
 .heading p, 
