@@ -11,7 +11,8 @@ import templruntime "github.com/a-h/templ/runtime"
 import "github.com/sakuexe/taurudesign/internal/templates"
 
 type IndexData struct {
-	Layout templates.LayoutData
+	Layout       templates.LayoutData
+	BenefitCards []BenefitCard
 }
 
 // use a reference, so that we can change data in the original
@@ -62,6 +63,18 @@ func Index(pageData *IndexData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, " ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = benefits(pageData.BenefitCards).Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " <div class=\"content overflow-clip aspect-[3/1]\"><img src=\"\" alt=\"\" class=\"col-span-full w-full h-full object-cover object-center bg-primary-fg\"></div>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			return nil
 		})
 		templ_7745c5c3_Err = templates.Layout(&pageData.Layout).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
@@ -93,7 +106,7 @@ func aboutUs() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"content\"><div class=\"left-side space-y-4 col-start-2 col-span-2 \n      md:col-span-1 md:col-start-2 md:mr-12\"><div class=\"heading\"><p>Miksi Taurudesign?</p><h2>3D Tulostusta moniin tarpeisiin</h2></div><p>Tarjoamme räätälöityjä ja henkilökohtaisia 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille. Olemme erikoistuneet pieniin muovitulostuksiin. <a href=\"/services#sizes\">(Katso maksimi koot)</a></p><p>Tarjoamme myös suunnittelupalveluita asiakkaille, jotka tarvitsevat apua tulostettavan kohteen suunnittelussa. Työskentelemme tiiviisti asiakkaidemme kanssa varmistaaksemme, että tulosteet täyttävät heidän tarpeensa ja odotuksensa.</p><a href=\"/services\" class=\"secondary-button\">Tutustu palveluihimme</a></div><div class=\"right-side overflow-clip col-start-2 col-span-2 max-h-[400px] \n      md:contain-size md:col-span-2\"><img src=\"/static/images/process.jpeg\" alt=\"\" class=\"object-cover object-center w-full h-full\"></div></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<section class=\"content\"><div class=\"left-side space-y-4 col-start-2 col-span-2 \n      md:col-span-1 md:col-start-2 md:mr-12\"><div class=\"heading\"><p>Miksi Taurudesign?</p><h2>3D Tulostusta moniin tarpeisiin</h2></div><p>Tarjoamme räätälöityjä ja henkilökohtaisia 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille. Olemme erikoistuneet pieniin muovitulostuksiin. <a href=\"/services#sizes\">(Katso maksimi koot)</a></p><p>Tarjoamme myös suunnittelupalveluita asiakkaille, jotka tarvitsevat apua tulostettavan kohteen suunnittelussa. Työskentelemme tiiviisti asiakkaidemme kanssa varmistaaksemme, että tulosteet täyttävät heidän tarpeensa ja odotuksensa.</p><a href=\"/services\" class=\"secondary-button\">Tutustu palveluihimme</a></div><div class=\"right-side overflow-clip col-start-2 col-span-2 max-h-[400px] \n      md:contain-size md:col-span-2\"><img src=\"/static/images/process.jpeg\" alt=\"\" class=\"object-cover object-center w-full h-full\"></div></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

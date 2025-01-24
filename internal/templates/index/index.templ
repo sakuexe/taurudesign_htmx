@@ -3,7 +3,8 @@ package index
 import "github.com/sakuexe/taurudesign/internal/templates"
 
 type IndexData struct {
-	Layout templates.LayoutData
+	Layout       templates.LayoutData
+	BenefitCards []BenefitCard
 }
 
 // use a reference, so that we can change data in the original
@@ -20,6 +21,14 @@ func (data *IndexData) New(title string, heading string, subheading string) {
 templ Index(pageData *IndexData) {
 	@templates.Layout(&pageData.Layout) {
 		@aboutUs()
+		@benefits(pageData.BenefitCards)
+		<div class="content overflow-clip aspect-[3/1]">
+			<img
+				src=""
+				alt=""
+				class="col-span-full w-full h-full object-cover object-center bg-primary-fg"
+			/>
+		</div>
 	}
 }
 

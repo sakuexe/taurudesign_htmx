@@ -11,6 +11,25 @@ import (
 func IndexHandler(writer http.ResponseWriter, request *http.Request) {
   pageData := index.IndexData{}
   pageData.New("Homepage", "Taurudesign Oy", "3D-tulostusta joustavasti")
+  pageData.BenefitCards = []index.BenefitCard{
+    {
+      Heading: "Prototyyppien valmistus",
+      Subheading: `3D-tulostus mahdollistaa erittäin nopean sekä edullisen
+      prototyyppien valmistuksen. Tämä auttaa kehitysprosessia tekemällä 
+      testaamisesta ja suunnittelusta tehokkaampaa sekä konkreettisempaa.`,
+    },
+    {
+      Heading: "Kustannus-tehokkuus",
+      Subheading: `3D-tulostus on muita valmistustekniikkoja halvempi.
+      Tämä tekee siitä hyvän myös yksityishenkilöille, yrityksien lisäksi.`,
+    },
+    {
+      Heading: "Suunnitteluvapaus ja luovuus",
+      Subheading: `3D-tulostus mahdollistaa erittäin monimutkaisten ja 
+      uniikkien tuotteiden valmistuksen. Jos tarpeeseesi ei löydy osaa
+      tai muuta vastaavaa tuotetta, harkitse 3D-tulostusta.`,
+    },
+  }
 
 	component := index.Index(&pageData)
 	component.Render(request.Context(), writer)
