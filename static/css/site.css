@@ -78,22 +78,18 @@ a:hover {
 }
 
 /* headings */
-.heading p, 
-.heading h2,
-.heading h3,
-.heading h4 {
-  margin-block: 0;
-  line-height: 1;
+.heading {
+  line-height: 1.125;
+}
+
+.heading h2 {
+  font-size: 2em;
+  font-weight: 800;
 }
 
 .heading p {
   color: var(--color-secondary);
   font-size: 1.2em;
-}
-
-.heading h2 {
-  font-size: 1.75em;
-  font-weight: 800;
 }
 
 /* buttons */
