@@ -9,3 +9,4 @@ to make some functionality work smoother.
 - [Go](https://go.dev/) - Programming language
 - [htmx](https://htmx.org/) - Frontend library
 - [Templ](https://templ.guide/) - Templating engine
+- [Tailwind](https://tailwindcss.com/) - CSS framework (v4)
