@@ -1,1 +1,8 @@
+# binary folders
+build/
 tmp/
+
+# env files
+.env
+.*.env
+.env.*
