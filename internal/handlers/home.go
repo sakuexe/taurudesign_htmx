@@ -6,11 +6,12 @@ import (
 	"net/http"
 
 	"github.com/sakuexe/taurudesign/internal/templates/index"
+	"github.com/sakuexe/taurudesign/internal/templates/services"
 )
 
 func IndexHandler(writer http.ResponseWriter, request *http.Request) {
   pageData := index.IndexData{}
-  pageData.New("Homepage", "Taurudesign Oy", "3D-tulostusta joustavasti")
+  pageData.Layout.New("Homepage", "Taurudesign Oy", "3D-tulostusta joustavasti")
   pageData.BenefitCards = []index.BenefitCard{
     {
       Heading: "Prototyyppien valmistus",
@@ -32,6 +33,14 @@ func IndexHandler(writer http.ResponseWriter, request *http.Request) {
   }
 
 	component := index.Index(&pageData)
+	component.Render(request.Context(), writer)
+}
+
+func ServicesHandler(writer http.ResponseWriter, request *http.Request) {
+  pageData := services.ServicesData{}
+  pageData.Layout.New("Services", "Palvelumme", "Taurudesign Oy")
+
+	component := services.Index(&pageData)
 	component.Render(request.Context(), writer)
 }
 

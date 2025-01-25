@@ -1,0 +1,33 @@
+package services
+
+import "github.com/sakuexe/taurudesign/internal/templates"
+
+type ServicesData struct {
+	Layout templates.LayoutData
+}
+
+templ Index(pageData *ServicesData) {
+	@templates.Layout(&pageData.Layout) {
+		@about()
+	}
+}
+
+templ about() {
+	<section class="content">
+		<div class="space-y-4 col-start-2 col-span-2">
+			<div class="heading">
+				<h2>3D Tulostusta moniin tarpeisiin</h2>
+			</div>
+			<p>
+				Päätoimialamme on 3D-tulostus sekä -mallinnus. Meiltä löytyy
+				myös paljon muita palveluita jotka on suunniteltu auttamaan
+				sinua tai yritystäsi kehittämään ongelmanratkaisuja.
+			</p>
+			<p>
+				Lue aihealueista lisää alempaa. Kerromme myös mieluusti lisää
+				tarvittaessa. Ole siis yhteydessä jos jokin jäi mietityttämään!
+			</p>
+		</div>
+		<div class="space-y-4 col-start-2 col-span-2"></div>
+	</section>
+}

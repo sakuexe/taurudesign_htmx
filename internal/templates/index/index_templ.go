@@ -15,17 +15,6 @@ type IndexData struct {
 	BenefitCards []BenefitCard
 }
 
-// use a reference, so that we can change data in the original
-func (data *IndexData) New(title string, heading string, subheading string) {
-	data.Layout = templates.LayoutData{
-		Title: title,
-		HeroText: templates.HeroText{
-			Header:    heading,
-			Subheader: subheading,
-		},
-	}
-}
-
 func Index(pageData *IndexData) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
