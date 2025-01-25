@@ -100,13 +100,19 @@ a:hover {
   padding: 0.5em 1em;
   display: inline-block;
   @media (prefers-reduced-motion: no-preference) {
-    transition: all 0.15s var(--default-timing-function);
+    transition: all 0.15s var(--ease-in-out);
   }
 }
 
 .primary-button {
   color: var(--color-primary);
   background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+}
+
+.primary-button:hover {
+  color: var(--color-secondary);
+  background-color: transparent;
 }
 
 .secondary-button {
