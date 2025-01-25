@@ -1,7 +1,9 @@
 package templates
 
-import "time"
-import "strconv"
+import (
+	"strconv"
+	"time"
+)
 
 type LayoutData struct {
 	Title    string
@@ -29,40 +31,37 @@ templ navigation() {
 }
 
 templ footer() {
-	<footer class="content border-t-2 border-primary-fg py-8">
-
-		<div class="space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-2 xs:mr-12">
-			<h4 class="text-secondary font-bold text-xl">Materiaalit</h4>
-			<ul>
-				<li>PVC-muovi</li>
-				<li>PBT-muovi</li>
-				<li>ABS-muovi</li>
-			</ul>
+	<footer class="border-t-2 border-primary-fg">
+		<div class="content py-8">
+			<div class="space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-2 xs:mr-12">
+				<h4 class="text-secondary font-bold text-xl">Materiaalit</h4>
+				<ul>
+					<li>PVC-muovi</li>
+					<li>PBT-muovi</li>
+					<li>ABS-muovi</li>
+				</ul>
+			</div>
+			<div class="space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-3">
+				<h4 class="text-secondary font-bold text-xl">Yhteystiedot</h4>
+				<ul>
+					<li>Osoitteentie 21</li>
+					<li>13430 Hämeenlinna</li>
+					<li>taurudesign@gmail.com</li>
+				</ul>
+			</div>
+			<div class="space-y-2 col-start-2 col-span-2">
+				<h4 class="text-secondary font-bold text-xl">Taurudesign</h4>
+				<p>
+					Taurudesign tarjoaa 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille.
+					Olemme erikoistuneet pienen skaalan 3D tulostukseen muoveilla. Ota yhteyttä meihin
+					ja kysy lisätietoa palveluistamme. Olemme valmiita vastaamaan ja auttamaan sinua,
+					jotta saamme 3D-tulostus projektisi tavoitteet toteutumaan!
+				</p>
+			</div>
+			<div class="space-y-2 col-start-2 col-span-2 text-center opacity-75">
+				<p>&copy; Taurudesign 2022-{ strconv.Itoa(time.Now().Year()) }</p>
+			</div>
 		</div>
-
-		<div class="space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-3">
-			<h4 class="text-secondary font-bold text-xl">Yhteystiedot</h4>
-			<ul>
-				<li>Osoitteentie 21</li>
-				<li>13430 Hämeenlinna</li>
-				<li>taurudesign@gmail.com</li>
-			</ul>
-		</div>
-
-		<div class="space-y-2 col-start-2 col-span-2">
-			<h4 class="text-secondary font-bold text-xl">Taurudesign</h4>
-			<p>
-				Taurudesign tarjoaa 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille.
-				Olemme erikoistuneet pienen skaalan 3D tulostukseen muoveilla. Ota yhteyttä meihin
-				ja kysy lisätietoa palveluistamme. Olemme valmiita vastaamaan ja auttamaan sinua,
-				jotta saamme 3D-tulostus projektisi tavoitteet toteutumaan!
-			</p>
-		</div>
-
-		<div class="space-y-2 col-start-2 col-span-2 text-center opacity-75">
-			<p>&copy; Taurudesign 2022-{strconv.Itoa(time.Now().Year())}</p>
-		</div>
-
 	</footer>
 }
 
@@ -91,9 +90,11 @@ templ Layout(pageData *LayoutData) {
 			</heading>
 			<main class="grow my-20 space-y-20">
 				{ children... }
-        @cta()
 			</main>
-			@footer()
+			<div class="space-y-20">
+				@cta()
+				@footer()
+			</div>
 		</body>
 	</html>
 }

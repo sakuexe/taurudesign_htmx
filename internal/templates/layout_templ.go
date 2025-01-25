@@ -8,8 +8,10 @@ package templates
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "time"
-import "strconv"
+import (
+	"strconv"
+	"time"
+)
 
 type LayoutData struct {
 	Title    string
@@ -66,20 +68,20 @@ func footer() templ.Component {
 			templ_7745c5c3_Var2 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<footer class=\"content border-t-2 border-primary-fg py-8\"><div class=\"space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-2 xs:mr-12\"><h4 class=\"text-secondary font-bold text-xl\">Materiaalit</h4><ul><li>PVC-muovi</li><li>PBT-muovi</li><li>ABS-muovi</li></ul></div><div class=\"space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-3\"><h4 class=\"text-secondary font-bold text-xl\">Yhteystiedot</h4><ul><li>Osoitteentie 21</li><li>13430 Hämeenlinna</li><li>taurudesign@gmail.com</li></ul></div><div class=\"space-y-2 col-start-2 col-span-2\"><h4 class=\"text-secondary font-bold text-xl\">Taurudesign</h4><p>Taurudesign tarjoaa 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille. Olemme erikoistuneet pienen skaalan 3D tulostukseen muoveilla. Ota yhteyttä meihin ja kysy lisätietoa palveluistamme. Olemme valmiita vastaamaan ja auttamaan sinua, jotta saamme 3D-tulostus projektisi tavoitteet toteutumaan!</p></div><div class=\"space-y-2 col-start-2 col-span-2 text-center opacity-75\"><p>&copy; Taurudesign 2022-")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<footer class=\"border-t-2 border-primary-fg\"><div class=\"content py-8\"><div class=\"space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-2 xs:mr-12\"><h4 class=\"text-secondary font-bold text-xl\">Materiaalit</h4><ul><li>PVC-muovi</li><li>PBT-muovi</li><li>ABS-muovi</li></ul></div><div class=\"space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-3\"><h4 class=\"text-secondary font-bold text-xl\">Yhteystiedot</h4><ul><li>Osoitteentie 21</li><li>13430 Hämeenlinna</li><li>taurudesign@gmail.com</li></ul></div><div class=\"space-y-2 col-start-2 col-span-2\"><h4 class=\"text-secondary font-bold text-xl\">Taurudesign</h4><p>Taurudesign tarjoaa 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille. Olemme erikoistuneet pienen skaalan 3D tulostukseen muoveilla. Ota yhteyttä meihin ja kysy lisätietoa palveluistamme. Olemme valmiita vastaamaan ja auttamaan sinua, jotta saamme 3D-tulostus projektisi tavoitteet toteutumaan!</p></div><div class=\"space-y-2 col-start-2 col-span-2 text-center opacity-75\"><p>&copy; Taurudesign 2022-")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(strconv.Itoa(time.Now().Year()))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/layout.templ`, Line: 63, Col: 62}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/layout.templ`, Line: 62, Col: 64}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</p></div></footer>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</p></div></div></footer>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -115,7 +117,7 @@ func Layout(pageData *LayoutData) templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(pageData.Title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/layout.templ`, Line: 75, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/layout.templ`, Line: 74, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 		if templ_7745c5c3_Err != nil {
@@ -141,11 +143,11 @@ func Layout(pageData *LayoutData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = cta().Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</main><div class=\"space-y-20\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</main>")
+		templ_7745c5c3_Err = cta().Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -153,7 +155,7 @@ func Layout(pageData *LayoutData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</div></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
