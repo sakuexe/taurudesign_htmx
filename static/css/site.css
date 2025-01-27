@@ -96,6 +96,7 @@ a:hover {
 .primary-button,
 .secondary-button {
   text-decoration: none;
+  text-align: center;
   border: 1px solid currentColor;
   padding: 0.5em 1em;
   display: inline-block;

@@ -1,20 +1,44 @@
 package services
 
-import "github.com/sakuexe/taurudesign/internal/templates"
+import (
+	"fmt"
+	"github.com/sakuexe/taurudesign/internal/templates"
+)
+
+type ServiceCard struct {
+	ImageSrc string
+	Heading  string
+	BodyText string
+}
+
+type FreelancePoint struct {
+	Emoji string
+	Text  string
+}
 
 type ServicesData struct {
-	Layout templates.LayoutData
+	Layout          templates.LayoutData
+	ServiceCards    []ServiceCard
+	FreelancePoints []FreelancePoint
 }
 
 templ Index(pageData *ServicesData) {
 	@templates.Layout(&pageData.Layout) {
-		@about()
+		@about(&pageData.ServiceCards)
+		@explanation()
+		@sizeInfo()
+		@freelance(&pageData.FreelancePoints)
+    @calculator()
 	}
 }
 
-templ about() {
+templ about(cards *[]ServiceCard) {
 	<section class="content">
-		<div class="space-y-4 col-start-2 col-span-2">
+		<div
+			class="space-y-4 col-start-2 col-span-2 flex flex-col justify-center
+      sm:max-w-[80%] sm:mx-auto md:max-w-[70%] xl:max-w-none
+      xl:col-start-2 xl:col-span-1 xl:mr-14"
+		>
 			<div class="heading">
 				<h2>3D Tulostusta moniin tarpeisiin</h2>
 			</div>
@@ -28,6 +52,20 @@ templ about() {
 				tarvittaessa. Ole siis yhteydessä jos jokin jäi mietityttämään!
 			</p>
 		</div>
-		<div class="space-y-4 col-start-2 col-span-2"></div>
+		<div
+			class="col-start-2 col-span-2 grid grid-cols-1 gap-2
+      sm:max-w-[80%] sm:mx-auto sm:grid-cols-2 md:max-w-[70%] xl:col-span-2 xl:col-start-3 xl:max-w-none"
+		>
+			for _, card := range *cards {
+				<div
+					class="border-2 border-primary-fg p-6 sm:nth-[-n+2]:-translate-x-12 sm:nth-[n+3]:translate-x-12
+          nth-of-type-[2]:bg-primary-fg nth-of-type-[3]:bg-primary-fg xl:nth-[-n+2]:-translate-x-0 xl:nth-[n+3]:translate-x-0"
+				>
+					<img src={ card.ImageSrc } alt={ fmt.Sprintf("%s -kuvake", card.Heading) }/>
+					<h3 class="text-xl font-bold">{ card.Heading }</h3>
+					<p>{ card.BodyText }</p>
+				</div>
+			}
+		</div>
 	</section>
 }
