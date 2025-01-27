@@ -1,15 +1,27 @@
 package main
 
 import (
+	"flag"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
+	"os"
+
 	"github.com/sakuexe/taurudesign/internal/handlers"
-	"strconv"
 )
 
 func main() {
-	port := 8081
+	var port int
+  flag.IntVar(&port, "p", 8001, "the port used for the web server")
+  flag.IntVar(&port, "port", 8001, "the port used for the web server")
+  flag.Parse() // remember to parse the flags!
+
+  // set the default logger to use JSON formatting
+  // this way new loggers dont need to be created before logging
+  // example: slog.Warn("message", "key", "value")
+  logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+  slog.SetDefault(logger)
+
 	router := http.NewServeMux()
 
 	fileServer := http.FileServer(http.Dir("./static"))
@@ -24,10 +36,13 @@ func main() {
 	router.HandleFunc("GET /", handlers.NotFoundHandler)
 
 	server := http.Server{
-		Addr:    ":" + strconv.Itoa(port),
+    Addr:    fmt.Sprintf(":%d", port),
 		Handler: router,
 	}
 
 	fmt.Printf("Listening on port :%v\n", port)
-	log.Fatal(server.ListenAndServe())
+  err := server.ListenAndServe()
+  if err != nil {
+    logger.Error("Server failed", "error", err.Error())
+  }
 }
