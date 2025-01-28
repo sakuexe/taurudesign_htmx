@@ -107,7 +107,7 @@ func WorksHandler(writer http.ResponseWriter, request *http.Request) {
 	// create dummy data
 	for index := range 5 {
 		imageUrl := ""
-		if (rand.IntN(5) < 4) {
+		if rand.IntN(5) < 4 {
 			imageUrl = "/static/images/placeholder.png"
 		}
 
@@ -118,7 +118,7 @@ func WorksHandler(writer http.ResponseWriter, request *http.Request) {
 		})
 	}
 
-  pageData.Thumbnails[rand.IntN(5)].Title = "Miljoona makapakaa ja silai etti tiedetteekkee ei voiolla"
+	pageData.Thumbnails[rand.IntN(5)].Title = "Miljoona makapakaa ja silai etti tiedetteekkee ei voiolla"
 
 	component := works.Index(&layoutData, &pageData)
 	component.Render(request.Context(), writer)
@@ -128,72 +128,72 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 	layoutData := templates.LayoutData{}
 	layoutData.New("Contact", "Yhteystiedot", "Taurudesign Oy")
 
-  pageData := contact.ContactData{}
-  pageData.ContactCards = []contact.ContactCard{
-    {
-      Title: "Sähköposti",
-      ImageSrc: "/static/images/icons/email.svg",
-      ContactInfo: []contact.ContactLink{
-        {
-          Text: "taurudesign@gmail.com",
-          Link: "",
-        },
-      },
-    },
-    {
-      Title: "Y-tunnus",
-      ImageSrc: "/static/images/icons/id.svg",
-      ContactInfo: []contact.ContactLink{
-        {
-          Text: "3296219-1",
-          Link: "",
-        },
-      },
-    },
-    {
-      Title: "Sosiaalinen media",
-      ImageSrc: "/static/images/icons/instagram.svg",
-      ContactInfo: []contact.ContactLink{
-        {
-          Text: "Instagram: @taurudesign",
-          Link: "https://www.instagram.com/taurudesign/",
-        },
-        {
-          Text: "Facebook: Taurudesign",
-          Link: "https://www.facebook.com/taurudesign",
-        },
-      },
-    },
-  }
+	pageData := contact.ContactData{}
+	pageData.ContactCards = []contact.ContactCard{
+		{
+			Title:    "Sähköposti",
+			ImageSrc: "/static/images/icons/email.svg",
+			ContactInfo: []contact.ContactLink{
+				{
+					Text: "taurudesign@gmail.com",
+					Link: "",
+				},
+			},
+		},
+		{
+			Title:    "Y-tunnus",
+			ImageSrc: "/static/images/icons/id.svg",
+			ContactInfo: []contact.ContactLink{
+				{
+					Text: "3296219-1",
+					Link: "",
+				},
+			},
+		},
+		{
+			Title:    "Sosiaalinen media",
+			ImageSrc: "/static/images/icons/instagram.svg",
+			ContactInfo: []contact.ContactLink{
+				{
+					Text: "Instagram: @taurudesign",
+					Link: "https://www.instagram.com/taurudesign/",
+				},
+				{
+					Text: "Facebook: Taurudesign",
+					Link: "https://www.facebook.com/taurudesign",
+				},
+			},
+		},
+	}
 
-  pageData.StaffCards = []contact.StaffCard{
-    {
-      Name: "Jere Tauru",
-      Title: "Toimitusjohtaja, Kone- ja tuotantotekniikka",
-      Links: []string{
-        "https://www.instagram.com/jeretauru/",
-        "https://www.linkedin.com/in/jere-tauru-85bb11220/",
-        "mailto:jeretauru@gmail.com",
-      },
-    },
-    {
-      Name: "Tom Kuitunen",
-      Title: "Projektipäällikkö, Kone- ja tuotantotekniikka",
-      Links: []string{
-        "mailto:tomkuitunen02@gmail.com",
-        "https://www.linkedin.com/in/tom-kuitunen-9560ab29a/",
-      },
-    },
-    {
-      Name: "Saku Karttunen",
-      Title: "Teknologia ja viestintä, Tieto ja viestintätekniikan insinööri",
-      Links: []string{
-        "mailto:saku.karttunen@gmail.com",
-        "https://www.linkedin.com/in/sakukarttunen/",
-        "https://sakukarttunen.com/",
-      },
-    },
-  }
+	pageData.StaffCards = []contact.StaffCard{
+		{
+			Name:  "Jere Tauru",
+			Title: "Toimitusjohtaja, Kone- ja tuotantotekniikka",
+			Links: []string{
+				"mailto:jeretauru@gmail.com",
+				"https://www.linkedin.com/in/jere-tauru-85bb11220/",
+				"https://www.instagram.com/jeretauru/",
+			},
+		},
+		{
+			Name:  "Tom Kuitunen",
+			Title: "Projektipäällikkö, Kone- ja tuotantotekniikka",
+			Links: []string{
+				"mailto:tomkuitunen02@gmail.com",
+				"https://www.linkedin.com/in/tom-kuitunen-9560ab29a/",
+			},
+		},
+		{
+			Name:  "Saku Karttunen",
+			Title: "Teknologia ja viestintä, Tieto ja viestintätekniikan insinööri",
+			Links: []string{
+				"mailto:saku.karttunen@gmail.com",
+				"https://www.linkedin.com/in/sakukarttunen/",
+				"https://sakukarttunen.com/",
+			},
+		},
+	}
 
 	component := contact.Index(&layoutData, &pageData)
 	component.Render(request.Context(), writer)
