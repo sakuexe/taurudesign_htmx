@@ -32,6 +32,7 @@ func main() {
 	router.HandleFunc("GET /services", handlers.ServicesHandler)
 	router.HandleFunc("GET /works", handlers.WorksHandler)
 	router.HandleFunc("GET /works/{id}", handlers.WorkHandler)
+	router.HandleFunc("GET /contact", handlers.ContactHandler)
 
 	// handle 404
 	router.HandleFunc("GET /", handlers.NotFoundHandler)

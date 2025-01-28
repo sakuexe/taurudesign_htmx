@@ -1,0 +1,39 @@
+package contact
+
+import "github.com/sakuexe/taurudesign/internal/templates"
+
+type ContactData struct {
+	ContactCards []ContactCard
+	StaffCards   []StaffCard
+}
+
+templ Index(layoutData *templates.LayoutData, pageData *ContactData) {
+	@templates.Layout(layoutData) {
+		@about()
+		@cards(&pageData.ContactCards)
+		@staff(&pageData.StaffCards)
+	}
+}
+
+templ about() {
+	<section class="content">
+		<div class="space-y-4 col-start-2 col-span-2 md:col-start-2 md:col-span-1 md:mr-12">
+			<div class="heading">
+				<h2>Ollaan yhteydessä!</h2>
+			</div>
+			<p>
+				Oletko valmis tekemään ideastasi toden? Tältä sivulta löydät kaiken
+				tarvittavan yhteydenottoa varten. Ole rohkeasti yhteydessä ja
+				ammattitaitoinen henkilökuntamme vastaa viestiinne mahdollisimman 
+				nopeasti.
+			</p>
+			<p>
+				Sivulta löydät myös kaiken tarvittavan tiedon yrityksestä. 
+				Y-tunnuksista motivaatioomme.
+			</p>
+		</div>
+		<div class="col-start-2 col-span-2 overflow-clip md:col-start-3 md:contain-size">
+			<img src="/static/images/process.jpeg" alt="" class="w-full h-full object-center object-cover"/>
+		</div>
+	</section>
+}
