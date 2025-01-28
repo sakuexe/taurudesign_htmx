@@ -10,6 +10,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import (
 	"fmt"
+	"github.com/sakuexe/taurudesign/internal/files"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	"strings"
 )
@@ -27,7 +28,13 @@ func convertNameToFile(name string) string {
 	fileExtension := "webp"
 	firstName := strings.Split(name, " ")[0]
 	firstName = strings.ToLower(firstName)
-	return fmt.Sprintf("/static/images/staff/%s.%s", firstName, fileExtension)
+	filename := fmt.Sprintf("/static/images/staff/%s.%s", firstName, fileExtension)
+
+	// in case the file cannot be found, use the fallback one
+	if files.DoesFileExist(filename) {
+		return filename
+	}
+	return fmt.Sprintf("/static/images/staff/default.%s", fileExtension)
 }
 
 func staffCards(cards *[]StaffCard) templ.Component {
@@ -56,14 +63,14 @@ func staffCards(cards *[]StaffCard) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		for _, card := range *cards {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div class=\"border-2 border-primary-fg w-96\"><!-- card image --><div class=\"overflow-clip relative w-full aspect-square\"><img src=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div class=\"border-2 border-primary-fg w-96\"><div class=\"overflow-clip relative w-full aspect-square\"><img src=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var2 string
 			templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(convertNameToFile(card.Name))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/staff.templ`, Line: 32, Col: 40}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/staff.templ`, Line: 39, Col: 40}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 			if templ_7745c5c3_Err != nil {
@@ -77,14 +84,14 @@ func staffCards(cards *[]StaffCard) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<div class=\"absolute top-0 left-0 w-full h-full -z-1\n              bg-gradient-to-t from-primary-bg to-transparent\"></div></div><!-- card body --><div class=\"px-6 py-4 border-t-2 border-primary-fg\"><h3 class=\"text-2xl font-bold\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<div class=\"absolute top-0 left-0 w-full h-full -z-1\n              bg-gradient-to-t from-primary-bg to-transparent\"></div></div><div class=\"px-6 py-4 border-t-2 border-primary-fg\"><h3 class=\"text-2xl font-bold\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(card.Name)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/staff.templ`, Line: 46, Col: 47}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/staff.templ`, Line: 53, Col: 47}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -97,13 +104,13 @@ func staffCards(cards *[]StaffCard) templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(card.Title)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/staff.templ`, Line: 47, Col: 20}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/staff.templ`, Line: 54, Col: 20}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</p></div><hr class=\"border-secondary\"><!-- card footer --><div class=\"flex flex-wrap gap-2 px-6 py-4\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</p></div><hr class=\"border-secondary\"><div class=\"flex flex-wrap gap-2 px-6 py-4\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	"strings"
+	"github.com/sakuexe/taurudesign/internal/files"
 )
 
 type StaffCard struct {
@@ -19,14 +20,20 @@ func convertNameToFile(name string) string {
 	fileExtension := "webp"
 	firstName := strings.Split(name, " ")[0]
 	firstName = strings.ToLower(firstName)
-	return fmt.Sprintf("/static/images/staff/%s.%s", firstName, fileExtension)
+	filename := fmt.Sprintf("/static/images/staff/%s.%s", firstName, fileExtension)
+
+  // in case the file cannot be found, use the fallback one
+  if (files.DoesFileExist(filename)) {
+    return filename
+  }
+  return fmt.Sprintf("/static/images/staff/default.%s", fileExtension)
 }
 
 templ staffCards(cards *[]StaffCard) {
 	<div class="col-start-2 col-span-2 flex flex-wrap justify-center gap-2">
 		for _, card := range *cards {
 			<div class="border-2 border-primary-fg w-96">
-				<!-- card image -->
+				// card image
 				<div class="overflow-clip relative w-full aspect-square">
 					<img
 						src={ convertNameToFile(card.Name) }
@@ -41,13 +48,13 @@ templ staffCards(cards *[]StaffCard) {
               bg-gradient-to-t from-primary-bg to-transparent"
 					></div>
 				</div>
-				<!-- card body -->
+				// card body
 				<div class="px-6 py-4 border-t-2 border-primary-fg">
 					<h3 class="text-2xl font-bold">{ card.Name }</h3>
 					<p>{ card.Title }</p>
 				</div>
 				<hr class="border-secondary"/>
-				<!-- card footer -->
+				// card footer
 				<div class="flex flex-wrap gap-2 px-6 py-4">
 					for _, link := range card.Links {
 						<a href={ templ.SafeURL(link) } class="w-8 aspect-square border-2 border-secondary"></a>
