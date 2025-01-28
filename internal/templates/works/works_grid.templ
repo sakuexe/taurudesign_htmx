@@ -1,0 +1,86 @@
+package works
+
+import (
+	"fmt"
+	"log/slog"
+	"os"
+	"path/filepath"
+)
+
+func getWorkUrl(id int) templ.SafeURL {
+	workUrl := fmt.Sprintf("/works/%d", id)
+	return templ.SafeURL(workUrl)
+}
+
+func doesFileExist(url string) bool {
+	basepath, err := os.Getwd()
+	if err != nil {
+		slog.Error("Could not get working directory with `os.Getwd()`", "error", err)
+		return false
+	}
+	filepath := filepath.Join(basepath, url)
+
+	info, err := os.Stat(filepath)
+	if err != nil {
+		slog.Debug(fmt.Sprintf("No file was found with path '%s'", filepath), "error", err)
+		// file was not in fact found
+		return false
+	}
+	// make sure to check for if the url is a folder
+	return !info.IsDir()
+}
+
+// TODO: update this part to use htmx lazy load and ssr
+templ worksGrid(thumbnails *[]WorkThumbnail) {
+	<section class="content">
+		<div
+			class="col-start-2 col-span-2 grid gap-2
+      sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+		>
+			for _, thumbnail := range *thumbnails {
+				<a
+					href={ getWorkUrl(thumbnail.Id) }
+					class="border-2 border-primary-fg no-underline group"
+				>
+					<div class="overflow-clip w-full aspect-square">
+						if (doesFileExist(thumbnail.ImageSrc)) {
+							<img
+								src={ thumbnail.ImageSrc }
+								alt=""
+								class="w-full h-full object-center object-cover 
+                motion-safe:transition-transform group-hover:scale-110"
+							/>
+						} else {
+							<!-- placeholder image when no image is found/set -->
+							<div
+								class="w-full h-full flex flex-col justify-center items-center 
+                gap-2 pt-4 opacity-75"
+							>
+								<div
+									class="relative w-1/2 opacity-50 motion-safe:transition-transform
+                  group-hover:scale-110"
+								>
+									<img
+										src="/static/images/td-white.svg"
+										alt=""
+										width="100"
+										height="100"
+										class="w-full -z-1 motion-safe:group-hover:animate-pulse"
+									/>
+									<div
+										class="absolute top-0 left-0 w-full h-full bg-gradient-to-t 
+                    from-primary-bg to-transparent"
+									></div>
+								</div>
+								<p>Ei kuvaa saatavilla</p>
+							</div>
+						}
+					</div>
+					<div class="text-center font-bold py-3 px-4 border-t-2 border-primary-fg">
+						<h3>{ thumbnail.Title }</h3>
+					</div>
+				</a>
+			}
+		</div>
+	</section>
+}

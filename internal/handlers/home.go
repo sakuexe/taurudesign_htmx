@@ -3,6 +3,7 @@ package handlers
 import (
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"net/http"
 
 	"github.com/sakuexe/taurudesign/internal/templates"
@@ -44,54 +45,54 @@ func ServicesHandler(writer http.ResponseWriter, request *http.Request) {
 	layoutData := templates.LayoutData{}
 	layoutData.New("Services", "Palvelumme", "Taurudesign Oy")
 
-  pageData := services.ServicesData{}
+	pageData := services.ServicesData{}
 	pageData.ServiceCards = []services.ServiceCard{
 		{
-      ImageSrc: "static/images/placeholder-icon.svg",
-			Heading: "3D-tulostus",
+			ImageSrc: "static/images/placeholder-icon.svg",
+			Heading:  "3D-tulostus",
 			BodyText: `Löytyykö sinulta 3D-malli jonka haluat tulostaa? Meiltä on
       mahdollista saada tulostukset monella eri materiaalilla helposti ja
       nopeasti.`,
 		},
 		{
-      ImageSrc: "static/images/placeholder-icon.svg",
-			Heading: "3D-mallinnus",
+			ImageSrc: "static/images/placeholder-icon.svg",
+			Heading:  "3D-mallinnus",
 			BodyText: `Onko sinulla idea jonka haluat toteuttaa? Et tarvitse aikaisempaa
       kokemusta 3D-tulostuksesta sillä me autamme toteuttamaan ideasi!`,
 		},
 		{
-      ImageSrc: "static/images/placeholder-icon.svg",
-			Heading: "Piirrustustyöt",
+			ImageSrc: "static/images/placeholder-icon.svg",
+			Heading:  "Piirrustustyöt",
 			BodyText: `Tarvitsetko apua tekemään ideastasi konkreettinen piirros? 
       Suunnittelemme työsi ja jätämme tulostuksen/jatkotyön sinulle.`,
 		},
 		{
-      ImageSrc: "static/images/placeholder-icon.svg",
-			Heading: "Freelance",
+			ImageSrc: "static/images/placeholder-icon.svg",
+			Heading:  "Freelance",
 			BodyText: `Tarvitseeko yrityksesi apuja kiireiseen sesonkiin? Etsitkö
       erityisosaamista prototyyppeihin tai osaksi kehityksen prosessia? Ota
       meihin yhteyttä!`,
 		},
 	}
 
-  pageData.FreelancePoints = []services.FreelancePoint{
-    {
-      Emoji: "🤝",
-      Text: "Henkilökohtaista apua",
-    },
-    {
-      Emoji: "✨",
-      Text: "Helppo tapa prototyypeille",
-    },
-    {
-      Emoji: "🪙",
-      Text: "Halvempaa kuin omien laitteiden ja osaajien hankinta",
-    },
-    {
-      Emoji: "🇫🇮",
-      Text: "Tuet kotimaista yhteistyötä",
-    },
-  }
+	pageData.FreelancePoints = []services.FreelancePoint{
+		{
+			Emoji: "🤝",
+			Text:  "Henkilökohtaista apua",
+		},
+		{
+			Emoji: "✨",
+			Text:  "Helppo tapa prototyypeille",
+		},
+		{
+			Emoji: "🪙",
+			Text:  "Halvempaa kuin omien laitteiden ja osaajien hankinta",
+		},
+		{
+			Emoji: "🇫🇮",
+			Text:  "Tuet kotimaista yhteistyötä",
+		},
+	}
 
 	component := services.Index(&layoutData, &pageData)
 	component.Render(request.Context(), writer)
@@ -99,9 +100,24 @@ func ServicesHandler(writer http.ResponseWriter, request *http.Request) {
 
 func WorksHandler(writer http.ResponseWriter, request *http.Request) {
 	layoutData := templates.LayoutData{}
-	layoutData.New("Services", "Palvelumme", "Taurudesign Oy")
+	layoutData.New("Works", "Töitämme", "Taurudesign Oy")
 
-	component := works.Index(&layoutData)
+	pageData := works.WorksData{}
+	// create dummy data
+	for index := range 5 {
+		imageUrl := ""
+		if (rand.IntN(5) < 4) {
+			imageUrl = "/static/images/placeholder.png"
+		}
+
+		pageData.Thumbnails = append(pageData.Thumbnails, works.WorkThumbnail{
+			Id:       index + 1,
+			ImageSrc: imageUrl,
+			Title:    fmt.Sprintf("Esimerkkituote #%d", index+1),
+		})
+	}
+
+	component := works.Index(&layoutData, &pageData)
 	component.Render(request.Context(), writer)
 }
 

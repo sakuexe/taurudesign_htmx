@@ -51,18 +51,19 @@ body {
 }
 
 /* links */
-a {
+a:not(.no-underline):not(.primary-button):not(.secondary-button) {
   color: currentColor;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: var(--color-secondary);
   text-underline-offset: 0.2em;
+
   @media (prefers-reduced-motion: no-preference) {
     transition: all 0.15s var(--ease-in-out);
   }
 }
 
-a:hover {
+a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
   color: var(--color-secondary);
   text-underline-offset: 0.3em;
 }
@@ -100,6 +101,7 @@ a:hover {
   border: 1px solid currentColor;
   padding: 0.5em 1em;
   display: inline-block;
+
   @media (prefers-reduced-motion: no-preference) {
     transition: all 0.15s var(--ease-in-out);
   }

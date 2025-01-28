@@ -2,10 +2,50 @@ package works
 
 import "github.com/sakuexe/taurudesign/internal/templates"
 
-templ Index(layoutData *templates.LayoutData) {
+type WorkThumbnail struct {
+	Id       int
+	ImageSrc string
+	Title    string
+}
+
+type WorksData struct {
+	Thumbnails []WorkThumbnail
+}
+
+templ Index(layoutData *templates.LayoutData, pageData *WorksData) {
 	@templates.Layout(layoutData) {
+		@about()
+		@worksGrid(&pageData.Thumbnails)
 	}
 }
 
 templ about() {
+	<section class="content">
+		<div class="space-y-4 col-start-2 col-span-2 md:col-start-2 md:col-span-1 md:mr-12">
+			<div class="heading">
+				<p>Kädenjälkeämme</p>
+				<h2>Aikaisempia töitämme</h2>
+			</div>
+			<p>
+				Olemme kertonut palvelumme tekee Palvelumme -osiossa, mutta mitä se
+				tarkoittaa käytännössä? Tältä sivulta pääset katsomaan kädenjälkiämme
+				aikaisempien projektien kautta. Esimerkkeinä on luomiamme prototyyppejä
+				sekä asiakastöitämme. 
+			</p>
+			<p>
+				Toivomme että nämä esimerkit inspiroivat ja innostavat sinua tekemään
+				yhteistyötä meidän kanssamme. Jos herätimme kiinnostuksen, niin ole 
+				meihin yhteydessä ja kerro suunnitelmasi meille! Olemme valmiita 
+				auttamaan sinua saavuttamaan projektisi tavoitteet.
+			</p>
+			<a href="/contact" class="secondary-button">Ota yhteyttä</a>
+		</div>
+		<div class="col-start-2 col-span-2 md:col-start-3 md:col-span-2 md:contain-size">
+			<img
+				src="/static/images/process.jpeg"
+				alt=""
+				class="w-full h-full object-center object-cover"
+			/>
+		</div>
+	</section>
 }

@@ -10,7 +10,17 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "github.com/sakuexe/taurudesign/internal/templates"
 
-func Index(layoutData *templates.LayoutData) templ.Component {
+type WorkThumbnail struct {
+	Id       int
+	ImageSrc string
+	Title    string
+}
+
+type WorksData struct {
+	Thumbnails []WorkThumbnail
+}
+
+func Index(layoutData *templates.LayoutData, pageData *WorksData) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -43,6 +53,18 @@ func Index(layoutData *templates.LayoutData) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
+			templ_7745c5c3_Err = about().Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, " ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = worksGrid(&pageData.Thumbnails).Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			return nil
 		})
 		templ_7745c5c3_Err = templates.Layout(layoutData).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
@@ -74,6 +96,10 @@ func about() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<section class=\"content\"><div class=\"space-y-4 col-start-2 col-span-2 md:col-start-2 md:col-span-1 md:mr-12\"><div class=\"heading\"><p>Kädenjälkeämme</p><h2>Aikaisempia töitämme</h2></div><p>Olemme kertonut palvelumme tekee Palvelumme -osiossa, mutta mitä se tarkoittaa käytännössä? Tältä sivulta pääset katsomaan kädenjälkiämme aikaisempien projektien kautta. Esimerkkeinä on luomiamme prototyyppejä sekä asiakastöitämme. </p><p>Toivomme että nämä esimerkit inspiroivat ja innostavat sinua tekemään yhteistyötä meidän kanssamme. Jos herätimme kiinnostuksen, niin ole  meihin yhteydessä ja kerro suunnitelmasi meille! Olemme valmiita  auttamaan sinua saavuttamaan projektisi tavoitteet.</p><a href=\"/contact\" class=\"secondary-button\">Ota yhteyttä</a></div><div class=\"col-start-2 col-span-2 md:col-start-3 md:col-span-2 md:contain-size\"><img src=\"/static/images/process.jpeg\" alt=\"\" class=\"w-full h-full object-center object-cover\"></div></section>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
 		return nil
 	})
 }
