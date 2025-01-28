@@ -5,13 +5,17 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/sakuexe/taurudesign/internal/templates"
 	"github.com/sakuexe/taurudesign/internal/templates/index"
 	"github.com/sakuexe/taurudesign/internal/templates/services"
+	"github.com/sakuexe/taurudesign/internal/templates/works"
 )
 
 func IndexHandler(writer http.ResponseWriter, request *http.Request) {
+	layoutData := templates.LayoutData{}
+	layoutData.New("Homepage", "Taurudesign Oy", "3D-tulostusta joustavasti")
+
 	pageData := index.IndexData{}
-	pageData.Layout.New("Homepage", "Taurudesign Oy", "3D-tulostusta joustavasti")
 	pageData.BenefitCards = []index.BenefitCard{
 		{
 			Heading: "Prototyyppien valmistus",
@@ -32,14 +36,15 @@ func IndexHandler(writer http.ResponseWriter, request *http.Request) {
 		},
 	}
 
-	component := index.Index(&pageData)
+	component := index.Index(&layoutData, &pageData)
 	component.Render(request.Context(), writer)
 }
 
 func ServicesHandler(writer http.ResponseWriter, request *http.Request) {
-	pageData := services.ServicesData{}
-	pageData.Layout.New("Services", "Palvelumme", "Taurudesign Oy")
+	layoutData := templates.LayoutData{}
+	layoutData.New("Services", "Palvelumme", "Taurudesign Oy")
 
+  pageData := services.ServicesData{}
 	pageData.ServiceCards = []services.ServiceCard{
 		{
       ImageSrc: "static/images/placeholder-icon.svg",
@@ -88,7 +93,15 @@ func ServicesHandler(writer http.ResponseWriter, request *http.Request) {
     },
   }
 
-	component := services.Index(&pageData)
+	component := services.Index(&layoutData, &pageData)
+	component.Render(request.Context(), writer)
+}
+
+func WorksHandler(writer http.ResponseWriter, request *http.Request) {
+	layoutData := templates.LayoutData{}
+	layoutData.New("Services", "Palvelumme", "Taurudesign Oy")
+
+	component := works.Index(&layoutData)
 	component.Render(request.Context(), writer)
 }
 

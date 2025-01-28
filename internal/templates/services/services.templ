@@ -17,13 +17,12 @@ type FreelancePoint struct {
 }
 
 type ServicesData struct {
-	Layout          templates.LayoutData
 	ServiceCards    []ServiceCard
 	FreelancePoints []FreelancePoint
 }
 
-templ Index(pageData *ServicesData) {
-	@templates.Layout(&pageData.Layout) {
+templ Index(layoutData *templates.LayoutData, pageData *ServicesData) {
+	@templates.Layout(layoutData) {
 		@about(&pageData.ServiceCards)
 		@explanation()
 		@sizeInfo()
