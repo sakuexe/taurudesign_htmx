@@ -117,6 +117,8 @@ func WorksHandler(writer http.ResponseWriter, request *http.Request) {
 		})
 	}
 
+  pageData.Thumbnails[rand.IntN(5)].Title = "Miljoona makapakaa ja silai etti tiedetteekkee ei voiolla"
+
 	component := works.Index(&layoutData, &pageData)
 	component.Render(request.Context(), writer)
 }

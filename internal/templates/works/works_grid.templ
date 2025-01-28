@@ -43,7 +43,7 @@ templ worksGrid(thumbnails *[]WorkThumbnail) {
 					class="border-2 border-primary-fg no-underline group"
 				>
 					<div class="overflow-clip w-full aspect-square">
-						if (doesFileExist(thumbnail.ImageSrc)) {
+						if (thumbnail.ImageSrc != "" && doesFileExist(thumbnail.ImageSrc)) {
 							<img
 								src={ thumbnail.ImageSrc }
 								alt=""
@@ -77,7 +77,7 @@ templ worksGrid(thumbnails *[]WorkThumbnail) {
 						}
 					</div>
 					<div class="text-center font-bold py-3 px-4 border-t-2 border-primary-fg">
-						<h3>{ thumbnail.Title }</h3>
+						<h3 class="line-clamp-2">{ thumbnail.Title }</h3>
 					</div>
 				</a>
 			}
