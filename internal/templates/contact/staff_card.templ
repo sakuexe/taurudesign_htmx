@@ -65,6 +65,8 @@ templ staffCards(cards *[]StaffCard) {
 					<img
 						src={ convertNameToFile(card.Name) }
 						alt=""
+            loading="lazy"
+            decoding="async"
 						class="w-full h-full object-center object-cover"
 					/>
 					// background logo

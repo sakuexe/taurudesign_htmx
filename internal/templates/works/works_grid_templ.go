@@ -66,12 +66,12 @@ func workThumbnail(thumbnail *WorkThumbnail) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\" alt=\"\" class=\"w-full h-full object-center object-cover \n                motion-safe:transition-transform group-hover:scale-110\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\" alt=\"\" loading=\"lazy\" decoding=\"async\" class=\"w-full h-full object-center object-cover \n                motion-safe:transition-transform group-hover:scale-110\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " <div class=\"w-full h-full flex flex-col justify-center items-center \n                gap-2 pt-4 opacity-75\"><div class=\"relative w-1/2 opacity-50 motion-safe:transition-transform\n                  group-hover:scale-110\"><img src=\"/static/images/td-white.svg\" alt=\"\" width=\"100\" height=\"100\" class=\"w-full -z-1 motion-safe:group-hover:animate-pulse\"><div class=\"absolute top-0 left-0 w-full h-full bg-gradient-to-t \n                    from-primary-bg to-transparent\"></div></div><p>Ei kuvaa saatavilla</p></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " <div class=\"w-full h-full flex flex-col justify-center items-center \n                gap-2 pt-4 opacity-75\"><div class=\"relative w-1/2 opacity-50 motion-safe:transition-transform\n                  group-hover:scale-110\"><img src=\"/static/images/td-white.svg\" alt=\"\" width=\"100\" height=\"100\" loading=\"lazy\" decoding=\"async\" class=\"w-full -z-1 motion-safe:group-hover:animate-pulse\"><div class=\"absolute top-0 left-0 w-full h-full bg-gradient-to-t \n                    from-primary-bg to-transparent\"></div></div><p>Ei kuvaa saatavilla</p></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -83,7 +83,7 @@ func workThumbnail(thumbnail *WorkThumbnail) templ.Component {
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(thumbnail.Title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/works/works_grid.templ`, Line: 53, Col: 45}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/works/works_grid.templ`, Line: 57, Col: 45}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 		if templ_7745c5c3_Err != nil {

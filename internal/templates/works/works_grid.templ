@@ -20,6 +20,8 @@ templ workThumbnail(thumbnail *WorkThumbnail) {
 				<img
 					src={ thumbnail.ImageSrc }
 					alt=""
+					loading="lazy"
+					decoding="async"
 					class="w-full h-full object-center object-cover 
                 motion-safe:transition-transform group-hover:scale-110"
 				/>
@@ -38,6 +40,8 @@ templ workThumbnail(thumbnail *WorkThumbnail) {
 							alt=""
 							width="100"
 							height="100"
+							loading="lazy"
+							decoding="async"
 							class="w-full -z-1 motion-safe:group-hover:animate-pulse"
 						/>
 						<div

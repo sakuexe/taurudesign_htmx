@@ -103,7 +103,7 @@ func cards(cards *[]ContactCard) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" alt=\"\" width=\"200\" height=\"200\" class=\"absolute inset-0 m-auto translate-x-1/3 rotate-6 \n            -z-1 opacity-40\"><!-- background gradient --><div class=\"absolute top-0 left-0 w-full h-full -z-1\n            bg-gradient-to-t from-primary-bg to-transparent\"></div></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" alt=\"\" width=\"200\" height=\"200\" loading=\"lazy\" decoding=\"async\" class=\"absolute inset-0 m-auto translate-x-1/3 rotate-6 \n            -z-1 opacity-40\"><!-- background gradient --><div class=\"absolute top-0 left-0 w-full h-full -z-1\n            bg-gradient-to-t from-primary-bg to-transparent\"></div></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
