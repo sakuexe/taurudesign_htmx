@@ -68,6 +68,14 @@ func Index(layoutData *templates.LayoutData, pageData *ContactData) templ.Compon
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = contactForm().Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			return nil
 		})
 		templ_7745c5c3_Err = templates.Layout(layoutData).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
@@ -99,7 +107,7 @@ func about() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<section class=\"content\"><div class=\"space-y-4 col-start-2 col-span-2 md:col-start-2 md:col-span-1 md:mr-12\"><div class=\"heading\"><h2>Ollaan yhteydessä!</h2></div><p>Oletko valmis tekemään ideastasi toden? Tältä sivulta löydät kaiken tarvittavan yhteydenottoa varten. Ole rohkeasti yhteydessä ja ammattitaitoinen henkilökuntamme vastaa viestiinne mahdollisimman  nopeasti.</p><p>Sivulta löydät myös kaiken tarvittavan tiedon yrityksestä.  Y-tunnuksista motivaatioomme.</p></div><div class=\"col-start-2 col-span-2 overflow-clip md:col-start-3 md:contain-size\"><img src=\"/static/images/process.jpeg\" alt=\"\" class=\"w-full h-full object-center object-cover\"></div></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section class=\"content\"><div class=\"space-y-4 col-start-2 col-span-2 md:col-start-2 md:col-span-1 md:mr-12\"><div class=\"heading\"><h2>Ollaan yhteydessä!</h2></div><p>Oletko valmis tekemään ideastasi toden? Tältä sivulta löydät kaiken tarvittavan yhteydenottoa varten. Ole rohkeasti yhteydessä ja ammattitaitoinen henkilökuntamme vastaa viestiinne mahdollisimman  nopeasti.</p><p>Sivulta löydät myös kaiken tarvittavan tiedon yrityksestä.  Y-tunnuksista motivaatioomme.</p></div><div class=\"col-start-2 col-span-2 overflow-clip md:col-start-3 md:contain-size\"><img src=\"/static/images/process.jpeg\" alt=\"\" class=\"w-full h-full object-center object-cover\"></div></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

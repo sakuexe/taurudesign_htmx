@@ -1,0 +1,19 @@
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-in-animation {
+  animation-name: fade-in;
+  animation-duration: 1s;
+  animation-fill-mode: forwards;
+  /*https://tailwindcss.com/docs/transition-timing-function*/
+  animation-timing-function: var(--ease-in-out);
+}
