@@ -39,7 +39,6 @@
 div:has(> .loader) {
   opacity: 0;
   z-index: -1;
-  backdrop-filter: brightness(0.2);
 }
 
 div:has(> .loader).htmx-request {

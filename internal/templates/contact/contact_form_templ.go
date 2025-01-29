@@ -10,14 +10,8 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "github.com/sakuexe/taurudesign/internal/templates"
 
-type EmailFormError struct {
-	FriendlyMessage  string
-	TechnicalMessage string
-	StatusCode       int
-}
-
 type ContactFormData struct {
-	Errors  []EmailFormError
+	Errors  []string
 	Email   string
 	Message string
 }
@@ -47,7 +41,7 @@ func contactForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = ContactForm(&ContactFormData{}).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Form(&ContactFormData{}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -59,7 +53,7 @@ func contactForm() templ.Component {
 	})
 }
 
-func ContactForm(formData *ContactFormData) templ.Component {
+func Form(formData *ContactFormData) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -87,31 +81,31 @@ func ContactForm(formData *ContactFormData) templ.Component {
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(formData.Email)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 63, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 57, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\" class=\"w-full px-4 py-2 border-2 border-primary-fg outline-0 \n        outline-secondary peer motion-safe:transition-all focus:outline-2\"> <span class=\"absolute inset-0 my-auto -translate-y-7 left-2 px-4 bg-primary-bg\n        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7\n        peer-placeholder-shown:translate-y-0\">Sähköposti:</span></label> <label class=\"block relative\"><textarea id=\"message\" name=\"message\" rows=\"5\" placeholder=\"\" class=\"w-full px-4 py-2 border-2 border-primary-fg outline-0 \n        outline-secondary peer motion-safe:transition-normal focus:outline-2\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\" class=\"w-full px-4 py-2 border-2 border-primary-fg outline-0\n        outline-secondary peer motion-safe:transition-all focus:outline-2\"> <span class=\"absolute inset-0 my-auto -translate-y-7 left-2 px-4 bg-primary-bg\n        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7\n        peer-placeholder-shown:translate-y-0\">Sähköposti:</span></label> <label class=\"block relative\"><textarea id=\"message\" name=\"message\" rows=\"5\" placeholder=\"\" class=\"w-full px-4 py-2 border-2 border-primary-fg outline-0 \n        outline-secondary peer motion-safe:transition-normal focus:outline-2\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(formData.Message)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 81, Col: 22}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 75, Col: 22}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</textarea> <span class=\"absolute inset-0 -translate-y-7 top-3 left-2 px-4 bg-primary-bg\n        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7\n        peer-placeholder-shown:translate-y-0\">Viesti:</span></label> <button type=\"submit\" class=\"primary-button w-full\">Lähetä</button> ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</textarea> <span class=\"absolute inset-0 -translate-y-7 top-3 left-2 px-4 bg-primary-bg\n        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7\n        peer-placeholder-shown:translate-y-0\">Viesti:</span></label> <button type=\"submit\" class=\"primary-button w-full outline-secondary outline-offset-4 focus:outline-2\">Lähetä</button>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(formData.Errors) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div class=\"grid gap-2 text-secondary text-center\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -121,9 +115,9 @@ func ContactForm(formData *ContactFormData) templ.Component {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var5 string
-				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(error.FriendlyMessage)
+				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(error)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 92, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 87, Col: 18}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -139,7 +133,7 @@ func ContactForm(formData *ContactFormData) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<div id=\"contact-form-loader\" class=\"absolute top-0 left-0 w-full h-full flex flex-col items-center\n      justify-center gap-2 motion-safe:transition-opacity\"><div class=\"loader\"></div><p>Lähetetään sähköpostia...</p></div></form>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<div id=\"contact-form-loader\" class=\"absolute top-0 left-0 w-full h-full flex flex-col items-center\n      justify-center gap-2 scale-110 bg-primary-bg/50 motion-safe:transition-all\"><div class=\"loader\"></div><p>Lähetetään sähköpostia...</p></div></form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
