@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"fmt"
+	"html"
 	"log/slog"
 	"net/http"
 	"time"
@@ -9,34 +9,15 @@ import (
 	"github.com/sakuexe/taurudesign/internal/templates/contact"
 )
 
+// TODO: include a csrf check here
 func EmailSendHandler(w http.ResponseWriter, r *http.Request) {
 	formData := contact.ContactFormData{}
 
 	r.ParseForm()
-	fmt.Println(r.PostForm)
+  formData.Errors = validateFormData(r)
 
-	// check for honeypot
-	// (it will only be filled by bots and bad actors, because it is hidden)
-	honeypot, ok := r.PostForm["honeypot"]
-	if ok && len(honeypot) != 0 && honeypot[0] != "" {
-		slog.Warn("Honeypot was hit in the contact form", "PostForm", r.PostForm)
-		formData.Errors = append(formData.Errors, "Virheelliset tiedot annettu")
-	}
-
-	email, ok := r.PostForm["email"]
-	if !ok || email[0] == "" {
-		slog.Debug("No email found from request.", "PostForm", r.PostForm)
-		formData.Errors = append(formData.Errors, "Sähköposti on pakollinen")
-	}
-
-	message, ok := r.PostForm["message"]
-	if !ok || message[0] == "" {
-		slog.Debug("No message found from request.", "PostForm", r.PostForm)
-		formData.Errors = append(formData.Errors, "Viesti on pakollinen")
-	}
-
-	formData.Email = email[0]
-	formData.Message = message[0]
+	formData.Email = html.EscapeString(r.PostFormValue("email"))
+	formData.Message = html.EscapeString(r.PostFormValue("message"))
 
 	if len(formData.Errors) > 0 {
 		w.WriteHeader(422)
@@ -45,11 +26,34 @@ func EmailSendHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	slog.Info("Form request recieved", "email", email, "message", message)
+	slog.Info("Contact form request recieved", "email", formData.Email, "message", formData.Message)
 
 	// TODO: remove this before production
 	time.Sleep(3 * time.Second)
 
 	component := contact.FormSuccess()
 	component.Render(r.Context(), w)
+}
+
+// validates if the given post request has the required fields (for contact form)
+// if it does not returns a list of errors if found
+func validateFormData(r *http.Request) []string {
+  var errors []string = nil
+
+	// check for honeypot
+	// (it will only be filled by bots and bad actors, because it is hidden)
+  if (r.PostFormValue("honeypot") != "") {
+    errors = append(errors, "Virheellinen pyyntö")
+		slog.Info("Honeypot was filled inside the request", "PostForm", r.PostForm)
+  }
+  if (r.PostFormValue("email") == "") {
+    errors = append(errors, "Sähköposti on pakollinen")
+		slog.Debug("No email found from reques.", "PostForm", r.PostForm)
+  }
+  if (r.PostFormValue("message") == "") {
+    errors = append(errors, "Viesti on pakollinen")
+		slog.Debug("No message found from request", "PostForm", r.PostForm)
+  }
+
+  return errors
 }
