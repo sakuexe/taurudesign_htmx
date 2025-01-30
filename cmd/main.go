@@ -28,24 +28,24 @@ func main() {
 	fileServer := http.FileServer(http.Dir("./static"))
 	router.Handle("GET /static/", http.StripPrefix("/static", fileServer))
 
-	// normal pages, accessible to all
+  // basic routes
 	router.HandleFunc("GET /{$}", handlers.IndexHandler)
 	router.HandleFunc("GET /services", handlers.ServicesHandler)
-	router.HandleFunc("GET /works", handlers.WorksHandler)
-	router.HandleFunc("GET /works/{id}", handlers.WorkHandler)
 	router.HandleFunc("GET /contact", handlers.ContactHandler)
+	router.HandleFunc("GET /works/", handlers.WorksHandler)
+	router.HandleFunc("GET /works/{id}", handlers.WorkHandler)
+  // example of using on a single handler
+	// router.Handle("GET /works/{id}", middleware.Logging(http.HandlerFunc(handlers.WorkHandler)))
 
   // routes that need csrf tokens but no auth
   csrfRouter := http.NewServeMux()
   csrfRouter.HandleFunc("POST /contact", handlers.EmailContactHandler)
-  router.Handle("POST /email/", http.StripPrefix("/email", middleware.Logging(csrfRouter)))
+  router.Handle("/email/", http.StripPrefix("/email", csrfRouter))
 
-  // routes that need auth
+	// handle 404 errors
+	router.HandleFunc("/", handlers.NotFoundHandler)
 
-	// errors
-	router.HandleFunc("GET /", handlers.NotFoundHandler)
-
-	// middlewares - use in all
+	// middlewares to use in all routes
 	stack := middleware.CreateStack(
 		middleware.Logging,
 	)
