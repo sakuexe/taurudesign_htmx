@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -175,10 +176,19 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
     writer.Write([]byte("csrf token generation is fucked"))
     return
   }
+
   pageData.CsrfToken = csrf
+  encryptedCsrf, err := security.EncryptCsrfToken(csrf)
+  if err != nil {
+    // TODO: make a 500 error page and redirect this to there
+    slog.Error("Could not encrypt csrf token", "error", err)
+    writer.Write([]byte("csrf token generation is fucked"))
+    return
+  }
+
   csrfTokenCookie := http.Cookie{
     Name: "csrftoken",
-    Value: csrf,
+    Value: encryptedCsrf,
     HttpOnly: false,
     Expires: time.Now().Add(12 * time.Hour),
     SameSite: http.SameSiteLaxMode,
