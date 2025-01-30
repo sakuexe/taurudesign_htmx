@@ -3,6 +3,7 @@ package handlers
 import (
 	"net/http"
 
+	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	"github.com/sakuexe/taurudesign/internal/templates/contact"
 	"github.com/sakuexe/taurudesign/internal/templates/index"
@@ -165,6 +166,15 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 			},
 		},
 	}
+
+  csrf, err := security.GenerateCsrfToken(32) // 32 bytes == 256 bits
+  if err != nil {
+		writer.WriteHeader(500)
+    // TODO: make a 500 error page and redirect this to there
+    writer.Write([]byte("csrf token generation is fucked"))
+    return
+  }
+  pageData.CsrfToken = csrf
 
 	component := contact.Index(&layoutData, &pageData)
 	component.Render(request.Context(), writer)

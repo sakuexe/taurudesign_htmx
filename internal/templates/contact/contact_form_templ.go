@@ -11,12 +11,13 @@ import templruntime "github.com/a-h/templ/runtime"
 import "github.com/sakuexe/taurudesign/internal/templates"
 
 type ContactFormData struct {
-	Errors  []string
-	Email   string
-	Message string
+	Errors    []string
+	Email     string
+	Message   string
+	CsrfToken string
 }
 
-func contactForm() templ.Component {
+func contactForm(csrfToken *string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -41,7 +42,7 @@ func contactForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = Form(&ContactFormData{}).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Form(&ContactFormData{CsrfToken: *csrfToken}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -74,66 +75,79 @@ func Form(formData *ContactFormData) templ.Component {
 			templ_7745c5c3_Var2 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<form hx-post=\"/email/send\" hx-swap=\"outerHTML transition:true\" hx-indicator=\"#contact-form-loader\" class=\"space-y-4 w-full pt-4\"><input type=\"text\" name=\"honeypot\" id=\"honeypot\" class=\"hidden\"> <label class=\"block relative z-1\"><input type=\"email\" id=\"email\" name=\"email\" placeholder=\"\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<form hx-post=\"/email/contact\" hx-swap=\"outerHTML transition:true\" hx-indicator=\"#contact-form-loader\" class=\"space-y-4 w-full pt-4\"><input type=\"text\" name=\"honeypot\" id=\"honeypot\" class=\"hidden\"> <input type=\"hidden\" name=\"csrftoken\" id=\"csrftoken\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
-		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(formData.Email)
+		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(formData.CsrfToken)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 57, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 52, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\" class=\"w-full px-4 py-2 border-2 border-primary-fg outline-0\n        outline-secondary peer motion-safe:transition-all focus:outline-2\"> <span class=\"absolute inset-0 my-auto -translate-y-7 left-2 px-4 bg-primary-bg\n        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7\n        peer-placeholder-shown:translate-y-0\">Sähköposti:</span></label> <label class=\"block relative\"><textarea id=\"message\" name=\"message\" rows=\"5\" placeholder=\"\" class=\"w-full px-4 py-2 border-2 border-primary-fg outline-0 \n        outline-secondary peer motion-safe:transition-normal focus:outline-2\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\"> <label class=\"block relative z-1\"><input type=\"email\" id=\"email\" name=\"email\" placeholder=\"\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var4 string
-		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(formData.Message)
+		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(formData.Email)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 75, Col: 22}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 59, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</textarea> <span class=\"absolute inset-0 -translate-y-7 top-3 left-2 px-4 bg-primary-bg\n        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7\n        peer-placeholder-shown:translate-y-0\">Viesti:</span></label> <button type=\"submit\" class=\"primary-button w-full outline-secondary outline-offset-4 focus:outline-2\">Lähetä</button>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" class=\"w-full px-4 py-2 border-2 border-primary-fg outline-0\n        outline-secondary peer motion-safe:transition-all focus:outline-2\"> <span class=\"absolute inset-0 my-auto -translate-y-7 left-2 px-4 bg-primary-bg\n        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7\n        peer-placeholder-shown:translate-y-0\">Sähköposti:</span></label> <label class=\"block relative\"><textarea id=\"message\" name=\"message\" rows=\"5\" placeholder=\"\" class=\"w-full px-4 py-2 border-2 border-primary-fg outline-0 \n        outline-secondary peer motion-safe:transition-normal focus:outline-2\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var5 string
+		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(formData.Message)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 77, Col: 22}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</textarea> <span class=\"absolute inset-0 -translate-y-7 top-3 left-2 px-4 bg-primary-bg\n        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7\n        peer-placeholder-shown:translate-y-0\">Viesti:</span></label> <button type=\"submit\" class=\"primary-button w-full outline-secondary outline-offset-4 focus:outline-2\">Lähetä</button>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(formData.Errors) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div class=\"grid gap-2 text-secondary text-center\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<div class=\"grid gap-2 text-secondary text-center\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			for _, error := range formData.Errors {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<span>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<span>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var5 string
-				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(error)
+				var templ_7745c5c3_Var6 string
+				templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(error)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 87, Col: 18}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/contact/contact_form.templ`, Line: 89, Col: 18}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</span>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</span>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<div id=\"contact-form-loader\" class=\"absolute top-0 left-0 w-full h-full flex flex-col items-center\n      justify-center gap-2 scale-110 bg-primary-bg/50 motion-safe:transition-all\"><div class=\"loader\"></div><p>Lähetetään sähköpostia...</p></div></form>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<div id=\"contact-form-loader\" class=\"absolute top-0 left-0 w-full h-full flex flex-col items-center\n      justify-center gap-2 scale-110 bg-primary-bg/50 motion-safe:transition-all\"><div class=\"loader\"></div><p>Lähetetään sähköpostia...</p></div></form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -157,12 +171,12 @@ func FormSuccess() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var6 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var6 == nil {
-			templ_7745c5c3_Var6 = templ.NopComponent
+		templ_7745c5c3_Var7 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var7 == nil {
+			templ_7745c5c3_Var7 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<div class=\"p-8 border-2 border-primary-fg bg-primary-bg grid place-items-center \n    gap-2 fade-in-animation relative overflow-clip\"><h3 class=\"text-2xl font-bold leading-tight\">Sähköposti lähetetty onnistuneesti</h3><p>Kiitos yhteydenotosta. Vastaamme viestiisi mahdollisimman pian!</p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<div class=\"p-8 border-2 border-primary-fg bg-primary-bg grid place-items-center \n    gap-2 fade-in-animation relative overflow-clip\"><h3 class=\"text-2xl font-bold leading-tight\">Sähköposti lähetetty onnistuneesti</h3><p>Kiitos yhteydenotosta. Vastaamme viestiisi mahdollisimman pian!</p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -170,7 +184,7 @@ func FormSuccess() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<div class=\"absolute top-0 left-0 w-full h-full -z-1\n            bg-gradient-to-t from-primary-bg to-transparent\"></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<div class=\"absolute top-0 left-0 w-full h-full -z-1\n            bg-gradient-to-t from-primary-bg to-transparent\"></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

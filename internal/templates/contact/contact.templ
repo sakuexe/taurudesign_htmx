@@ -5,6 +5,7 @@ import "github.com/sakuexe/taurudesign/internal/templates"
 type ContactData struct {
 	ContactCards []ContactCard
 	StaffCards   []StaffCard
+	CsrfToken    string
 }
 
 templ Index(layoutData *templates.LayoutData, pageData *ContactData) {
@@ -12,7 +13,7 @@ templ Index(layoutData *templates.LayoutData, pageData *ContactData) {
 		@about()
 		@cards(&pageData.ContactCards)
 		@staff(&pageData.StaffCards)
-		@contactForm()
+		@contactForm(&pageData.CsrfToken)
 	}
 }
 

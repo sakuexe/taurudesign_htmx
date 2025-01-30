@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"html"
 	"log/slog"
 	"net/http"
 	"time"
@@ -10,14 +9,15 @@ import (
 )
 
 // TODO: include a csrf check here
-func EmailSendHandler(w http.ResponseWriter, r *http.Request) {
+func EmailContactHandler(w http.ResponseWriter, r *http.Request) {
 	formData := contact.ContactFormData{}
 
 	r.ParseForm()
   formData.Errors = validateFormData(r)
 
-	formData.Email = html.EscapeString(r.PostFormValue("email"))
-	formData.Message = html.EscapeString(r.PostFormValue("message"))
+	formData.Email = r.PostFormValue("email")
+	formData.Message = r.PostFormValue("message")
+	formData.CsrfToken = r.PostFormValue("csrftoken")
 
 	if len(formData.Errors) > 0 {
 		w.WriteHeader(422)

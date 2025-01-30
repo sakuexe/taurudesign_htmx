@@ -3,12 +3,13 @@ package contact
 import "github.com/sakuexe/taurudesign/internal/templates"
 
 type ContactFormData struct {
-	Errors  []string
-	Email   string
-	Message string
+	Errors    []string
+	Email     string
+	Message   string
+	CsrfToken string
 }
 
-templ contactForm() {
+templ contactForm(csrfToken *string) {
 	<section class="border-y-2 border-primary-fg py-8">
 		<div class="content">
 			<div
@@ -33,7 +34,7 @@ templ contactForm() {
 				class="col-start-2 col-span-2 flex items-center justify-center
         relative md:col-start-3 md:col-span-1"
 			>
-				@Form(&ContactFormData{})
+				@Form(&ContactFormData{CsrfToken: *csrfToken})
 			</div>
 		</div>
 		<script src="/static/js/htmx-errors.js" defer></script>
@@ -42,12 +43,13 @@ templ contactForm() {
 
 templ Form(formData *ContactFormData) {
 	<form
-		hx-post="/email/send"
+		hx-post="/email/contact"
 		hx-swap="outerHTML transition:true"
 		hx-indicator="#contact-form-loader"
 		class="space-y-4 w-full pt-4"
 	>
 		<input type="text" name="honeypot" id="honeypot" class="hidden"/>
+		<input type="hidden" name="csrftoken" id="csrftoken" value={formData.CsrfToken}/>
 		<label class="block relative z-1">
 			<input
 				type="email"
@@ -80,7 +82,7 @@ templ Form(formData *ContactFormData) {
 			>Viesti:</span>
 		</label>
 		<button type="submit" class="primary-button w-full outline-secondary outline-offset-4 focus:outline-2">Lähetä</button>
-    // errors
+		// errors
 		if (len(formData.Errors) > 0) {
 			<div class="grid gap-2 text-secondary text-center">
 				for _, error := range formData.Errors {

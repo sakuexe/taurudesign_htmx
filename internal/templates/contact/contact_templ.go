@@ -13,6 +13,7 @@ import "github.com/sakuexe/taurudesign/internal/templates"
 type ContactData struct {
 	ContactCards []ContactCard
 	StaffCards   []StaffCard
+	CsrfToken    string
 }
 
 func Index(layoutData *templates.LayoutData, pageData *ContactData) templ.Component {
@@ -72,7 +73,7 @@ func Index(layoutData *templates.LayoutData, pageData *ContactData) templ.Compon
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = contactForm().Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = contactForm(&pageData.CsrfToken).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

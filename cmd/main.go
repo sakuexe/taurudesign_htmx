@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/sakuexe/taurudesign/internal/handlers"
+	"github.com/sakuexe/taurudesign/internal/middleware"
 )
 
 func main() {
@@ -25,24 +26,33 @@ func main() {
 	router := http.NewServeMux()
 
 	fileServer := http.FileServer(http.Dir("./static"))
-	router.Handle("GET /static/", http.StripPrefix("/static/", fileServer))
+	router.Handle("GET /static/", http.StripPrefix("/static", fileServer))
 
-	// handle the index page
+	// normal pages, accessible to all
 	router.HandleFunc("GET /{$}", handlers.IndexHandler)
 	router.HandleFunc("GET /services", handlers.ServicesHandler)
 	router.HandleFunc("GET /works", handlers.WorksHandler)
 	router.HandleFunc("GET /works/{id}", handlers.WorkHandler)
 	router.HandleFunc("GET /contact", handlers.ContactHandler)
 
-	// handle apis
-	router.HandleFunc("POST /email/send", handlers.EmailSendHandler)
+  // routes that need csrf tokens but no auth
+  csrfRouter := http.NewServeMux()
+  csrfRouter.HandleFunc("POST /contact", handlers.EmailContactHandler)
+  router.Handle("POST /email/", http.StripPrefix("/email", middleware.Logging(csrfRouter)))
 
-	// handle 404
+  // routes that need auth
+
+	// errors
 	router.HandleFunc("GET /", handlers.NotFoundHandler)
+
+	// middlewares - use in all
+	stack := middleware.CreateStack(
+		middleware.Logging,
+	)
 
 	server := http.Server{
 		Addr:    fmt.Sprintf(":%d", port),
-		Handler: router,
+		Handler: stack(router),
 	}
 
 	fmt.Printf("Listening on port :%v\n", port)
