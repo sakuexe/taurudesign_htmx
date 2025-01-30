@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
@@ -175,6 +176,14 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
     return
   }
   pageData.CsrfToken = csrf
+  csrfTokenCookie := http.Cookie{
+    Name: "csrftoken",
+    Value: csrf,
+    HttpOnly: false,
+    Expires: time.Now().Add(12 * time.Hour),
+    SameSite: http.SameSiteLaxMode,
+  }
+  http.SetCookie(writer, &csrfTokenCookie)
 
 	component := contact.Index(&layoutData, &pageData)
 	component.Render(request.Context(), writer)

@@ -17,7 +17,6 @@ func Logging(next http.Handler) http.Handler {
       statusCode: http.StatusOK,
     }
 
-
 		next.ServeHTTP(wrapped, r)
     
     // don't log requests to static files

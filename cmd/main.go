@@ -37,10 +37,10 @@ func main() {
   // example of using on a single handler
 	// router.Handle("GET /works/{id}", middleware.Logging(http.HandlerFunc(handlers.WorkHandler)))
 
-  // routes that need csrf tokens but no auth
-  csrfRouter := http.NewServeMux()
-  csrfRouter.HandleFunc("POST /contact", handlers.EmailContactHandler)
-  router.Handle("/email/", http.StripPrefix("/email", csrfRouter))
+  // routes for email sending (that need csrf tokens but no auth)
+  emailRouter := http.NewServeMux()
+  emailRouter.HandleFunc("POST /contact", handlers.EmailContactHandler)
+  router.Handle("/email/", http.StripPrefix("/email", middleware.Csrf(emailRouter)))
 
 	// handle 404 errors
 	router.HandleFunc("/", handlers.NotFoundHandler)
