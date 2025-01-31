@@ -1,12 +1,13 @@
 package security
 
 import (
-	"crypto/aes"
+	"crypto/hmac"
 	"crypto/rand"
-	"crypto/subtle"
+	"crypto/sha256"
 	"encoding/base64"
-	"errors"
-	"log/slog"
+	"fmt"
+	"strings"
+	"time"
 )
 
 // TODO: generate a new one and move it to .env for production
@@ -14,38 +15,54 @@ const (
 	SecretToken = "mcxDEK1RraGkuHVn6STOt-9OnOhRFC3l"
 )
 
-// generate a csrf token that's n bytes in size
-func GenerateCsrfToken(size int) (string, error) {
-	if size < 16 {
-		return "", errors.New("CSRF token must be at least 16 bytes long")
-	}
-
-	token := make([]byte, size)
+// generate a signed csrf token
+func GenerateCsrfToken() (string, error) {
+  randomSize := 8 // bytes
+	// gather the values of the token
+	timestamp := fmt.Sprint(time.Now().Unix())
+	randomValue := make([]byte, randomSize)
 	// generate a randomized byte array
-	if _, err := rand.Read(token); err != nil {
+	if _, err := rand.Read(randomValue); err != nil {
 		return "", err
 	}
-	return base64.StdEncoding.EncodeToString(token), nil
-}
 
-// compare two csrf tokens
-func CompareCsrfTokens(cookieToken, encryptedToken string) bool {
-	encryptedCookie, err := EncryptCsrfToken(cookieToken)
-	if err != nil {
-		slog.Error("Error encrypting csrf cookie", "error", err)
-		return false
-	}
-	comparison := subtle.ConstantTimeCompare([]byte(encryptedCookie), []byte(encryptedToken))
-	return comparison == 1
-}
-
-func EncryptCsrfToken(token string) (string, error) {
-	block, err := aes.NewCipher([]byte(SecretToken))
+	// create the token
+	message := fmt.Sprintf("%d!%s!%d!%s", len(timestamp), timestamp, randomSize, randomValue)
+	hmac := hmac.New(sha256.New, []byte(SecretToken))
+	_, err := hmac.Write([]byte(message))
 	if err != nil {
 		return "", err
 	}
-	cipherText := make([]byte, len(token))
-	block.Encrypt(cipherText, []byte(token))
 
-	return string(cipherText), nil
+	message = base64.StdEncoding.EncodeToString([]byte(message))
+	signature := base64.StdEncoding.EncodeToString(hmac.Sum(nil))
+
+  // use this pattern, so that there will be no need for server side state
+  // because the signature is on the token for validation
+	csrf := fmt.Sprintf("%s.%s", message, signature)
+
+	return csrf, nil
+}
+
+// validate a csrf token by decryption
+func ValidateCsrfToken(token string) bool {
+  parts := strings.Split(token, ".")
+  if len(parts) != 2 {
+    return false
+  }
+  message, err := base64.StdEncoding.DecodeString(parts[0])
+  if err != nil {
+    return false
+  }
+  signature, err := base64.StdEncoding.DecodeString(parts[1])
+  if err != nil {
+    return false
+  }
+
+  // recompute the message
+  h := hmac.New(sha256.New, []byte(SecretToken))
+  h.Write([]byte(message))
+  expectedSignature := h.Sum(nil)
+
+	return hmac.Equal(expectedSignature, signature)
 }

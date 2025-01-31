@@ -25,7 +25,7 @@ func Logging(next http.Handler) http.Handler {
     }
 
 		slog.Info(
-			fmt.Sprintf("Request to endpoint: %s", r.URL.Path),
+			fmt.Sprintf("Request: %s", r.URL.Path),
       "status", wrapped.statusCode,
 			"method", r.Method,
 			"elapsed_time_s", time.Since(start).Seconds(),
