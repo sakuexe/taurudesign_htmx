@@ -1,46 +1,31 @@
 package services
 
-templ calculator() {
+type Material struct {
+	Name         string
+	FriendlyName string
+}
+
+type WorkType string
+
+const (
+	WorkTypeFull   WorkType = "full"
+	WorkTypePrint  WorkType = "print"
+	WorkTypeDesign WorkType = "design"
+)
+
+type CalculatorData struct {
+	WorkType       WorkType
+	Materials      []Material
+	ChosenMaterial string
+}
+
+templ calculator(calculator *CalculatorData) {
 	<section class="content">
 		<div
 			class="col-start-2 col-span-2 flex flex-col justify-center order-last
       md:col-start-2 md:col-span-1 md:mr-12 md:order-none"
 		>
-      <!-- TODO: add functionality with HTMX -->
-			<form
-				class="grid w-full border-2 border-primary-fg p-6 gap-2"
-			>
-				<div>
-					<input
-						type="checkbox"
-						name="has-3d-model"
-						id="has-3d-model"
-						class="border-2 border-primary-fg accent-secondary"
-					/>
-					<label for="has-3d-model">Minulla on valmis 3D-malli</label>
-				</div>
-				<div>
-					<input
-						type="checkbox"
-						name="wants-design"
-						id="wants-design"
-						class="border-2 border-primary-fg accent-secondary"
-					/>
-					<label for="wants-design">Haluan vain piirrustustyön</label>
-				</div>
-				<div class="grid">
-					<label for="material">Tulostusmateriaali</label>
-					<select
-						name="material"
-						id="material"
-						class="px-4 py-2 border-2 border-primary-fg"
-					>
-						<option value="PBT">PBT-muovi</option>
-						<option value="ABS">ABS-muovi</option>
-						<option value="PVC">PVC-muovi</option>
-					</select>
-				</div>
-			</form>
+			@CalculatorForm(calculator)
 		</div>
 		<div class="space-y-4 col-start-2 col-span-2 md:col-start-3 md:col-span-1">
 			<div class="heading">
@@ -58,4 +43,72 @@ templ calculator() {
 			</p>
 		</div>
 	</section>
+}
+
+templ CalculatorForm(calculator *CalculatorData) {
+	<form
+		hx-post="/services"
+		hx-swap="outerHTML"
+		hx-trigger="change"
+		class="grid w-full border-2 border-primary-fg p-6 gap-2"
+	>
+		<label class="space-x-2">
+			<input
+				type="radio"
+				name="work-type"
+				id="work-type-all"
+				class="border-2 border-primary-fg accent-secondary"
+				value="full"
+				if calculator.WorkType == WorkTypeFull {
+					checked="checked"
+				}
+			/>
+			<span>Koko setti</span>
+		</label>
+		<label class="space-x-2">
+			<input
+				type="radio"
+				name="work-type"
+				id="work-type-print"
+				class="border-2 border-primary-fg accent-secondary"
+				value="print"
+				if calculator.WorkType == WorkTypePrint {
+					checked="checked"
+				}
+			/>
+			<span>Minulla on valmis 3D-malli</span>
+		</label>
+		<label class="space-x-2">
+			<input
+				type="radio"
+				name="work-type"
+				id="work-type-design"
+				class="border-2 border-primary-fg accent-secondary"
+				value="design"
+				if calculator.WorkType == WorkTypeDesign {
+					checked="checked"
+				}
+			/>
+			<span>Haluan vain piirrustustyön</span>
+		</label>
+		if calculator.WorkType != WorkTypeDesign {
+			<label class="grid">
+				Tulostusmateriaali
+				<select
+					name="material"
+					id="material"
+					class="px-4 py-2 border-2 border-primary-fg"
+				>
+					for _, material := range calculator.Materials {
+						<option
+							value={material.Name}
+							if (calculator.ChosenMaterial == material.Name) {
+								selected
+							}
+						>{material.FriendlyName}</option>
+					}
+				</select>
+			</label>
+		}
+	</form>
 }

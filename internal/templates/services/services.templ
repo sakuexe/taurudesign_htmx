@@ -19,6 +19,7 @@ type FreelancePoint struct {
 type ServicesData struct {
 	ServiceCards    []ServiceCard
 	FreelancePoints []FreelancePoint
+	Calculator      CalculatorData
 }
 
 templ Index(layoutData *templates.LayoutData, pageData *ServicesData) {
@@ -27,7 +28,7 @@ templ Index(layoutData *templates.LayoutData, pageData *ServicesData) {
 		@explanation()
 		@sizeInfo()
 		@freelance(&pageData.FreelancePoints)
-    @calculator()
+		@calculator(&pageData.Calculator)
 	}
 }
 

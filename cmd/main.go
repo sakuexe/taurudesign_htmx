@@ -31,6 +31,7 @@ func main() {
   // basic routes
 	router.HandleFunc("GET /{$}", handlers.IndexHandler)
 	router.HandleFunc("GET /services", handlers.ServicesHandler)
+	router.HandleFunc("POST /services", handlers.CalculatorHandler)
 	router.HandleFunc("GET /contact", handlers.ContactHandler)
 	router.HandleFunc("GET /works/", handlers.WorksHandler)
 	router.HandleFunc("GET /works/{id}", handlers.WorkHandler)

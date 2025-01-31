@@ -8,7 +8,26 @@ package services
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-func calculator() templ.Component {
+type Material struct {
+	Name         string
+	FriendlyName string
+}
+
+type WorkType string
+
+const (
+	WorkTypeFull   WorkType = "full"
+	WorkTypePrint  WorkType = "print"
+	WorkTypeDesign WorkType = "design"
+)
+
+type CalculatorData struct {
+	WorkType       WorkType
+	Materials      []Material
+	ChosenMaterial string
+}
+
+func calculator(calculator *CalculatorData) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -29,7 +48,130 @@ func calculator() templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"content\"><div class=\"col-start-2 col-span-2 flex flex-col justify-center order-last\n      md:col-start-2 md:col-span-1 md:mr-12 md:order-none\"><!-- TODO: add functionality with HTMX --><form class=\"grid w-full border-2 border-primary-fg p-6 gap-2\"><div><input type=\"checkbox\" name=\"has-3d-model\" id=\"has-3d-model\" class=\"border-2 border-primary-fg accent-secondary\"> <label for=\"has-3d-model\">Minulla on valmis 3D-malli</label></div><div><input type=\"checkbox\" name=\"wants-design\" id=\"wants-design\" class=\"border-2 border-primary-fg accent-secondary\"> <label for=\"wants-design\">Haluan vain piirrustustyön</label></div><div class=\"grid\"><label for=\"material\">Tulostusmateriaali</label> <select name=\"material\" id=\"material\" class=\"px-4 py-2 border-2 border-primary-fg\"><option value=\"PBT\">PBT-muovi</option> <option value=\"ABS\">ABS-muovi</option> <option value=\"PVC\">PVC-muovi</option></select></div></form></div><div class=\"space-y-4 col-start-2 col-span-2 md:col-start-3 md:col-span-1\"><div class=\"heading\"><p>Suuntaa antava hinnasto</p><h2>Hinta-arvio-laskuri</h2></div><p>Jos sinulla on suunnitelma mielessäsi, voit laskea hinta-arvion projektin toteutukselle tämän työkalun avulla. 3D-tulostus palvelumme hinnasto on erittäin tilannekohtaista työn monimutkaisuuden ja materiaaleista riippuen. Muista siis että tämä ei ole 100% tarkka laskuri projektin hinnalle.</p><p>Tarkempia laskuja varten ole yhteydessä meihin tai täytä yhteydenottolomakeemme!</p></div></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"content\"><div class=\"col-start-2 col-span-2 flex flex-col justify-center order-last\n      md:col-start-2 md:col-span-1 md:mr-12 md:order-none\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = CalculatorForm(calculator).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</div><div class=\"space-y-4 col-start-2 col-span-2 md:col-start-3 md:col-span-1\"><div class=\"heading\"><p>Suuntaa antava hinnasto</p><h2>Hinta-arvio-laskuri</h2></div><p>Jos sinulla on suunnitelma mielessäsi, voit laskea hinta-arvion projektin toteutukselle tämän työkalun avulla. 3D-tulostus palvelumme hinnasto on erittäin tilannekohtaista työn monimutkaisuuden ja materiaaleista riippuen. Muista siis että tämä ei ole 100% tarkka laskuri projektin hinnalle.</p><p>Tarkempia laskuja varten ole yhteydessä meihin tai täytä yhteydenottolomakeemme!</p></div></section>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		return nil
+	})
+}
+
+func CalculatorForm(calculator *CalculatorData) templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
+		}
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
+		}
+		ctx = templ.InitializeContext(ctx)
+		templ_7745c5c3_Var2 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var2 == nil {
+			templ_7745c5c3_Var2 = templ.NopComponent
+		}
+		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<form hx-post=\"/services\" hx-swap=\"outerHTML\" hx-trigger=\"change\" class=\"grid w-full border-2 border-primary-fg p-6 gap-2\"><label class=\"space-x-2\"><input type=\"radio\" name=\"work-type\" id=\"work-type-all\" class=\"border-2 border-primary-fg accent-secondary\" value=\"full\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if calculator.WorkType == WorkTypeFull {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " checked=\"checked\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "> <span>Koko setti</span></label> <label class=\"space-x-2\"><input type=\"radio\" name=\"work-type\" id=\"work-type-print\" class=\"border-2 border-primary-fg accent-secondary\" value=\"print\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if calculator.WorkType == WorkTypePrint {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " checked=\"checked\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "> <span>Minulla on valmis 3D-malli</span></label> <label class=\"space-x-2\"><input type=\"radio\" name=\"work-type\" id=\"work-type-design\" class=\"border-2 border-primary-fg accent-secondary\" value=\"design\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if calculator.WorkType == WorkTypeDesign {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " checked=\"checked\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "> <span>Haluan vain piirrustustyön</span></label> ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if calculator.WorkType != WorkTypeDesign {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<label class=\"grid\">Tulostusmateriaali <select name=\"material\" id=\"material\" class=\"px-4 py-2 border-2 border-primary-fg\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, material := range calculator.Materials {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<option value=\"")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var3 string
+				templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(material.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/services/calculator.templ`, Line: 104, Col: 27}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "\"")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				if calculator.ChosenMaterial == material.Name {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, " selected")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, ">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var4 string
+				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(material.FriendlyName)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/services/calculator.templ`, Line: 108, Col: 29}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</option>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</select></label>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

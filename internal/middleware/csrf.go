@@ -22,21 +22,16 @@ func init() {
 
 func Csrf(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		wrapped := &wrappedWriter{
-			ResponseWriter: w,
-			statusCode:     http.StatusOK,
-		}
-
 		if !validateOrigin(r) {
-			http.Error(wrapped, "Forbidden", 403)
+			http.Error(w, "Forbidden", 403)
 			return
 		}
 		if !validateCsrfRequest(r) {
-			http.Error(wrapped, "Forbidden", 403)
+			http.Error(w, "Forbidden", 403)
 			return
 		}
 
-		next.ServeHTTP(wrapped, r)
+		next.ServeHTTP(w, r)
 	})
 }
 
