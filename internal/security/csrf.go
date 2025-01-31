@@ -1,5 +1,9 @@
 package security
 
+// CSRF learning materials:
+// https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#signed-double-submit-cookie-recommended
+// https://docs.djangoproject.com/en/5.1/ref/csrf/
+
 import (
 	"crypto/hmac"
 	"crypto/rand"
