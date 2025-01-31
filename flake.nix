@@ -7,30 +7,46 @@
     utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, utils }:
-    utils.lib.eachDefaultSystem(system:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      utils,
+    }:
+    utils.lib.eachDefaultSystem (
+      system:
       let
-        pkgs = import nixpkgs { 
-          inherit system; 
+        pkgs = import nixpkgs {
+          inherit system;
           # config.allowUnfree = true; # enable the use of proprietary packages
         };
       in
       {
-        devShell = with pkgs; mkShell {
-          buildInputs = [
-            go
-            air # hot reload of the go server
-            templ # templating engine
-            # tailwindcss # css framework - use this when 4.0 comes to flakes
-            # nodePackages.browser-sync # hot reload of the browser
-            # https://search.nixos.org/packages?channel=24.11&show=css-html-js-minify&from=0&size=50&sort=relevance&type=packages&query=minify+css
-          ];
-          shellHook = ''
-            clear
-            VIOLET='\033[0;35m'
-            CLEAR='\033[0m'
-            echo -e "💽$VIOLET Go development shell (with Templ) $CLEAR"
-          '';
-        };
-      });
+        devShell =
+          with pkgs;
+          mkShell {
+            buildInputs = [
+              go
+              air # hot reload of the go server
+              templ # templating engine
+              # tailwindcss # css framework - use this when 4.0 comes to flakes
+              # nodePackages.browser-sync # hot reload of the browser
+              # https://search.nixos.org/packages?channel=24.11&show=css-html-js-minify&from=0&size=50&sort=relevance&type=packages&query=minify+css
+            ];
+            shellHook = ''
+              clear
+              VIOLET='\033[0;35m'
+              CLEAR='\033[0m'
+              echo -e "💽$VIOLET Go development shell (with Templ) $CLEAR"
+            '';
+            # env variables
+            SECRET_TOKEN = "mcxDEK1RraGkuHVn6STOt-9OnOhRFC3l";
+            DEVELOPMENT = true;
+            ALLOWED_ORIGINS = [
+              "http://localhost:8080"
+              "https://localhost:8080"
+            ];
+          };
+      }
+    );
 }

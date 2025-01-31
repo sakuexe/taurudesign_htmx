@@ -10,13 +10,14 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 )
 
-// TODO: generate a new one and move it to .env for production
-const (
-	SecretToken = "mcxDEK1RraGkuHVn6STOt-9OnOhRFC3l"
+var (
+	// SecretToken = "mcxDEK1RraGkuHVn6STOt-9OnOhRFC3l"
+	SecretToken = os.Getenv("SECRET_TOKEN")
 )
 
 // generate a signed csrf token
