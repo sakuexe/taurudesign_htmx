@@ -1,8 +1,10 @@
 package services
 
+import "fmt"
+
 type Material struct {
-	Name         string
-	FriendlyName string
+	Name       string
+	PriceCents int
 }
 
 type WorkType string
@@ -15,8 +17,9 @@ const (
 
 type CalculatorData struct {
 	WorkType       WorkType
-	Materials      []Material
+	Materials      map[string]Material
 	ChosenMaterial string
+	PriceCents     int
 }
 
 templ calculator(calculator *CalculatorData) {
@@ -92,6 +95,7 @@ templ CalculatorForm(calculator *CalculatorData) {
 			<span>Haluan vain piirrustustyön</span>
 		</label>
 		if calculator.WorkType != WorkTypeDesign {
+			<hr class="border-primary-fg my-2"/>
 			<label class="grid">
 				Tulostusmateriaali
 				<select
@@ -99,16 +103,25 @@ templ CalculatorForm(calculator *CalculatorData) {
 					id="material"
 					class="px-4 py-2 border-2 border-primary-fg"
 				>
-					for _, material := range calculator.Materials {
+					for key, material := range calculator.Materials {
 						<option
-							value={material.Name}
-							if (calculator.ChosenMaterial == material.Name) {
+							value={ key }
+							if (calculator.ChosenMaterial == key) {
 								selected
 							}
-						>{material.FriendlyName}</option>
+						>{ material.Name }</option>
 					}
 				</select>
 			</label>
+		}
+		if calculator.PriceCents > 0 {
+			<hr class="border-primary-fg my-2"/>
+			<output>
+				<p>
+					<span class="text-2xl font-bold">{ fmt.Sprint(float32(calculator.PriceCents) / 100) }</span>
+					<span class="text-xl">&nbsp;&euro;</span>
+				</p>
+			</output>
 		}
 	</form>
 }

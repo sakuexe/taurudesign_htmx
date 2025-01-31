@@ -7,20 +7,19 @@ import (
 	"github.com/sakuexe/taurudesign/internal/templates/services"
 )
 
-
-var Materials = []services.Material{
-	{
-    Name: "pbt",
-    FriendlyName: "PBT-muovi",
-  },
-	{
-    Name: "abs",
-    FriendlyName: "ABS-muovi",
-  },
-	{
-    Name: "pvc",
-    FriendlyName: "PVC-muovi",
-  },
+var Materials = map[string]services.Material{
+	"pbt": {
+		Name:       "PBT-muovi",
+		PriceCents: 299,
+	},
+	"abs": {
+		Name:       "ABS-muovi",
+		PriceCents: 599,
+	},
+	"pvc": {
+		Name:       "PVC-muovi",
+		PriceCents: 849,
+	},
 }
 
 func ServicesHandler(w http.ResponseWriter, r *http.Request) {
@@ -76,13 +75,15 @@ func ServicesHandler(w http.ResponseWriter, r *http.Request) {
 		},
 	}
 
-  pageData.Calculator.Materials = Materials
+	pageData.Calculator.Materials = Materials
+
 	component := services.Index(&layoutData, &pageData)
 	component.Render(r.Context(), w)
 }
 
 func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 	calculator := GetCalculatorData(r)
+	calculator.PriceCents = calculatePrice(&calculator)
 
 	component := services.CalculatorForm(&calculator)
 	component.Render(r.Context(), w)
@@ -103,7 +104,30 @@ func GetCalculatorData(r *http.Request) services.CalculatorData {
 	if workType == string(services.WorkTypeDesign) {
 		calculator.WorkType = services.WorkTypeDesign
 	}
+
 	calculator.ChosenMaterial = r.PostFormValue("material")
 
 	return calculator
+}
+
+func calculatePrice(calculator *services.CalculatorData) int {
+	var basePrice int
+	if calculator.WorkType == services.WorkTypeFull {
+		basePrice = 2599
+	}
+	if calculator.WorkType == services.WorkTypePrint {
+		basePrice = 1299
+	}
+	if calculator.WorkType == services.WorkTypeDesign {
+		basePrice = 5499
+		return basePrice
+	}
+
+  materialPrice := 0
+  material, ok := Materials[calculator.ChosenMaterial]
+  if ok {
+    materialPrice = material.PriceCents
+  }
+
+	return basePrice + materialPrice
 }
