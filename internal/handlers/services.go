@@ -75,7 +75,11 @@ func ServicesHandler(w http.ResponseWriter, r *http.Request) {
 		},
 	}
 
+  // default values for the calculator
+	pageData.Calculator.WorkType = services.WorkTypeFull
 	pageData.Calculator.Materials = Materials
+	pageData.Calculator.ChosenMaterial = "pbt"
+	pageData.Calculator.PriceCents = calculatePrice(&pageData.Calculator)
 
 	component := services.Index(&layoutData, &pageData)
 	component.Render(r.Context(), w)
