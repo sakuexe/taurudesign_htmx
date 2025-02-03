@@ -1,0 +1,20 @@
+package workpage
+
+import "github.com/sakuexe/taurudesign/internal/templates"
+
+type PriorWork struct {
+	Id          int
+	Name        string
+	Description string
+	Material    string
+	Size        string
+	Price       float32
+	ImageUrls   []string
+}
+
+templ Index(layoutData *templates.LayoutData, work *PriorWork) {
+	@templates.Layout(layoutData) {
+		@Details(work)
+		@interested()
+	}
+}

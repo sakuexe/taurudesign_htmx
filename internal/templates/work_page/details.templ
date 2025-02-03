@@ -1,0 +1,42 @@
+package workpage
+
+import "fmt"
+
+templ Details(work *PriorWork) {
+	<section class="content">
+		<div class="space-y-4 col-start-2 col-span-2 md:col-start-1 md:col-span-2 md:mr-12">
+			<div class="w-full">
+				<img src={ work.ImageUrls[0] } alt=""/>
+			</div>
+			<div class="grid grid-cols-3 gap-2">
+				for _, imageUrl := range work.ImageUrls[1:len(work.ImageUrls)] {
+					<img src={ imageUrl } alt="" class="w-full h-full"/>
+				}
+			</div>
+		</div>
+		<div class="space-y-4 col-start-2 col-span-2 md:col-start-3 md:col-span-1">
+			<div class="heading">
+				<p>{ fmt.Sprintf("#%d", work.Id) }</p>
+				<h2>{ work.Name }</h2>
+			</div>
+			<p>{ work.Description }</p>
+			// work details
+			<div class="grid grid-cols-2 grid-rows-2 gap-2 text-center">
+				<div class="border-2 border-primary-fg p-4">
+					<p>Materiaali</p>
+					<h3 class="font-bold text-xl">{ work.Material }</h3>
+				</div>
+				<div class="border-2 border-primary-fg p-4">
+					<p>Koko</p>
+					<h3 class="font-bold text-xl">{ work.Size }</h3>
+				</div>
+				<div class="border-2 border-primary-fg p-4">
+					<p>Hinta</p>
+					<h3 class="font-bold text-xl">{ fmt.Sprint(work.Price) } &euro;</h3>
+				</div>
+			</div>
+			// cta button
+			<a href="#interested" class="secondary-button">Olen kiinnostunut</a>
+		</div>
+	</section>
+}

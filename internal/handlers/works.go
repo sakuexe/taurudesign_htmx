@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"fmt"
-	"log/slog"
 	"math/rand/v2"
 	"net/http"
 
@@ -34,11 +33,4 @@ func WorksHandler(writer http.ResponseWriter, request *http.Request) {
 
 	component := works.Index(&layoutData, &pageData)
 	component.Render(request.Context(), writer)
-}
-
-// HTTP handler for a specific work. Chosen by the id
-func WorkHandler(writer http.ResponseWriter, request *http.Request) {
-	id := request.PathValue("id") // get the variable from url
-	slog.Debug("hitting work handler", "work", id)
-	fmt.Fprintf(writer, "Fetched work with id: %v\n", id)
 }
