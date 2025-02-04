@@ -11,7 +11,7 @@ import (
 )
 
 const addWork = `-- name: AddWork :exec
-INSERT INTO work(name, description, material, size, price) 
+INSERT INTO Work(name, description, material, size, price) 
 VALUES (?, ?, ?, ?, ?)
 `
 
@@ -34,16 +34,31 @@ func (q *Queries) AddWork(ctx context.Context, arg AddWorkParams) error {
 	return err
 }
 
-const getWork = `-- name: GetWork :one
-SELECT id, name, description, material, size, price FROM work
-WHERE id = ? LIMIT 1
+const addWorkImage = `-- name: AddWorkImage :exec
+INSERT INTO WorkImage(workId, imageUrl)
+VALUES (?, ?)
 `
 
-func (q *Queries) GetWork(ctx context.Context, id int64) (Work, error) {
-	row := q.db.QueryRowContext(ctx, getWork, id)
+type AddWorkImageParams struct {
+	Workid   int64
+	Imageurl string
+}
+
+func (q *Queries) AddWorkImage(ctx context.Context, arg AddWorkImageParams) error {
+	_, err := q.db.ExecContext(ctx, addWorkImage, arg.Workid, arg.Imageurl)
+	return err
+}
+
+const getWork = `-- name: GetWork :one
+SELECT workid, name, description, material, size, price FROM Work
+WHERE workId = ? LIMIT 1
+`
+
+func (q *Queries) GetWork(ctx context.Context, workid int64) (Work, error) {
+	row := q.db.QueryRowContext(ctx, getWork, workid)
 	var i Work
 	err := row.Scan(
-		&i.ID,
+		&i.Workid,
 		&i.Name,
 		&i.Description,
 		&i.Material,
@@ -53,8 +68,38 @@ func (q *Queries) GetWork(ctx context.Context, id int64) (Work, error) {
 	return i, err
 }
 
+const getWorkImages = `-- name: GetWorkImages :many
+SELECT img.imageUrl
+FROM Work work
+INNER JOIN WorkImage img ON work.workId = img.workId
+WHERE work.workId = ?
+`
+
+func (q *Queries) GetWorkImages(ctx context.Context, workid int64) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, getWorkImages, workid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var imageurl string
+		if err := rows.Scan(&imageurl); err != nil {
+			return nil, err
+		}
+		items = append(items, imageurl)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getWorks = `-- name: GetWorks :many
-SELECT id, name, description, material, size, price FROM work
+SELECT workid, name, description, material, size, price FROM Work
 `
 
 func (q *Queries) GetWorks(ctx context.Context) ([]Work, error) {
@@ -67,7 +112,7 @@ func (q *Queries) GetWorks(ctx context.Context) ([]Work, error) {
 	for rows.Next() {
 		var i Work
 		if err := rows.Scan(
-			&i.ID,
+			&i.Workid,
 			&i.Name,
 			&i.Description,
 			&i.Material,

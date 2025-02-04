@@ -1,10 +1,20 @@
 -- name: GetWorks :many
-SELECT * FROM work;
+SELECT * FROM Work;
 
 -- name: GetWork :one
-SELECT * FROM work
-WHERE id = ? LIMIT 1;
+SELECT * FROM Work
+WHERE workId = ? LIMIT 1;
 
 -- name: AddWork :exec
-INSERT INTO work(name, description, material, size, price) 
+INSERT INTO Work(name, description, material, size, price) 
 VALUES (?, ?, ?, ?, ?);
+
+-- name: AddWorkImage :exec
+INSERT INTO WorkImage(workId, imageUrl)
+VALUES (?, ?);
+
+-- name: GetWorkImages :many
+SELECT img.imageUrl
+FROM Work work
+INNER JOIN WorkImage img ON work.workId = img.workId
+WHERE work.workId = ?;

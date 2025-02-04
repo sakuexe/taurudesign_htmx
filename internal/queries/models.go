@@ -9,10 +9,16 @@ import (
 )
 
 type Work struct {
-	ID          int64
+	Workid      int64
 	Name        string
 	Description string
 	Material    string
 	Size        sql.NullString
 	Price       sql.NullFloat64
+}
+
+type WorkImage struct {
+	Workimageid int64
+	Workid      int64
+	Imageurl    string
 }
