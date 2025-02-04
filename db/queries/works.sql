@@ -18,3 +18,22 @@ SELECT img.imageUrl
 FROM Work work
 INNER JOIN WorkImage img ON work.workId = img.workId
 WHERE work.workId = ?;
+
+-- name: GetWorkThumbnails :many
+SELECT 
+    work.workId, 
+    work.name, 
+    COALESCE(img.imageUrl, '') AS image
+FROM Work work
+LEFT JOIN WorkImage img ON img.workId = work.workId
+-- get the first work image that has the same workId
+AND img.workImageId = (
+  SELECT MIN(workImageId)
+  FROM WorkImage
+  WHERE workId = work.workId
+);
+
+-- name: GetAllWorkImages :many
+SELECT img.imageUrl
+FROM Work work
+INNER JOIN WorkImage img ON work.workId = img.workId;

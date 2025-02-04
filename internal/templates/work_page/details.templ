@@ -1,18 +1,41 @@
 package workpage
 
 import "fmt"
+import "github.com/sakuexe/taurudesign/internal/templates"
 
 templ Details(work *PriorWork) {
 	<section class="content">
 		<div class="space-y-4 col-start-2 col-span-2 md:col-start-1 md:col-span-2 md:mr-12">
-			<div class="w-full">
-				<img src={ work.ImageUrls[0] } alt=""/>
-			</div>
-			<div class="grid grid-cols-3 gap-2">
-				for _, imageUrl := range work.ImageUrls[1:len(work.ImageUrls)] {
-					<img src={ imageUrl } alt="" class="w-full h-full"/>
-				}
-			</div>
+			if (len(work.ImageUrls) > 0) {
+				<div class="w-full">
+					<img src={ work.ImageUrls[0] } alt=""/>
+				</div>
+			} else {
+				// placeholder image when no image is found/set
+				<div
+					class="w-full h-full flex flex-col justify-center items-center 
+          gap-2 pt-4 group"
+				>
+					<div
+						class="relative w-1/3 opacity-50 -z-1 space-y-4 
+            motion-safe:transition-transform group-hover:scale-110"
+					>
+						@templates.Logo("fill-primary w-full h-full")
+						<div
+							class="absolute top-0 left-0 w-full h-full bg-gradient-to-t 
+              from-primary-bg to-transparent"
+						></div>
+					</div>
+					<p>Ei kuvaa saatavilla</p>
+				</div>
+			}
+			if (len(work.ImageUrls) > 0) {
+				<div class="grid grid-cols-3 gap-2">
+					for _, imageUrl := range work.ImageUrls[1:len(work.ImageUrls)] {
+						<img src={ imageUrl } alt="" class="w-full h-full"/>
+					}
+				</div>
+			}
 		</div>
 		<div class="space-y-4 col-start-2 col-span-2 md:col-start-3 md:col-span-1">
 			<div class="heading">

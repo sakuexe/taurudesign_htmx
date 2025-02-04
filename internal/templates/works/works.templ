@@ -1,21 +1,12 @@
 package works
 
 import "github.com/sakuexe/taurudesign/internal/templates"
+import "github.com/sakuexe/taurudesign/internal/queries"
 
-type WorkThumbnail struct {
-	Id       int
-	ImageSrc string
-	Title    string
-}
-
-type WorksData struct {
-	Thumbnails []WorkThumbnail
-}
-
-templ Index(layoutData *templates.LayoutData, pageData *WorksData) {
+templ Index(layoutData *templates.LayoutData, thumbnails *[]database.GetWorkThumbnailsRow) {
 	@templates.Layout(layoutData) {
 		@about()
-		@worksGrid(&pageData.Thumbnails)
+		@worksGrid(thumbnails)
 	}
 }
 

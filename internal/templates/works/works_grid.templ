@@ -3,22 +3,23 @@ package works
 import (
 	"fmt"
 	"github.com/sakuexe/taurudesign/internal/files"
+	"github.com/sakuexe/taurudesign/internal/queries"
 )
 
-func getWorkUrl(id int) templ.SafeURL {
+func getWorkUrl(id int64) templ.SafeURL {
 	workUrl := fmt.Sprintf("/works/%d", id)
 	return templ.SafeURL(workUrl)
 }
 
-templ workThumbnail(thumbnail *WorkThumbnail) {
+templ workThumbnail(thumbnail *database.GetWorkThumbnailsRow) {
 	<a
-		href={ getWorkUrl(thumbnail.Id) }
+		href={ getWorkUrl(thumbnail.Workid) }
 		class="border-2 border-primary-fg no-underline group"
 	>
 		<div class="overflow-clip w-full aspect-square">
-			if (thumbnail.ImageSrc != "" && files.DoesFileExist(thumbnail.ImageSrc)) {
+			if (thumbnail.Image != "" && files.DoesFileExist(thumbnail.Image)) {
 				<img
-					src={ thumbnail.ImageSrc }
+					src={ thumbnail.Image }
 					alt=""
 					loading="lazy"
 					decoding="async"
@@ -54,13 +55,13 @@ templ workThumbnail(thumbnail *WorkThumbnail) {
 			}
 		</div>
 		<div class="text-center font-bold py-3 px-4 border-t-2 border-primary-fg">
-			<h3 class="line-clamp-2">{ thumbnail.Title }</h3>
+			<h3 class="line-clamp-2">{ thumbnail.Name }</h3>
 		</div>
 	</a>
 }
 
 // TODO: update this part to use htmx lazy load and ssr
-templ worksGrid(thumbnails *[]WorkThumbnail) {
+templ worksGrid(thumbnails *[]database.GetWorkThumbnailsRow) {
 	<section class="content">
 		<div
 			class="col-start-2 col-span-2 grid gap-2

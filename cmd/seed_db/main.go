@@ -14,7 +14,16 @@ import (
 func seedWorks(queries *database.Queries) {
 	ctx := context.Background()
 
-	err := queries.AddWork(ctx, database.AddWorkParams{
+	works, err := queries.GetWorks(ctx)
+	if err != nil {
+		panic("could not get works from database")
+	}
+	if len(works) != 0 {
+		slog.Info("Works found in database, stopped seeding works", "works", len(works))
+		return
+	}
+
+	err = queries.AddWork(ctx, database.AddWorkParams{
 		Name: "Esimerkkityö #1",
 		Description: `Lorem ipsum dolor, sit amet consectetur adipisicing
     elit. Dolorem sed quod officiis tempore a praesentium sequi.
@@ -43,7 +52,7 @@ func seedWorks(queries *database.Queries) {
 	}
 
 	err = queries.AddWork(ctx, database.AddWorkParams{
-		Name: "Esimerkkityö #3",
+		Name: "Miljoona makapakaa ja silai etti tiedetteekkee ei voiolla",
 		Description: `Lorem ipsum dolor, sit amet consectetur adipisicing
     elit. Dolorem sed quod officiis tempore a praesentium sequi.
     Voluptatem eum qui similique neque. Repudiandae libero eaque
@@ -95,14 +104,30 @@ func randomizeImageUrl() string {
 func seedWorkImages(queries *database.Queries) {
 	ctx := context.Background()
 
+	images, err := queries.GetAllWorkImages(ctx)
+	if err != nil {
+		panic("could not get WorkImages from database")
+	}
+	if len(images) != 0 {
+		slog.Info("WorkImages already found in database, stopped seeding", "WorkImages", len(images))
+		return
+	}
+
 	for index := range 5 {
+    if index == 3 {
+      continue
+    }
 		for range 4 {
+			imageUrl := randomizeImageUrl()
+			if imageUrl == "" {
+        continue
+			}
 			err := queries.AddWorkImage(ctx, database.AddWorkImageParams{
 				Workid:   int64(index + 1),
-				Imageurl: randomizeImageUrl(),
+				Imageurl: imageUrl,
 			})
 			if err != nil {
-				panic(fmt.Sprintf("error seeding work images for work #%d", index + 1))
+				panic(fmt.Sprintf("error seeding work images for work #%d", index+1))
 			}
 		}
 	}
@@ -113,7 +138,7 @@ func main() {
 	queries := database.New(db)
 
 	seedWorks(queries)
-  seedWorkImages(queries)
+	seedWorkImages(queries)
 
 	if err != nil {
 		slog.Error("Could not connect to database", "error", err)

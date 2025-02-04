@@ -11,14 +11,15 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"fmt"
 	"github.com/sakuexe/taurudesign/internal/files"
+	"github.com/sakuexe/taurudesign/internal/queries"
 )
 
-func getWorkUrl(id int) templ.SafeURL {
+func getWorkUrl(id int64) templ.SafeURL {
 	workUrl := fmt.Sprintf("/works/%d", id)
 	return templ.SafeURL(workUrl)
 }
 
-func workThumbnail(thumbnail *WorkThumbnail) templ.Component {
+func workThumbnail(thumbnail *database.GetWorkThumbnailsRow) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -43,7 +44,7 @@ func workThumbnail(thumbnail *WorkThumbnail) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		var templ_7745c5c3_Var2 templ.SafeURL = getWorkUrl(thumbnail.Id)
+		var templ_7745c5c3_Var2 templ.SafeURL = getWorkUrl(thumbnail.Workid)
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(string(templ_7745c5c3_Var2)))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
@@ -52,15 +53,15 @@ func workThumbnail(thumbnail *WorkThumbnail) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		if thumbnail.ImageSrc != "" && files.DoesFileExist(thumbnail.ImageSrc) {
+		if thumbnail.Image != "" && files.DoesFileExist(thumbnail.Image) {
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<img src=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var3 string
-			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(thumbnail.ImageSrc)
+			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(thumbnail.Image)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/works/works_grid.templ`, Line: 21, Col: 29}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/works/works_grid.templ`, Line: 22, Col: 26}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -81,9 +82,9 @@ func workThumbnail(thumbnail *WorkThumbnail) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var4 string
-		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(thumbnail.Title)
+		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(thumbnail.Name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/works/works_grid.templ`, Line: 57, Col: 45}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/templates/works/works_grid.templ`, Line: 58, Col: 44}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 		if templ_7745c5c3_Err != nil {
@@ -98,7 +99,7 @@ func workThumbnail(thumbnail *WorkThumbnail) templ.Component {
 }
 
 // TODO: update this part to use htmx lazy load and ssr
-func worksGrid(thumbnails *[]WorkThumbnail) templ.Component {
+func worksGrid(thumbnails *[]database.GetWorkThumbnailsRow) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {

@@ -49,6 +49,35 @@ func (q *Queries) AddWorkImage(ctx context.Context, arg AddWorkImageParams) erro
 	return err
 }
 
+const getAllWorkImages = `-- name: GetAllWorkImages :many
+SELECT img.imageUrl
+FROM Work work
+INNER JOIN WorkImage img ON work.workId = img.workId
+`
+
+func (q *Queries) GetAllWorkImages(ctx context.Context) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, getAllWorkImages)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var imageurl string
+		if err := rows.Scan(&imageurl); err != nil {
+			return nil, err
+		}
+		items = append(items, imageurl)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getWork = `-- name: GetWork :one
 SELECT workid, name, description, material, size, price FROM Work
 WHERE workId = ? LIMIT 1
@@ -88,6 +117,50 @@ func (q *Queries) GetWorkImages(ctx context.Context, workid int64) ([]string, er
 			return nil, err
 		}
 		items = append(items, imageurl)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getWorkThumbnails = `-- name: GetWorkThumbnails :many
+SELECT 
+    work.workId, 
+    work.name, 
+    COALESCE(img.imageUrl, '') AS image
+FROM Work work
+LEFT JOIN WorkImage img ON img.workId = work.workId
+AND img.workImageId = (
+  SELECT MIN(workImageId)
+  FROM WorkImage
+  WHERE workId = work.workId
+)
+`
+
+type GetWorkThumbnailsRow struct {
+	Workid int64
+	Name   string
+	Image  string
+}
+
+// get the first work image that has the same workId
+func (q *Queries) GetWorkThumbnails(ctx context.Context) ([]GetWorkThumbnailsRow, error) {
+	rows, err := q.db.QueryContext(ctx, getWorkThumbnails)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetWorkThumbnailsRow
+	for rows.Next() {
+		var i GetWorkThumbnailsRow
+		if err := rows.Scan(&i.Workid, &i.Name, &i.Image); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err
