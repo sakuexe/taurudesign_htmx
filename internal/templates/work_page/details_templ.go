@@ -136,7 +136,7 @@ func Details(work *PriorWork) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</p><div class=\"grid grid-cols-2 grid-rows-2 gap-2 text-center\"><div class=\"border-2 border-primary-fg p-4\"><p>Materiaali</p><h3 class=\"font-bold text-xl\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</p><div class=\"grid grid-cols-1 grid-rows-2 gap-2 text-center sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2\"><div class=\"border-2 border-primary-fg p-4\"><p>Materiaali</p><h3 class=\"font-bold text-xl\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
