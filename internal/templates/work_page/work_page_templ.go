@@ -16,7 +16,7 @@ type PriorWork struct {
 	Description string
 	Material    string
 	Size        string
-	Price       float32
+	Price       float64
 	ImageUrls   []string
 }
 

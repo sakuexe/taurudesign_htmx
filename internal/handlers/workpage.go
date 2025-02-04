@@ -1,18 +1,16 @@
 package handlers
 
 import (
-	"context"
-	"database/sql"
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
 	"net/http"
 	"strconv"
 
+	"github.com/sakuexe/taurudesign/internal/middleware"
 	database "github.com/sakuexe/taurudesign/internal/queries"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	workpage "github.com/sakuexe/taurudesign/internal/templates/work_page"
-	_ "modernc.org/sqlite"
 )
 
 // HTTP handler for a specific work. Chosen by the path url named 'id'
@@ -27,23 +25,23 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 	intId, err := strconv.Atoi(id)
 	if err != nil {
 		http.Error(w, "Error converting id to int", 500)
-	}
-
-	// database testing
-	ctx := context.Background()
-	db, err := sql.Open("sqlite", "db/taurudesign.db")
-	if err != nil {
-		slog.Error("Could not connect to database", "error", err)
-		http.Error(w, "Could not connect to database", 500)
-	}
-
-	queries := database.New(db)
-	priorWork, err := queries.GetWork(ctx, int64(intId))
-	if err != nil {
-		http.Error(w, "could not find prior work", 500)
 		return
 	}
-	slog.Info("prior works", "value", priorWork)
+
+	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
+	if !ok {
+		slog.Error("Could not get queries object from http.Request.Context")
+		http.Error(w, "Error with the database connection", 500)
+		return
+	}
+
+	priorWork, err := queries.GetWork(r.Context(), int64(intId))
+	if err != nil {
+		NotFoundHandler(w, r)
+		return
+	}
+
+	fmt.Println(priorWork)
 
 	imageUrls := []string{}
 	for range 4 {
@@ -55,12 +53,12 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	work := workpage.PriorWork{
-		Id:          intId,
-		Name:        fmt.Sprintf("Esimerkkituote #%d", intId),
-		Description: `Lorem ipsum dolor, sit amet consectetur adipisicing elit. Dolorem sed quod officiis tempore a praesentium sequi. Voluptatem eum qui similique neque. Repudiandae libero eaque doloremque nulla at corporis quos maiores?`,
-		Material:    "PBT-muovi",
-		Size:        "20cm, 15cm, 20cm",
-		Price:       29.99,
+		Id:          int(priorWork.ID),
+		Name:        priorWork.Name,
+		Description: priorWork.Description,
+		Material:    priorWork.Material,
+		Size:        priorWork.Size.String,
+		Price:       priorWork.Price.Float64,
 		ImageUrls:   imageUrls,
 	}
 

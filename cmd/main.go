@@ -1,6 +1,7 @@
 package main
 
 import (
+	"database/sql"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -9,7 +10,20 @@ import (
 
 	"github.com/sakuexe/taurudesign/internal/handlers"
 	"github.com/sakuexe/taurudesign/internal/middleware"
+	database "github.com/sakuexe/taurudesign/internal/queries"
+	_ "modernc.org/sqlite"
 )
+
+func initializeDatabase() *sql.DB {
+	// database testing
+	dbPath := "db/taurudesign.db"
+	db, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+    slog.Error(fmt.Sprintf("could not open sqlite database from %s", dbPath), "error", err)
+    panic("shutting down...")
+	}
+  return db
+}
 
 func main() {
 	var port int
@@ -28,27 +42,33 @@ func main() {
 	fileServer := http.FileServer(http.Dir("./static"))
 	router.Handle("GET /static/", http.StripPrefix("/static", fileServer))
 
-  // basic routes
+	// basic routes
 	router.HandleFunc("GET /{$}", handlers.IndexHandler)
 	router.HandleFunc("GET /services", handlers.ServicesHandler)
 	router.HandleFunc("POST /services", handlers.CalculatorHandler)
 	router.HandleFunc("GET /contact", handlers.ContactHandler)
 	router.HandleFunc("GET /works/", handlers.WorksHandler)
 	router.HandleFunc("GET /works/{id}", handlers.WorkPageHandler)
-  // example of using on a single handler
+	// example of using on a single handler
 	// router.Handle("GET /works/{id}", middleware.Logging(http.HandlerFunc(handlers.WorkHandler)))
 
-  // routes for email sending (that need csrf tokens but no auth)
-  emailRouter := http.NewServeMux()
-  emailRouter.HandleFunc("POST /contact", handlers.EmailContactHandler)
-  router.Handle("/email/", http.StripPrefix("/email", middleware.Csrf(emailRouter)))
+	// routes for email sending (that need csrf tokens but no auth)
+	emailRouter := http.NewServeMux()
+	emailRouter.HandleFunc("POST /contact", handlers.EmailContactHandler)
+	router.Handle("/email/", http.StripPrefix("/email", middleware.Csrf(emailRouter)))
 
 	// handle 404 errors
 	router.HandleFunc("/", handlers.NotFoundHandler)
 
+  // database functions
+  db := initializeDatabase()
+  // queries on the database
+  queries := database.New(db)
+
 	// middlewares to use in all routes
 	stack := middleware.CreateStack(
 		middleware.Logging,
+		middleware.Database(db, queries),
 	)
 
 	server := http.Server{
