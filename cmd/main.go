@@ -47,10 +47,15 @@ func main() {
 	router.HandleFunc("GET /services", handlers.ServicesHandler)
 	router.HandleFunc("POST /services", handlers.CalculatorHandler)
 	router.HandleFunc("GET /contact", handlers.ContactHandler)
-	router.HandleFunc("GET /works/", handlers.WorksHandler)
-	router.HandleFunc("GET /works/{id}", handlers.WorkPageHandler)
 	// example of using on a single handler
 	// router.Handle("GET /works/{id}", middleware.Logging(http.HandlerFunc(handlers.WorkHandler)))
+
+  // routes related to prior works
+  worksRouter := http.NewServeMux()
+	worksRouter.HandleFunc("GET /", handlers.WorksHandler)
+	worksRouter.HandleFunc("GET /thumbnails", handlers.WorkThumbnailsHandler)
+	worksRouter.HandleFunc("GET /{id}", handlers.WorkPageHandler)
+  router.Handle("/works/", http.StripPrefix("/works", worksRouter))
 
 	// routes for email sending (that need csrf tokens but no auth)
 	emailRouter := http.NewServeMux()

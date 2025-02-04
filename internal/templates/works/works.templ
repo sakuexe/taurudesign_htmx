@@ -1,12 +1,11 @@
 package works
 
 import "github.com/sakuexe/taurudesign/internal/templates"
-import "github.com/sakuexe/taurudesign/internal/queries"
 
-templ Index(layoutData *templates.LayoutData, thumbnails *[]database.GetWorkThumbnailsRow) {
+templ Index(layoutData *templates.LayoutData) {
 	@templates.Layout(layoutData) {
 		@about()
-		@worksGrid(thumbnails)
+		@worksGrid()
 	}
 }
 
