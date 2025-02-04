@@ -38,7 +38,7 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	queries := database.New(db)
-	priorWork, err := queries.GetWork(ctx, intId)
+	priorWork, err := queries.GetWork(ctx, int64(intId))
 	if err != nil {
 		http.Error(w, "could not find prior work", 500)
 		return
