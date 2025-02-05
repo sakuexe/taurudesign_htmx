@@ -20,7 +20,12 @@ type PriorWork struct {
 	ImageUrls   []string
 }
 
-func Index(layoutData *templates.LayoutData, work *PriorWork) templ.Component {
+type WorkPageData struct {
+	PriorWork PriorWork
+	Form      InterestFormData
+}
+
+func Index(layoutData *templates.LayoutData, pageData *WorkPageData) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -53,7 +58,7 @@ func Index(layoutData *templates.LayoutData, work *PriorWork) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = Details(work).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Details(&pageData.PriorWork).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -61,7 +66,7 @@ func Index(layoutData *templates.LayoutData, work *PriorWork) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = interested().Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = interested(&pageData.Form).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

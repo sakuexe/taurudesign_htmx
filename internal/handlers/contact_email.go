@@ -8,8 +8,7 @@ import (
 	"github.com/sakuexe/taurudesign/internal/templates/contact"
 )
 
-// TODO: include a csrf check here
-func EmailContactHandler(w http.ResponseWriter, r *http.Request) {
+func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
 	formData := contact.ContactFormData{}
 
 	r.ParseForm()

@@ -59,7 +59,8 @@ func main() {
 
 	// routes for email sending (that need csrf tokens but no auth)
 	emailRouter := http.NewServeMux()
-	emailRouter.HandleFunc("POST /contact", handlers.EmailContactHandler)
+	emailRouter.HandleFunc("POST /contact", handlers.ContactEmailHandler)
+	emailRouter.HandleFunc("POST /work", handlers.PriorWorkEmailHandler)
 	router.Handle("/email/", http.StripPrefix("/email", middleware.Csrf(emailRouter)))
 
 	// handle 404 errors

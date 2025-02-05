@@ -4,9 +4,11 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/sakuexe/taurudesign/internal/middleware"
 	database "github.com/sakuexe/taurudesign/internal/queries"
+	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	workpage "github.com/sakuexe/taurudesign/internal/templates/work_page"
 )
@@ -59,6 +61,33 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 		ImageUrls:   workImages,
 	}
 
-	component := workpage.Index(&layoutData, &work)
+  csrfToken, err := security.GenerateCsrfToken()
+  if err != nil {
+    slog.Error("Could not create csrf token for work page", "error", err)
+    http.Error(w, "Could not generate csrf token", 500)
+    return
+  }
+
+  // set the csrf token as the user's cookie
+  csrfTokenCookie := http.Cookie{
+    Name: "csrftoken",
+    Value: csrfToken,
+    HttpOnly: false,
+    Expires: time.Now().Add(12 * time.Hour),
+    SameSite: http.SameSiteLaxMode,
+    Path: "/",
+  }
+  http.SetCookie(w, &csrfTokenCookie)
+
+  pageData := workpage.WorkPageData{
+    PriorWork: work,
+    Form: workpage.InterestFormData{
+      Id: work.Id,
+      CsrfToken: csrfToken,
+    },
+  }
+
+  // and also remember to send it to the page
+	component := workpage.Index(&layoutData, &pageData)
 	component.Render(r.Context(), w)
 }

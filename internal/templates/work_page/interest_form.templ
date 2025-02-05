@@ -9,7 +9,7 @@ type InterestFormData struct {
 	CsrfToken string
 }
 
-templ interested() {
+templ interested(form *InterestFormData) {
 	<section class="content">
 		<div class="space-y-4 col-start-2 col-span-2 md:col-start-2 md:col-span-1 md:mr-12">
 			<div class="heading">
@@ -25,16 +25,20 @@ templ interested() {
 			</p>
 		</div>
 		<div class="flex items-center col-start-2 col-span-2 md:col-start-3 md:col-span-1">
-			@InterestForm(&InterestFormData{})
+			@InterestForm(form)
 		</div>
 	</section>
 }
 
 templ InterestForm(formData *InterestFormData) {
 	<form
-		hx-post={ fmt.Sprintf("/email/work/%d", formData.Id) }
+		hx-post={ "/email/work" }
+    hx-swap="outerHTML"
 		class="space-y-4 w-full"
 	>
+		<input type="hidden" name="csrftoken" value={ formData.CsrfToken }/>
+		<input type="hidden" name="id" value={ fmt.Sprint(formData.Id) }/>
+		<input type="text" name="honeypot" id="honeypot" class="hidden"/>
 		<label class="block relative z-1">
 			<input
 				type="email"
@@ -52,5 +56,13 @@ templ InterestForm(formData *InterestFormData) {
 			>Sähköposti:</span>
 		</label>
 		<button type="submit" class="primary-button w-full">Lähetä</button>
+		// errors
+		if (len(formData.Errors) > 0) {
+			<div class="grid gap-2 text-secondary text-center">
+				for _, error := range formData.Errors {
+					<span>{ error }</span>
+				}
+			</div>
+		}
 	</form>
 }

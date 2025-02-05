@@ -130,7 +130,7 @@ func Layout(pageData *LayoutData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</title><!-- favicon --><link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/favicon.svg\"><link rel=\"icon\" type=\"image/x-icon\" href=\"/static/favicon.ico\"><!-- global css --><link href=\"/static/css/tailwind.css\" rel=\"stylesheet\"><link href=\"/static/css/animations.css\" rel=\"stylesheet\"><!-- page specific css --><link href=\"/static/css/workspreview.css\" rel=\"stylesheet\"><link href=\"/static/css/loader.css\" rel=\"stylesheet\"><!-- htmx --><script src=\"/static/js/htmx-min.js\" defer></script><!-- javascript --></head><body><heading>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</title><!-- favicon --><link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/favicon.svg\"><link rel=\"icon\" type=\"image/x-icon\" href=\"/static/favicon.ico\"><!-- global css --><link href=\"/static/css/tailwind.css\" rel=\"stylesheet\"><link href=\"/static/css/animations.css\" rel=\"stylesheet\"><!-- page specific css --><link href=\"/static/css/workspreview.css\" rel=\"stylesheet\"><link href=\"/static/css/loader.css\" rel=\"stylesheet\"><!-- htmx --><script src=\"/static/js/htmx-min.js\" defer></script><script src=\"/static/js/htmx-errors.js\" defer></script><!-- javascript --></head><body><heading>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
