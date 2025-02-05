@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"net/http"
-	"time"
 
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
@@ -80,23 +79,11 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 		},
 	}
 
-  csrf, err := security.GenerateCsrfToken()
+  csrfToken, err := security.GetCsrfToken(writer)
   if err != nil {
-		writer.WriteHeader(500)
-    // TODO: make a 500 error page and redirect this to there
-    writer.Write([]byte("csrf token generation is fucked"))
-    return
+    http.Error(writer, err.Error(), 500)
   }
-
-  pageData.CsrfToken = csrf
-  csrfTokenCookie := http.Cookie{
-    Name: "csrftoken",
-    Value: csrf,
-    HttpOnly: false,
-    Expires: time.Now().Add(12 * time.Hour),
-    SameSite: http.SameSiteLaxMode,
-  }
-  http.SetCookie(writer, &csrfTokenCookie)
+  pageData.CsrfToken = csrfToken
 
 	component := contact.Index(&layoutData, &pageData)
 	component.Render(request.Context(), writer)

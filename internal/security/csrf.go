@@ -9,7 +9,10 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"errors"
 	"fmt"
+	"log/slog"
+	"net/http"
 	"os"
 	"strings"
 	"time"
@@ -19,6 +22,28 @@ var (
 	// SecretToken = "mcxDEK1RraGkuHVn6STOt-9OnOhRFC3l"
 	SecretToken = os.Getenv("SECRET_TOKEN")
 )
+
+// sets the csrftoken cookie and returns the token
+func GetCsrfToken(w http.ResponseWriter) (string, error) {
+  csrfToken, err := GenerateCsrfToken()
+  if err != nil {
+    slog.Error("Could not create csrf token for work page", "error", err)
+    return "", errors.New("Could not generate csrf token")
+  }
+
+  // set the csrf token as the user's cookie
+  csrfTokenCookie := http.Cookie{
+    Name: "csrftoken",
+    Value: csrfToken,
+    HttpOnly: false,
+    Expires: time.Now().Add(12 * time.Hour),
+    SameSite: http.SameSiteLaxMode,
+    Path: "/",
+  }
+  http.SetCookie(w, &csrfTokenCookie)
+
+  return csrfToken, nil
+}
 
 // generate a signed csrf token
 func GenerateCsrfToken() (string, error) {

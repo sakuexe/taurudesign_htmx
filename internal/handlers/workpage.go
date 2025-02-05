@@ -4,7 +4,6 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
-	"time"
 
 	"github.com/sakuexe/taurudesign/internal/middleware"
 	database "github.com/sakuexe/taurudesign/internal/queries"
@@ -61,23 +60,10 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 		ImageUrls:   workImages,
 	}
 
-  csrfToken, err := security.GenerateCsrfToken()
+  csrfToken, err := security.GetCsrfToken(w)
   if err != nil {
-    slog.Error("Could not create csrf token for work page", "error", err)
-    http.Error(w, "Could not generate csrf token", 500)
-    return
+    http.Error(w, err.Error(), 500)
   }
-
-  // set the csrf token as the user's cookie
-  csrfTokenCookie := http.Cookie{
-    Name: "csrftoken",
-    Value: csrfToken,
-    HttpOnly: false,
-    Expires: time.Now().Add(12 * time.Hour),
-    SameSite: http.SameSiteLaxMode,
-    Path: "/",
-  }
-  http.SetCookie(w, &csrfTokenCookie)
 
   pageData := workpage.WorkPageData{
     PriorWork: work,
