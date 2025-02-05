@@ -6,8 +6,19 @@ CREATE TABLE Work (
   description VARCHAR NOT NULL,
   material VARCHAR NOT NULL,
   size VARCHAR,
-  price float
+  price float,
+  createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Trigger to update `updatedAt` on row updates
+-- this is because sqlite does not include built in triggers for these
+CREATE TRIGGER update_Work_updated_at
+AFTER UPDATE ON Work
+FOR EACH ROW
+BEGIN
+  UPDATE Work SET updatedAt = CURRENT_TIMESTAMP WHERE workId = OLD.workId;
+END;
 
 CREATE TABLE WorkImage (
   workImageId INTEGER PRIMARY KEY AUTOINCREMENT,
