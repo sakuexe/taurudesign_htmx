@@ -10,3 +10,6 @@ tmp/
 # tailwindcss related
 node_modules/
 tailwind.css
+
+# generated templ files
+*_templ.go

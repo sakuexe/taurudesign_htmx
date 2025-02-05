@@ -48,6 +48,9 @@ func WorkThumbnailsHandler(w http.ResponseWriter, r *http.Request) {
     return
   }
 
+  // simulate slow response times
+  // time.Sleep(3 * time.Second)
+
 	component := works.WorkThumbnails(&workThumbnails)
 	component.Render(r.Context(), w)
 }

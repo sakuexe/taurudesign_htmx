@@ -2,8 +2,8 @@
 .loader {
   width: 55px;
   aspect-ratio: 1;
-  --g1: conic-gradient(from 90deg at top 3px left 3px, #0000 90deg, #fff 0);
-  --g2: conic-gradient(from -90deg at bottom 3px right 3px, #0000 90deg, #fff 0);
+  --g1: conic-gradient(from 90deg at top 3px left 3px, transparent 90deg, currentColor 0);
+  --g2: conic-gradient(from -90deg at bottom 3px right 3px, transparent 90deg, currentColor 0);
   background:
     var(--g1), var(--g1), var(--g1), var(--g1),
     var(--g2), var(--g2), var(--g2), var(--g2);

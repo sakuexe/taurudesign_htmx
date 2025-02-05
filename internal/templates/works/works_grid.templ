@@ -11,13 +11,25 @@ func getWorkUrl(id int64) templ.SafeURL {
 	return templ.SafeURL(workUrl)
 }
 
-// TODO: update this part to use htmx lazy load and ssr
 templ worksGrid() {
-	<section class="content">
-		<div hx-get="/works/thumbnails" hx-trigger="load"
+	<section class="content relative">
+		<div
+			hx-get="/works/thumbnails"
+			hx-trigger="load"
+      hx-swap="innerHTML transition:true"
+			hx-indicator="#works-grid-loader"
 			class="col-start-2 col-span-2 grid gap-2
       sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
-		></div>
+		>
+      // loader
+			<div
+				id="works-grid-loader"
+				class="w-full h-full grid place-items-center col-span-full"
+			>
+				<div class="loader"></div>
+				<h3 class="font-bold text-xl">Ladataan töitä...</h3>
+			</div>
+		</div>
 	</section>
 }
 
@@ -77,10 +89,10 @@ templ WorkThumbnails(thumbnails *[]database.GetWorkThumbnailsRow) {
 }
 
 templ WorkThumbnailsError(statusCode int, heading, message string) {
-  <div class="text-center col-span-full">
-    <p class="font-bold text-secondary">Tilakoodi: {fmt.Sprint(statusCode)}</p>
-    <h3 class="font-bold text-2xl">{heading}</h3>
-    <p>{message}</p>
-    // <p>Jos ongelma jatkuu, ilmoita ongelmasta meille!</p>
-  </div>
+	<div class="text-center col-span-full">
+		<p class="font-bold text-secondary">Tilakoodi: { fmt.Sprint(statusCode) }</p>
+		<h3 class="font-bold text-2xl">{ heading }</h3>
+		<p>{ message }</p>
+		// <p>Jos ongelma jatkuu, ilmoita ongelmasta meille!</p>
+	</div>
 }
