@@ -10,6 +10,7 @@ import (
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	workpage "github.com/sakuexe/taurudesign/internal/templates/work_page"
+	"github.com/sakuexe/taurudesign/internal/templates/works"
 )
 
 func getId(r *http.Request) int64 {
@@ -73,7 +74,36 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
     },
   }
 
-  // and also remember to send it to the page
 	component := workpage.Index(&layoutData, &pageData)
+	component.Render(r.Context(), w)
+}
+
+func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) {
+	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
+	if !ok {
+		slog.Error("Could not get queries object from http.Request.Context")
+		component := works.WorkThumbnailsError(500, "Virhe aikaisempia töitä haettaessa", "Tietokantaan ei saatu yhteyttä")
+		component.Render(r.Context(), w)
+		return
+	}
+
+	workThumbnails, err := queries.GetWorkThumbnails(r.Context(), 3)
+	if err != nil {
+		slog.Error("error fetching work thumbnails", "error", err)
+		component := works.WorkThumbnailsError(500, "Virhe aikaisempia töitä haettaessa", "Töiden haku tietokannasta epäonnistui")
+		component.Render(r.Context(), w)
+		return
+	}
+
+  if len(workThumbnails) < 1 {
+    component := works.WorkThumbnailsError(204, "Ei aikaisempia töitä tietokannassa", "Vielä...")
+		component.Render(r.Context(), w)
+    return
+  }
+
+  // simulate slow response times
+  // time.Sleep(3 * time.Second)
+
+	component := workpage.AdditionalWorks(&workThumbnails)
 	component.Render(r.Context(), w)
 }

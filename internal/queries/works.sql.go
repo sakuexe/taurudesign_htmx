@@ -79,7 +79,7 @@ func (q *Queries) GetAllWorkImages(ctx context.Context) ([]string, error) {
 }
 
 const getWork = `-- name: GetWork :one
-SELECT workid, name, description, material, size, price FROM Work
+SELECT workid, name, description, material, size, price, createdat, updatedat FROM Work
 WHERE workId = ? LIMIT 1
 `
 
@@ -93,6 +93,8 @@ func (q *Queries) GetWork(ctx context.Context, workid int64) (Work, error) {
 		&i.Material,
 		&i.Size,
 		&i.Price,
+		&i.Createdat,
+		&i.Updatedat,
 	)
 	return i, err
 }
@@ -139,6 +141,7 @@ AND img.workImageId = (
   FROM WorkImage
   WHERE workId = work.workId
 )
+LIMIT ?
 `
 
 type GetWorkThumbnailsRow struct {
@@ -148,8 +151,8 @@ type GetWorkThumbnailsRow struct {
 }
 
 // get the first work image that has the same workId
-func (q *Queries) GetWorkThumbnails(ctx context.Context) ([]GetWorkThumbnailsRow, error) {
-	rows, err := q.db.QueryContext(ctx, getWorkThumbnails)
+func (q *Queries) GetWorkThumbnails(ctx context.Context, limit int64) ([]GetWorkThumbnailsRow, error) {
+	rows, err := q.db.QueryContext(ctx, getWorkThumbnails, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -172,7 +175,7 @@ func (q *Queries) GetWorkThumbnails(ctx context.Context) ([]GetWorkThumbnailsRow
 }
 
 const getWorks = `-- name: GetWorks :many
-SELECT workid, name, description, material, size, price FROM Work
+SELECT workid, name, description, material, size, price, createdat, updatedat FROM Work
 `
 
 func (q *Queries) GetWorks(ctx context.Context) ([]Work, error) {
@@ -191,6 +194,8 @@ func (q *Queries) GetWorks(ctx context.Context) ([]Work, error) {
 			&i.Material,
 			&i.Size,
 			&i.Price,
+			&i.Createdat,
+			&i.Updatedat,
 		); err != nil {
 			return nil, err
 		}

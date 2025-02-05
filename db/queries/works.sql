@@ -31,7 +31,8 @@ AND img.workImageId = (
   SELECT MIN(workImageId)
   FROM WorkImage
   WHERE workId = work.workId
-);
+)
+LIMIT ?;
 
 -- name: GetAllWorkImages :many
 SELECT img.imageUrl

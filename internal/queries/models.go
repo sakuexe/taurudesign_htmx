@@ -15,6 +15,8 @@ type Work struct {
 	Material    string
 	Size        sql.NullString
 	Price       sql.NullFloat64
+	Createdat   sql.NullTime
+	Updatedat   sql.NullTime
 }
 
 type WorkImage struct {

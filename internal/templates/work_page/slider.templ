@@ -1,0 +1,82 @@
+package workpage
+
+import (
+	"fmt"
+	"github.com/sakuexe/taurudesign/internal/files"
+	"github.com/sakuexe/taurudesign/internal/queries"
+)
+
+func getWorkUrl(id int64) templ.SafeURL {
+	workUrl := fmt.Sprintf("/works/%d", id)
+	return templ.SafeURL(workUrl)
+}
+
+templ slider() {
+	<section class="content">
+		<div class="relative flex flex-col gap-4 col-start-2 col-span-2">
+			<h3 class="font-bold text-2xl text-center">Lisää töitämme</h3>
+			<div class="overflow-x-scroll w-full">
+				<div
+					hx-get="/works/additional"
+					hx-trigger="load"
+					hx-swap="innerHTML transition:true"
+					class="grid grid-flow-col auto-cols-min gap-2 mx-auto w-max"
+				></div>
+			</div>
+      //<div class="absolute top-0 left-0 w-32 h-full bg-gradient-to-r from-primary-bg to-transparent"></div>
+      //<div class="absolute top-0 right-0 w-32 h-full bg-gradient-to-l from-primary-bg to-transparent"></div>
+      <a href="/works" class="secondary-button w-full max-w-60 mx-auto">Näytä lisää</a>
+		</div>
+	</section>
+}
+
+templ AdditionalWorks(thumbnails *[]database.GetWorkThumbnailsRow) {
+	for _, thumbnail := range *thumbnails {
+		<a
+			href={ getWorkUrl(thumbnail.Workid) }
+			class="border-2 border-primary-fg no-underline w-64 group"
+		>
+			<div class="overflow-clip w-full aspect-square">
+				if (thumbnail.Image != "" && files.DoesFileExist(thumbnail.Image)) {
+					<img
+						src={ thumbnail.Image }
+						alt=""
+						loading="lazy"
+						decoding="async"
+						class="w-full h-full object-center object-cover 
+                motion-safe:transition-transform group-hover:scale-110"
+					/>
+				} else {
+					// placeholder image when no image is found/set
+					<div
+						class="w-full h-full flex flex-col justify-center items-center 
+                gap-2 pt-4 opacity-75"
+					>
+						<div
+							class="relative w-1/2 opacity-50 motion-safe:transition-transform
+                  group-hover:scale-110"
+						>
+							<img
+								src="/static/images/td-white.svg"
+								alt=""
+								width="100"
+								height="100"
+								loading="lazy"
+								decoding="async"
+								class="w-full -z-1 motion-safe:group-hover:animate-pulse"
+							/>
+							<div
+								class="absolute top-0 left-0 w-full h-full bg-gradient-to-t 
+                    from-primary-bg to-transparent"
+							></div>
+						</div>
+						<p>Ei kuvaa saatavilla</p>
+					</div>
+				}
+			</div>
+			<div class="text-center font-bold py-3 px-4 border-t-2 border-primary-fg">
+				<h3 class="line-clamp-2">{ thumbnail.Name }</h3>
+			</div>
+		</a>
+	}
+}
