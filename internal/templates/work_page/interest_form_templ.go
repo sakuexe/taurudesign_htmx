@@ -130,7 +130,7 @@ func InterestForm(formData *InterestFormData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" class=\"w-full px-4 py-2 border-2 border-primary-fg outline-0\n        outline-secondary peer motion-safe:transition-all focus:outline-2\"> <span class=\"absolute inset-0 my-auto -translate-y-7 left-2 px-4 bg-primary-bg\n        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7\n        peer-placeholder-shown:translate-y-0\">Sähköposti:</span></label> <button type=\"submit\" class=\"primary-button w-full\">Lähetä</button>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" class=\"w-full px-4 py-2 border-2 border-primary-fg outline-0\n        outline-secondary peer motion-safe:transition-all focus:outline-2\"> <span class=\"absolute inset-0 my-auto -translate-y-7 left-2 px-4 bg-primary-bg\n        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7\n        peer-placeholder-shown:translate-y-0\">Sähköposti:</span></label> <button type=\"submit\" class=\"primary-button w-full outline-secondary outline-offset-4 focus:outline-2\">Lähetä</button>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
