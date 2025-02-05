@@ -16,19 +16,18 @@ templ worksGrid() {
 		<div
 			hx-get="/works/thumbnails"
 			hx-trigger="load"
-      hx-swap="innerHTML transition:true"
+			hx-swap="innerHTML transition:true"
 			hx-indicator="#works-grid-loader"
 			class="col-start-2 col-span-2 grid gap-2
       sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
 		>
-      // loader
-			<div
-				id="works-grid-loader"
-				class="w-full h-full grid place-items-center col-span-full"
-			>
-				<div class="loader"></div>
-				<h3 class="font-bold text-xl">Ladataan töitä...</h3>
-			</div>
+      // loading skeleton
+			for range 3 {
+				<div class="border-2 border-primary-fg motion-safe:animate-pulse">
+					<div class="w-full aspect-square overflow-clip"></div>
+					<div class="w-full h-16 py-3 border-t-2 border-primary-fg"></div>
+				</div>
+			}
 		</div>
 	</section>
 }
