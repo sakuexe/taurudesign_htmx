@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"time"
 
 	workpage "github.com/sakuexe/taurudesign/internal/templates/work_page"
 )
@@ -26,7 +27,9 @@ func PriorWorkEmailHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	component := workpage.InterestForm(&formData)
+  time.Sleep(3 * time.Second)
+
+	component := workpage.SuccessForm()
 	component.Render(r.Context(), w)
 }
 
