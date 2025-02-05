@@ -37,6 +37,11 @@
   --color-secondary: var(--color-secondary-700);
 }
 
+html {
+  scroll-padding-top: 4em;
+  scroll-behavior: smooth;
+}
+
 /* base styles */
 body {
   background-color: var(--color-primary-950);
