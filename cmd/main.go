@@ -69,6 +69,7 @@ func main() {
 
   // database functions
   db := initializeDatabase()
+  defer db.Close() // close the db connection after everything is done
   // queries on the database
   queries := database.New(db)
 
