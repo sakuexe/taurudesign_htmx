@@ -23,7 +23,7 @@ type ServicesData struct {
 }
 
 templ Index(layoutData *templates.LayoutData, pageData *ServicesData) {
-	@templates.Layout(layoutData) {
+	@templates.Layout(layoutData, nil) {
 		@about(&pageData.ServiceCards)
 		@explanation()
 		@sizeInfo()

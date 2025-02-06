@@ -7,7 +7,7 @@ type IndexData struct {
 }
 
 templ Index(layoutData *templates.LayoutData, pageData *IndexData) {
-	@templates.Layout(layoutData) {
+	@templates.Layout(layoutData, nil) {
 		@aboutUs()
 		@benefits(pageData.BenefitCards)
 		<div class="content overflow-clip aspect-[3/1]">

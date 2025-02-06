@@ -3,7 +3,7 @@ package works
 import "github.com/sakuexe/taurudesign/internal/templates"
 
 templ Index(layoutData *templates.LayoutData) {
-	@templates.Layout(layoutData) {
+	@templates.Layout(layoutData, nil) {
 		@about()
 		@worksGrid()
 	}

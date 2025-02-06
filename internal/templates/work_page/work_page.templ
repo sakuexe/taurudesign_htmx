@@ -18,7 +18,7 @@ type WorkPageData struct {
 }
 
 templ Index(layoutData *templates.LayoutData, pageData *WorkPageData) {
-	@templates.Layout(layoutData) {
+	@templates.Layout(layoutData, nil) {
 		@Details(&pageData.PriorWork)
 		@interested(&pageData.Form)
 		@slider(pageData.PriorWork.Id)
