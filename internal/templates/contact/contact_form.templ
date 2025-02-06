@@ -80,7 +80,7 @@ templ Form(formData *ContactFormData) {
         peer-placeholder-shown:translate-y-0"
 			>Viesti:</span>
 		</label>
-		<button type="submit" class="primary-button w-full outline-secondary outline-offset-4 focus:outline-2">Lähetä</button>
+		<button type="submit" class="primary-button w-full outline-secondary outline-offset-4 focus-visible:outline-2">Lähetä</button>
 		// errors
 		if (len(formData.Errors) > 0) {
 			<div class="grid gap-2 text-secondary text-center">

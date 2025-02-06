@@ -77,6 +77,7 @@ func main() {
 	stack := middleware.CreateStack(
 		middleware.Logging,
 		middleware.Database(db, queries),
+    middleware.Caching,
 	)
 
 	server := http.Server{
