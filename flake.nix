@@ -36,6 +36,13 @@
             ];
             shellHook = ''
               clear
+              # email env variables
+              # the `.env.gmail` file should include the code on the first line
+              # and the sender email on the second. Like so:
+              # aa bb cc dd
+              # email.sender@gmail.com
+              export GMAIL_CODE=$(head -n 1 .env.gmail | tail -n 1)
+              export EMAIL_SENDER=$(head -n 2 .env.gmail | tail -n 1)
               VIOLET='\033[0;35m'
               CLEAR='\033[0m'
               echo -e "💽$VIOLET Go development shell (with Templ) $CLEAR"

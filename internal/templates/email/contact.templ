@@ -1,0 +1,29 @@
+package email
+
+import "time"
+import "fmt"
+
+func getCurrentDate() string {
+  return fmt.Sprint(time.Now().Local().Format("02.01.2006 15:04"))
+}
+
+templ ContactEmail(body string) {
+	<!DOCTYPE html>
+	<html lang="fi">
+		<head></head>
+		<body>
+			<main>
+				<h1>Yhteydenotto taurudesign.com -sivuilta</h1>
+				<p>{ body }</p>
+			</main>
+			<hr/>
+			<img
+				src="https://taurudesign.com/icons/black.png"
+				alt="taurudesign logo"
+				width="100"
+			/>
+			<p>Viesti lähetetty <a href="https://taurudesign.com/contact">taurudesign.com/contact</a> sivuilta.</p>
+      <p>{getCurrentDate()}</p>
+		</body>
+	</html>
+}
