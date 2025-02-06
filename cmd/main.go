@@ -54,7 +54,7 @@ func main() {
   worksRouter := http.NewServeMux()
 	worksRouter.HandleFunc("GET /", handlers.WorksHandler)
 	worksRouter.HandleFunc("GET /thumbnails", handlers.WorkThumbnailsHandler)
-	worksRouter.HandleFunc("GET /additional", handlers.AdditionalWorksHandler)
+	worksRouter.HandleFunc("GET /additional/{id}", handlers.AdditionalWorksHandler)
 	worksRouter.HandleFunc("GET /{id}", handlers.WorkPageHandler)
   router.Handle("/works/", http.StripPrefix("/works", worksRouter))
 

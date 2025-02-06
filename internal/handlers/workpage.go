@@ -79,6 +79,8 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) {
+  id := getId(r)
+
 	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
 	if !ok {
 		slog.Error("Could not get queries object from http.Request.Context")
@@ -87,7 +89,11 @@ func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	workThumbnails, err := queries.GetWorkThumbnails(r.Context(), 3)
+  params := database.GetAdditionalWorkThumbnailsParams{
+    Workid: id,
+    Limit: 3,
+  }
+	workThumbnails, err := queries.GetAdditionalWorkThumbnails(r.Context(), params)
 	if err != nil {
 		slog.Error("error fetching work thumbnails", "error", err)
 		component := works.WorkThumbnailsError(500, "Virhe aikaisempia töitä haettaessa", "Töiden haku tietokannasta epäonnistui")
@@ -96,7 +102,7 @@ func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
   if len(workThumbnails) < 1 {
-    component := works.WorkThumbnailsError(204, "Ei aikaisempia töitä tietokannassa", "Vielä...")
+    component := works.WorkThumbnailsError(204, "Ei muita töitä tietokannassa", "Vielä...")
 		component.Render(r.Context(), w)
     return
   }

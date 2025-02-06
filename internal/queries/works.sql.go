@@ -49,6 +49,58 @@ func (q *Queries) AddWorkImage(ctx context.Context, arg AddWorkImageParams) erro
 	return err
 }
 
+const getAdditionalWorkThumbnails = `-- name: GetAdditionalWorkThumbnails :many
+SELECT 
+  work.workId, 
+  work.name, 
+  COALESCE(img.imageUrl, '') AS image
+FROM Work work
+LEFT JOIN WorkImage img ON img.workId = work.workId
+AND img.workImageId = (
+  SELECT MIN(workImageId)
+  FROM WorkImage
+  WHERE workId = work.workId
+)
+WHERE work.workId != ?
+ORDER BY work.updatedAt DESC
+LIMIT ?
+`
+
+type GetAdditionalWorkThumbnailsParams struct {
+	Workid int64
+	Limit  int64
+}
+
+type GetAdditionalWorkThumbnailsRow struct {
+	Workid int64
+	Name   string
+	Image  string
+}
+
+// get the first work image that has the same workId
+func (q *Queries) GetAdditionalWorkThumbnails(ctx context.Context, arg GetAdditionalWorkThumbnailsParams) ([]GetAdditionalWorkThumbnailsRow, error) {
+	rows, err := q.db.QueryContext(ctx, getAdditionalWorkThumbnails, arg.Workid, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetAdditionalWorkThumbnailsRow
+	for rows.Next() {
+		var i GetAdditionalWorkThumbnailsRow
+		if err := rows.Scan(&i.Workid, &i.Name, &i.Image); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getAllWorkImages = `-- name: GetAllWorkImages :many
 SELECT img.imageUrl
 FROM Work work
@@ -131,9 +183,9 @@ func (q *Queries) GetWorkImages(ctx context.Context, workid int64) ([]string, er
 
 const getWorkThumbnails = `-- name: GetWorkThumbnails :many
 SELECT 
-    work.workId, 
-    work.name, 
-    COALESCE(img.imageUrl, '') AS image
+  work.workId, 
+  work.name, 
+  COALESCE(img.imageUrl, '') AS image
 FROM Work work
 LEFT JOIN WorkImage img ON img.workId = work.workId
 AND img.workImageId = (

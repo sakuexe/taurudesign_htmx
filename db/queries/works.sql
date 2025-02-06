@@ -21,9 +21,9 @@ WHERE work.workId = ?;
 
 -- name: GetWorkThumbnails :many
 SELECT 
-    work.workId, 
-    work.name, 
-    COALESCE(img.imageUrl, '') AS image
+  work.workId, 
+  work.name, 
+  COALESCE(img.imageUrl, '') AS image
 FROM Work work
 LEFT JOIN WorkImage img ON img.workId = work.workId
 -- get the first work image that has the same workId
@@ -32,6 +32,23 @@ AND img.workImageId = (
   FROM WorkImage
   WHERE workId = work.workId
 )
+LIMIT ?;
+
+-- name: GetAdditionalWorkThumbnails :many
+SELECT 
+  work.workId, 
+  work.name, 
+  COALESCE(img.imageUrl, '') AS image
+FROM Work work
+LEFT JOIN WorkImage img ON img.workId = work.workId
+-- get the first work image that has the same workId
+AND img.workImageId = (
+  SELECT MIN(workImageId)
+  FROM WorkImage
+  WHERE workId = work.workId
+)
+WHERE work.workId != ? -- do not include the current work
+ORDER BY work.updatedAt DESC
 LIMIT ?;
 
 -- name: GetAllWorkImages :many

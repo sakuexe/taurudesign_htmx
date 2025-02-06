@@ -11,13 +11,18 @@ func getWorkUrl(id int64) templ.SafeURL {
 	return templ.SafeURL(workUrl)
 }
 
-templ slider() {
+func getAdditionalWorksUrl(id int) templ.SafeURL {
+	url := fmt.Sprintf("/works/additional/%d", id)
+	return templ.SafeURL(url)
+}
+
+templ slider(id int) {
 	<section class="content">
 		<div class="relative flex flex-col gap-4 col-start-2 col-span-2">
 			<h3 class="font-bold text-2xl text-center">Lisää töitämme</h3>
 			<div class="overflow-x-scroll w-full">
 				<div
-					hx-get="/works/additional"
+					hx-get={fmt.Sprint(getAdditionalWorksUrl(id))}
 					hx-trigger="load"
 					hx-swap="innerHTML transition:true"
 					class="grid grid-flow-col auto-cols-min gap-2 mx-auto w-max"
@@ -30,7 +35,7 @@ templ slider() {
 	</section>
 }
 
-templ AdditionalWorks(thumbnails *[]database.GetWorkThumbnailsRow) {
+templ AdditionalWorks(thumbnails *[]database.GetAdditionalWorkThumbnailsRow) {
 	for _, thumbnail := range *thumbnails {
 		<a
 			href={ getWorkUrl(thumbnail.Workid) }

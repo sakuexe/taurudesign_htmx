@@ -21,6 +21,6 @@ templ Index(layoutData *templates.LayoutData, pageData *WorkPageData) {
 	@templates.Layout(layoutData) {
 		@Details(&pageData.PriorWork)
 		@interested(&pageData.Form)
-		@slider()
+		@slider(pageData.PriorWork.Id)
 	}
 }
