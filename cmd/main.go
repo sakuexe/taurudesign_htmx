@@ -1,93 +1,99 @@
 package main
 
 import (
-	"database/sql"
-	"flag"
-	"fmt"
-	"log/slog"
-	"net/http"
-	"os"
+    "database/sql"
+    "flag"
+    "fmt"
+    "log/slog"
+    "net/http"
+    "os"
 
-	"github.com/sakuexe/taurudesign/internal/handlers"
-	"github.com/sakuexe/taurudesign/internal/middleware"
-	database "github.com/sakuexe/taurudesign/internal/queries"
-	_ "modernc.org/sqlite"
+    "github.com/sakuexe/taurudesign/internal/handlers"
+    "github.com/sakuexe/taurudesign/internal/middleware"
+    database "github.com/sakuexe/taurudesign/internal/queries"
+    _ "modernc.org/sqlite"
 )
 
 func initializeDatabase() *sql.DB {
-	// database testing
-	dbPath := "db/taurudesign.db"
-	db, err := sql.Open("sqlite", dbPath)
-	if err != nil {
-    slog.Error(fmt.Sprintf("could not open sqlite database from %s", dbPath), "error", err)
-    panic("shutting down...")
-	}
-  return db
+    // database testing
+    dbPath := "db/taurudesign.db"
+    db, err := sql.Open("sqlite", dbPath)
+    if err != nil {
+        slog.Error(fmt.Sprintf("could not open sqlite database from %s", dbPath), "error", err)
+        panic("shutting down...")
+    }
+    return db
 }
 
 func main() {
-	var port int
-	flag.IntVar(&port, "p", 8001, "the port used for the web server")
-	flag.IntVar(&port, "port", 8001, "the port used for the web server")
-	flag.Parse() // remember to parse the flags!
+    var port int
+    flag.IntVar(&port, "p", 8001, "the port used for the web server")
+    flag.IntVar(&port, "port", 8001, "the port used for the web server")
+    flag.Parse() // remember to parse the flags!
 
-	// set the default logger to use JSON formatting
-	// this way new loggers dont need to be created before logging
-	// example: slog.Warn("message", "key", "value")
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	slog.SetDefault(logger)
+    // set the default logger to use JSON formatting
+    // this way new loggers dont need to be created before logging
+    // example: slog.Warn("message", "key", "value")
+    logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+    slog.SetDefault(logger)
 
-	router := http.NewServeMux()
+    router := http.NewServeMux()
 
-	fileServer := http.FileServer(http.Dir("./static"))
-	router.Handle("GET /static/", http.StripPrefix("/static", fileServer))
+    fileServer := http.FileServer(http.Dir("./static"))
+    router.Handle("GET /static/", http.StripPrefix("/static", fileServer))
 
-	// basic routes
-	router.HandleFunc("GET /{$}", handlers.IndexHandler)
-	router.HandleFunc("GET /services", handlers.ServicesHandler)
-	router.HandleFunc("POST /services", handlers.CalculatorHandler)
-	router.HandleFunc("GET /contact", handlers.ContactHandler)
-	// example of using on a single handler
-	// router.Handle("GET /works/{id}", middleware.Logging(http.HandlerFunc(handlers.WorkHandler)))
+    // basic routes
+    router.HandleFunc("GET /{$}", handlers.IndexHandler)
+    router.HandleFunc("GET /services", handlers.ServicesHandler)
+    router.HandleFunc("POST /services", handlers.CalculatorHandler)
+    router.HandleFunc("GET /contact", handlers.ContactHandler)
+    // example of using on a single handler
+    // router.Handle("GET /works/{id}", middleware.Logging(http.HandlerFunc(handlers.WorkHandler)))
 
-  // routes related to prior works
-  worksRouter := http.NewServeMux()
-	worksRouter.HandleFunc("GET /", handlers.WorksHandler)
-	worksRouter.HandleFunc("GET /thumbnails", handlers.WorkThumbnailsHandler)
-	worksRouter.HandleFunc("GET /additional/{id}", handlers.AdditionalWorksHandler)
-	worksRouter.HandleFunc("GET /{id}", handlers.WorkPageHandler)
-  router.Handle("/works/", http.StripPrefix("/works", worksRouter))
+    // routes related to prior works
+    worksRouter := http.NewServeMux()
+    worksRouter.HandleFunc("GET /", handlers.WorksHandler)
+    worksRouter.HandleFunc("GET /thumbnails", handlers.WorkThumbnailsHandler)
+    worksRouter.HandleFunc("GET /additional/{id}", handlers.AdditionalWorksHandler)
+    worksRouter.HandleFunc("GET /{id}", handlers.WorkPageHandler)
+    router.Handle("/works/", http.StripPrefix("/works", worksRouter))
 
-	// routes for email sending (that need csrf tokens but no auth)
-	emailRouter := http.NewServeMux()
-	emailRouter.HandleFunc("POST /contact", handlers.ContactEmailHandler)
-	emailRouter.HandleFunc("POST /work", handlers.PriorWorkEmailHandler)
-	router.Handle("/email/", http.StripPrefix("/email", middleware.Csrf(emailRouter)))
+    // routes for email sending (that need csrf tokens but no auth)
+    emailRouter := http.NewServeMux()
+    emailRouter.HandleFunc("POST /contact", handlers.ContactEmailHandler)
+    emailRouter.HandleFunc("POST /work", handlers.PriorWorkEmailHandler)
+    router.Handle("/email/", http.StripPrefix("/email", middleware.Csrf(emailRouter)))
 
-	// handle 404 errors
-	router.HandleFunc("/", handlers.NotFoundHandler)
+    // routes for authenticating the user
+    authRouter := http.NewServeMux()
+    authRouter.HandleFunc("GET /", handlers.LoginPageHandler)
+    authRouter.Handle("POST /", middleware.Csrf(http.HandlerFunc(handlers.LoginHandler)))
+    router.Handle("/login/", http.StripPrefix("/login", authRouter))
 
-  // database functions
-  db := initializeDatabase()
-  defer db.Close() // close the db connection after everything is done
-  // queries on the database
-  queries := database.New(db)
+    // handle 404 errors
+    router.HandleFunc("/", handlers.NotFoundHandler)
 
-	// middlewares to use in all routes
-	stack := middleware.CreateStack(
-		middleware.Logging,
-		middleware.Database(db, queries),
-    middleware.Caching,
-	)
+    // database functions
+    db := initializeDatabase()
+    defer db.Close() // close the db connection after everything is done
+    // queries on the database
+    queries := database.New(db)
 
-	server := http.Server{
-		Addr:    fmt.Sprintf(":%d", port),
-		Handler: stack(router),
-	}
+    // middlewares to use in all routes
+    stack := middleware.CreateStack(
+        middleware.Logging,
+        middleware.Database(db, queries),
+        middleware.Caching,
+        )
 
-	fmt.Printf("Listening on port :%v\n", port)
-	err := server.ListenAndServe()
-	if err != nil {
-		logger.Error("Server failed", "error", err.Error())
-	}
+    server := http.Server{
+        Addr:    fmt.Sprintf(":%d", port),
+        Handler: stack(router),
+    }
+
+    fmt.Printf("Listening on port :%v\n", port)
+    err := server.ListenAndServe()
+    if err != nil {
+        logger.Error("Server failed", "error", err.Error())
+    }
 }

@@ -8,6 +8,7 @@ import (
 type LayoutData struct {
 	Title    string
 	HeroText HeroText
+	ShowCta  bool
 }
 
 // use a reference, so that we can change data in the original
@@ -91,9 +92,9 @@ templ Layout(pageData *LayoutData, headContent templ.Component) {
 			<script src="/static/js/htmx-errors.js" defer></script>
 			<!-- javascript -->
 			<!-- page specific head tags -->
-      if headContent != nil {
-        @headContent
-      }
+			if headContent != nil {
+				@headContent
+			}
 		</head>
 		<body>
 			<heading>
@@ -104,7 +105,9 @@ templ Layout(pageData *LayoutData, headContent templ.Component) {
 				{ children... }
 			</main>
 			<div class="space-y-20">
-				@cta()
+        if (pageData.ShowCta) {
+          @cta()
+        }
 				@footer()
 			</div>
 		</body>

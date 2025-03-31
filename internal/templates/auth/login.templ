@@ -1,0 +1,82 @@
+package auth
+
+import "github.com/sakuexe/taurudesign/internal/templates"
+
+type LoginFormData struct {
+	Errors    []string
+	Email     string
+	Password  string
+	CsrfToken string
+}
+
+templ Login(layoutData *templates.LayoutData, csrfToken string) {
+	@templates.Layout(layoutData, nil) {
+    <section class="content">
+      <div class="col-span-2 col-start-2 relative">
+        @LoginForm(&LoginFormData{CsrfToken: csrfToken})
+      </div>
+    </section>
+	}
+}
+
+templ LoginForm(formData *LoginFormData) {
+	<form
+		hx-post="/login/"
+		hx-swap="outerHTML transition:true"
+		hx-indicator="#login-form-loader"
+		class="space-y-4 w-full pt-4 max-w-xl mx-auto"
+	>
+		<input type="text" name="honeypot" id="honeypot" class="hidden"/>
+		<input type="hidden" name="csrftoken" id="csrftoken" value={ formData.CsrfToken }/>
+		<label class="block relative z-1">
+			<input
+				type="email"
+				id="email"
+				name="email"
+				placeholder=""
+				value={ formData.Email }
+				class="w-full px-4 py-2 border-2 border-primary-fg outline-0
+        outline-secondary peer motion-safe:transition-all focus:outline-2"
+			/>
+			<span
+				class="absolute inset-0 my-auto -translate-y-7 left-2 px-4 bg-primary-bg
+        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7
+        peer-placeholder-shown:translate-y-0"
+			>Sähköposti:</span>
+		</label>
+		<label class="block relative z-1">
+			<input
+				type="password"
+				id="password"
+				name="password"
+				placeholder=""
+				value={ formData.Password }
+				class="w-full px-4 py-2 border-2 border-primary-fg outline-0
+        outline-secondary peer motion-safe:transition-all focus:outline-2"
+			/>
+			<span
+				class="absolute inset-0 my-auto -translate-y-7 left-2 px-4 bg-primary-bg
+        w-max h-max motion-safe:transition-transform peer-focus:-translate-y-7
+        peer-placeholder-shown:translate-y-0"
+			>Salasana:</span>
+		</label>
+		<button type="submit" class="primary-button w-full outline-secondary outline-offset-4 focus-visible:outline-2">Lähetä</button>
+		// errors
+		if (len(formData.Errors) > 0) {
+			<div class="grid gap-2 text-secondary text-center">
+				for _, error := range formData.Errors {
+					<span>{ error }</span>
+				}
+			</div>
+		}
+		// loading indicator
+		<div
+			id="login-form-loader"
+			class="absolute top-0 left-0 w-full h-full flex flex-col items-center
+      justify-center gap-2 scale-110 bg-primary-bg/50 motion-safe:transition-all"
+		>
+			<div class="loader"></div>
+			<p>Lähetetään sähköpostia...</p>
+		</div>
+	</form>
+}
