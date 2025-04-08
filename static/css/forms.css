@@ -1,0 +1,74 @@
+form {
+  --spacing-block: 1em;
+  --input-padding: 1em;
+  width: 100%;
+  padding-top: var(--spacing-block);
+}
+
+form > * {
+  margin-bottom: var(--spacing-block);
+}
+
+/* labels that move with input */
+form > label {
+  display: block;
+  position: relative;
+}
+
+form > label:first-of-type {
+  z-index: 1;
+}
+
+form > label:focus-within > input,
+form > label:focus-within > textarea {
+  outline-color: var(--color-secondary)
+}
+
+/* default state */
+form > label > span {
+  --vertical-offset: 0.6em;
+  position: absolute;
+  top: var(--vertical-offset);
+  left: 0.25em;
+  padding-inline: var(--input-padding);
+  background-color: var(--color-primary-bg);
+  width: max-content;
+  height: max-content;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: all 0.15s var(--ease-in-out);
+  }
+}
+
+/* when some text has been input */
+form > label > input:not(:placeholder-shown) ~ span,
+form > label > textarea:not(:placeholder-shown) ~ span {
+  top: calc(var(--vertical-offset) * -1);
+}
+
+/* when no text is yet input, but the field is in focus */
+form > label > input:focus ~ span,
+form > label > textarea:focus ~ span {
+  top: calc(var(--vertical-offset) * -1);
+}
+
+/* inputs */
+form > input#honeypot {
+  display: none;
+}
+
+form > label > input,
+form > label > textarea {
+  width: 100%;
+  padding-inline: var(--input-padding);
+  padding-block: calc(var(--input-padding) / 2);
+  border: 2px solid var(--color-primary-fg);
+  outline: 2px solid transparent;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: outline 0.15s var(--ease-in-out);
+  }
+}
+
+/* buttons */
+form > button[type="submit"] {
+  width: 100%;
+}

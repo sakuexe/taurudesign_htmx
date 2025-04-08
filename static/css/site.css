@@ -107,6 +107,8 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
   text-decoration: none;
   text-align: center;
   border: 1px solid currentColor;
+  outline: 1px solid transparent;
+  outline-offset: 4px;
   padding: 0.5em 1em;
   display: inline-block;
 
@@ -115,13 +117,19 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
   }
 }
 
+.primary-button:focus-visible,
+.secondary-button:focus-visible {
+  outline-color: currentColor;
+}
+
 .primary-button {
   color: var(--color-primary);
   background-color: var(--color-secondary);
   border-color: var(--color-secondary);
 }
 
-.primary-button:hover {
+.primary-button:hover,
+.primary-button:focus-visible {
   color: var(--color-secondary);
   background-color: transparent;
 }
@@ -132,7 +140,8 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
   background-blend-mode: darken;
 }
 
-.secondary-button:hover {
+.secondary-button:hover,
+.secondary-button:focus-visible {
   background-size: 12px;
   color: var(--color-primary);
   /*box-shadow: -4px 4px 0px var(--color-primary);*/

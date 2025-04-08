@@ -8,8 +8,12 @@ type ContactData struct {
 	CsrfToken    string
 }
 
+templ contactHeadContent() {
+	<link href="/static/css/forms.css" rel="stylesheet"/>
+}
+
 templ Index(layoutData *templates.LayoutData, pageData *ContactData) {
-	@templates.Layout(layoutData, nil) {
+	@templates.Layout(layoutData, contactHeadContent()) {
 		@about()
 		@cards(&pageData.ContactCards)
 		@staff(&pageData.StaffCards)

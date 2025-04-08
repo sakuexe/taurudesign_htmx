@@ -17,8 +17,12 @@ type WorkPageData struct {
 	Form      InterestFormData
 }
 
+templ workPageHeadContent() {
+	<link href="/static/css/forms.css" rel="stylesheet"/>
+}
+
 templ Index(layoutData *templates.LayoutData, pageData *WorkPageData) {
-	@templates.Layout(layoutData, nil) {
+	@templates.Layout(layoutData, workPageHeadContent()) {
 		@Details(&pageData.PriorWork)
 		@interested(&pageData.Form)
 		@slider(pageData.PriorWork.Id)
