@@ -35,9 +35,8 @@ templ Index(layoutData *templates.LayoutData, pageData *ServicesData) {
 templ about(cards *[]ServiceCard) {
 	<section class="content">
 		<div
-			class="space-y-4 col-start-2 col-span-2 flex flex-col justify-center
-      sm:max-w-[80%] sm:mx-auto md:max-w-[70%] xl:max-w-none
-      xl:col-start-2 xl:col-span-1 xl:mr-14"
+			class="wide space-y-4 flex flex-col justify-center
+      sm:max-w-2xl sm:mx-auto"
 		>
 			<div class="heading">
 				<h2>3D Tulostusta moniin tarpeisiin</h2>
@@ -53,13 +52,13 @@ templ about(cards *[]ServiceCard) {
 			</p>
 		</div>
 		<div
-			class="col-start-2 col-span-2 grid grid-cols-1 gap-2
-      sm:max-w-[80%] sm:mx-auto sm:grid-cols-2 md:max-w-[70%] xl:col-span-2 xl:col-start-3 xl:max-w-none"
+			class="wide grid grid-cols-1 gap-2
+      sm:max-w-2xl sm:mx-auto sm:grid-cols-2"
 		>
 			for _, card := range *cards {
 				<div
 					class="border-2 border-primary-fg p-6 sm:nth-[-n+2]:-translate-x-12 sm:nth-[n+3]:translate-x-12
-          nth-of-type-[2]:bg-primary-fg nth-of-type-[3]:bg-primary-fg xl:nth-[-n+2]:-translate-x-0 xl:nth-[n+3]:translate-x-0"
+          nth-of-type-[2]:bg-primary-fg nth-of-type-[3]:bg-primary-fg"
 				>
 					<img src={ card.ImageSrc } alt={ fmt.Sprintf("%s -kuvake", card.Heading) }/>
 					<h3 class="text-xl font-bold">{ card.Heading }</h3>

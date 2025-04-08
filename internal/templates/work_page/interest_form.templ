@@ -14,7 +14,7 @@ type InterestFormData struct {
 
 templ interested(form *InterestFormData) {
 	<section class="content" id="interested">
-		<div class="space-y-4 col-start-2 col-span-2 md:col-start-2 md:col-span-1 md:mr-12">
+		<div class="space-y-4">
 			<div class="heading">
 				<p>Kiinnostuitko?</p>
 				<h2>Yhteydenotto lomake</h2>
@@ -27,7 +27,7 @@ templ interested(form *InterestFormData) {
 				Olemme yhteydessä sinuun mahdollisimman nopeasti.
 			</p>
 		</div>
-		<div class="flex items-center col-start-2 col-span-2 md:col-start-3 md:col-span-1">
+		<div class="flex items-center">
 			@InterestForm(form)
 		</div>
 	</section>

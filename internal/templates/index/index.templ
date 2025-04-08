@@ -10,22 +10,23 @@ templ Index(layoutData *templates.LayoutData, pageData *IndexData) {
 	@templates.Layout(layoutData, nil) {
 		@aboutUs()
 		@benefits(pageData.BenefitCards)
-		<div class="content overflow-clip aspect-[3/1]">
-			<img
-				src=""
-				alt=""
-				class="col-span-full w-full h-full object-cover object-center bg-primary-fg"
-			/>
-		</div>
-    @offerings()
+		<section class="content overflow-clip aspect-[3/1]">
+			<div class="wide">
+				<img
+					src=""
+					alt=""
+					class="col-span-full w-full h-full object-cover object-center bg-primary-fg"
+				/>
+			</div>
+		</section>
+		@offerings()
 	}
 }
 
 templ aboutUs() {
 	<section class="content">
 		<div
-			class="left-side space-y-4 col-start-2 col-span-2 
-      md:col-span-1 md:col-start-2 md:mr-12"
+			class="space-y-4"
 		>
 			<div class="heading">
 				<p>Miksi Taurudesign?</p>
@@ -44,8 +45,7 @@ templ aboutUs() {
 			<a href="/services" class="secondary-button">Tutustu palveluihimme</a>
 		</div>
 		<div
-			class="right-side overflow-clip col-start-2 col-span-2 max-h-[400px] 
-      md:contain-size md:col-span-2"
+			class="overflow-clip max-h-[400px] md:contain-size"
 		>
 			<img
 				src="/static/images/process.jpeg"

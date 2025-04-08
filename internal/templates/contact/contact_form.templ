@@ -13,8 +13,7 @@ templ contactForm(csrfToken *string) {
 	<section class="border-y-2 border-primary-fg py-8">
 		<div class="content">
 			<div
-				class="space-y-4 col-start-2 col-span-2 flex flex-col justify-center
-        md:col-start-2 md:col-span-1 md:mr-12"
+				class="space-y-4 flex flex-col justify-center"
 			>
 				<div class="heading">
 					<p>Kiinnostuitko?</p>
@@ -31,8 +30,7 @@ templ contactForm(csrfToken *string) {
 				</p>
 			</div>
 			<div
-				class="col-start-2 col-span-2 flex items-center justify-center
-        relative md:col-start-3 md:col-span-1"
+				class="flex items-center justify-center relative"
 			>
 				@Form(&ContactFormData{CsrfToken: *csrfToken})
 			</div>

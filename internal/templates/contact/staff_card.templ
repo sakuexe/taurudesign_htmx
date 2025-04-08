@@ -57,7 +57,7 @@ func getLinkDomain(link string) string {
 }
 
 templ staffCards(cards *[]StaffCard) {
-	<div class="col-start-2 col-span-2 flex flex-wrap justify-center gap-4">
+	<div class="wide flex flex-wrap justify-center gap-4">
 		for _, card := range *cards {
 			<div class="border-2 border-primary-fg w-72">
 				// card image
