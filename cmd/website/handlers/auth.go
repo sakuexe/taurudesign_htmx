@@ -6,42 +6,41 @@ import (
 
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
-	"github.com/sakuexe/taurudesign/internal/templates/auth"
+	"github.com/sakuexe/taurudesign/internal/templates/login"
 )
 
 func LoginPageHandler(w http.ResponseWriter, r *http.Request) {
     layoutData := templates.LayoutData{}
     layoutData.New("Login", "Hallintapaneeli", "Kirjaudu sisään")
 
-    csrfToken, err := security.GetCsrfToken(w)
+    err := security.SetCsrfToken(w)
     if err != nil {
         http.Error(w, err.Error(), 500)
     }
 
-    component := auth.Login(&layoutData, csrfToken)
+    component := login.Login(&layoutData)
     component.Render(r.Context(), w)
 }
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
-    formData := auth.LoginFormData{}
+    formData := login.LoginFormData{}
 
     r.ParseForm()
     formData.Errors = validateLoginFormData(r)
 
     formData.Email = r.PostFormValue("email")
     formData.Password = r.PostFormValue("password")
-    formData.CsrfToken = r.PostFormValue("csrftoken")
 
     if len(formData.Errors) > 0 {
         w.WriteHeader(422)
-        component := auth.LoginForm(&formData)
+        component := login.LoginForm(&formData)
         component.Render(r.Context(), w)
         return
     }
 
     slog.Info("Login request recieved", "email", formData.Email, "password", formData.Password)
 
-    component := auth.LoginForm(&formData)
+    component := login.LoginForm(&formData)
     component.Render(r.Context(), w)
 }
 

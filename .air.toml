@@ -4,7 +4,7 @@ tmp_dir = "tmp"
 [build]
   bin = "./tmp/main -p 8081"
   # remember to generate templ BEFORE building and serving
-  cmd = "templ generate && npx @tailwindcss/cli -i static/css/site.css -o static/css/tailwind.css && go build -o ./tmp/main ./cmd"
+  cmd = "templ generate && npx @tailwindcss/cli -i static/css/site.css -o static/css/tailwind.css && go build -o ./tmp/main ./cmd/website"
   delay = 1000
   exclude_dir = ["assets", "tmp", "vendor", "node_modules"]
   exclude_file = []

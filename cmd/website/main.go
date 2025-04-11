@@ -1,17 +1,17 @@
 package main
 
 import (
-    "database/sql"
-    "flag"
-    "fmt"
-    "log/slog"
-    "net/http"
-    "os"
+	"database/sql"
+	"flag"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
 
-    "github.com/sakuexe/taurudesign/internal/handlers"
-    "github.com/sakuexe/taurudesign/internal/middleware"
-    database "github.com/sakuexe/taurudesign/internal/queries"
-    _ "modernc.org/sqlite"
+	"github.com/sakuexe/taurudesign/cmd/website/handlers"
+	"github.com/sakuexe/taurudesign/internal/middleware"
+	database "github.com/sakuexe/taurudesign/internal/queries"
+	_ "modernc.org/sqlite"
 )
 
 func initializeDatabase() *sql.DB {

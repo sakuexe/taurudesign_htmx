@@ -24,11 +24,11 @@ var (
 )
 
 // sets the csrftoken cookie and returns the token
-func GetCsrfToken(w http.ResponseWriter) (string, error) {
-  csrfToken, err := GenerateCsrfToken()
+func SetCsrfToken(w http.ResponseWriter) error {
+  csrfToken, err := generateCsrfToken()
   if err != nil {
     slog.Error("Could not create csrf token for work page", "error", err)
-    return "", errors.New("Could not generate csrf token")
+    return errors.New("Could not generate csrf token")
   }
 
   // set the csrf token as the user's cookie
@@ -42,11 +42,11 @@ func GetCsrfToken(w http.ResponseWriter) (string, error) {
   }
   http.SetCookie(w, &csrfTokenCookie)
 
-  return csrfToken, nil
+  return nil
 }
 
 // generate a signed csrf token
-func GenerateCsrfToken() (string, error) {
+func generateCsrfToken() (string, error) {
   randomSize := 8 // bytes
 	// gather the values of the token
 	timestamp := fmt.Sprint(time.Now().Unix())

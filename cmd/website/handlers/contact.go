@@ -80,11 +80,10 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
         },
     }
 
-    csrfToken, err := security.GetCsrfToken(writer)
+    err := security.SetCsrfToken(writer)
     if err != nil {
         http.Error(writer, err.Error(), 500)
     }
-    pageData.CsrfToken = csrfToken
 
     component := contact.Index(&layoutData, &pageData)
     component.Render(request.Context(), writer)

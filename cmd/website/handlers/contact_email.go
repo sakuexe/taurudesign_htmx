@@ -16,7 +16,6 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
 
 	formData.Email = r.PostFormValue("email")
 	formData.Message = r.PostFormValue("message")
-	formData.CsrfToken = r.PostFormValue("csrftoken")
 
 	if len(formData.Errors) > 0 {
 		w.WriteHeader(422)

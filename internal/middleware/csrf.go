@@ -83,10 +83,9 @@ func validateCsrfRequest(r *http.Request) bool {
 	}
 
 	// get the second csrf token (in this case the form value)
-	r.ParseForm()
-	requestToken := r.PostFormValue("csrftoken")
+	requestToken := r.Header.Get("X-Csrf-Token")
 	if requestToken == "" {
-		slog.Warn("CSRF request token not found in form data", "ip", r.RemoteAddr)
+		slog.Warn("CSRF token not found in the headers (X-Csrf-Token)", "ip", r.RemoteAddr)
 		return false
 	}
 

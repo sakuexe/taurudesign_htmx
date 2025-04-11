@@ -3,10 +3,10 @@ package contact
 import (
 	"fmt"
 	"github.com/sakuexe/taurudesign/internal/files"
-	"github.com/sakuexe/taurudesign/internal/templates"
 	"log/slog"
 	"regexp"
 	"strings"
+	"github.com/sakuexe/taurudesign/internal/templates/components"
 )
 
 type StaffCard struct {
@@ -33,7 +33,7 @@ func convertNameToFile(name string) string {
 
 func getLinkDomain(link string) string {
 	if strings.Contains(link, "@") {
-		return string(templates.IconTypeEmail)
+		return string(components.IconTypeEmail)
 	}
 	domainExpression, err := regexp.Compile(`https?:\/\/([^\/]+)`)
 	if err != nil {
@@ -70,7 +70,7 @@ templ staffCards(cards *[]StaffCard) {
 						class="w-full h-full object-center object-cover"
 					/>
 					// background logo
-					@templates.Logo("absolute inset-0 m-auto fill-secondary -z-1 scale-125 -rotate-6 opacity-40")
+					@components.Logo("absolute inset-0 m-auto fill-secondary -z-1 scale-125 -rotate-6 opacity-40")
 					// background gradient
 					<div
 						class="absolute top-0 left-0 w-full h-full -z-1
@@ -87,7 +87,7 @@ templ staffCards(cards *[]StaffCard) {
 				<div class="flex flex-wrap gap-2 px-6 py-4">
 					for _, link := range card.Links {
 						<a href={ templ.SafeURL(link) } class="flex items-center">
-							@templates.Icons(templates.GetIconType(getLinkDomain(link)), "w-7 fill-secondary")
+							@components.Icons(components.GetIconType(getLinkDomain(link)), "w-7 fill-secondary")
 						</a>
 					}
 				</div>

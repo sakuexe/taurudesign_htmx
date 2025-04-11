@@ -61,7 +61,7 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 		ImageUrls:   workImages,
 	}
 
-  csrfToken, err := security.GetCsrfToken(w)
+  err = security.SetCsrfToken(w)
   if err != nil {
     http.Error(w, err.Error(), 500)
   }
@@ -70,7 +70,6 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
     PriorWork: work,
     Form: workpage.InterestFormData{
       Id: work.Id,
-      CsrfToken: csrfToken,
     },
   }
 

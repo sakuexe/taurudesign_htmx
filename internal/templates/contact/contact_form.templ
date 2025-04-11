@@ -1,15 +1,14 @@
 package contact
 
-import "github.com/sakuexe/taurudesign/internal/templates"
+import "github.com/sakuexe/taurudesign/internal/templates/components"
 
 type ContactFormData struct {
 	Errors    []string
 	Email     string
 	Message   string
-	CsrfToken string
 }
 
-templ contactForm(csrfToken *string) {
+templ contactForm() {
 	<section class="border-y-2 border-primary-fg py-8">
 		<div class="content">
 			<div
@@ -32,7 +31,7 @@ templ contactForm(csrfToken *string) {
 			<div
 				class="flex items-center justify-center relative"
 			>
-				@Form(&ContactFormData{CsrfToken: *csrfToken})
+				@Form(&ContactFormData{})
 			</div>
 		</div>
 	</section>
@@ -45,7 +44,6 @@ templ Form(formData *ContactFormData) {
 		hx-indicator="#contact-form-loader"
 	>
 		<input type="text" name="honeypot" id="honeypot"/>
-		<input type="hidden" name="csrftoken" id="csrftoken" value={ formData.CsrfToken }/>
 		<label>
 			<input
 				type="email"
@@ -94,7 +92,7 @@ templ FormSuccess() {
 		<h3 class="text-2xl font-bold leading-tight">Sähköposti lähetetty onnistuneesti</h3>
 		<p>Kiitos yhteydenotosta. Vastaamme viestiisi mahdollisimman pian!</p>
 		// background logo
-		@templates.Logo("absolute inset-0 m-auto fill-secondary -z-1 scale-110 -rotate-6 opacity-25")
+		@components.Logo("absolute inset-0 m-auto fill-secondary -z-1 scale-110 -rotate-6 opacity-25")
 		// background gradient
 		<div
 			class="absolute top-0 left-0 w-full h-full -z-1

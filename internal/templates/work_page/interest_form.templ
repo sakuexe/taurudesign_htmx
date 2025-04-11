@@ -2,7 +2,7 @@ package workpage
 
 import (
 	"fmt"
-	"github.com/sakuexe/taurudesign/internal/templates"
+	"github.com/sakuexe/taurudesign/internal/templates/components"
 )
 
 type InterestFormData struct {
@@ -81,7 +81,7 @@ templ SuccessForm() {
 		<h3 class="text-2xl font-bold leading-tight">Sähköposti lähetetty onnistuneesti</h3>
 		<p>Kiitos yhteydenotosta. Vastaamme viestiisi mahdollisimman pian!</p>
 		// background logo
-		@templates.Logo("absolute inset-0 m-auto fill-secondary -z-1 scale-110 -rotate-6 opacity-25")
+		@components.Logo("absolute inset-0 m-auto fill-secondary -z-1 scale-110 -rotate-6 opacity-25")
 		// background gradient
 		<div
 			class="absolute top-0 left-0 w-full h-full -z-1

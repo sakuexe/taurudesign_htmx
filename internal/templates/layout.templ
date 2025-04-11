@@ -3,6 +3,7 @@ package templates
 import (
 	"strconv"
 	"time"
+	"github.com/sakuexe/taurudesign/internal/templates/components"
 )
 
 type LayoutData struct {
@@ -90,6 +91,7 @@ templ Layout(pageData *LayoutData, headContent templ.Component) {
 			<!-- htmx -->
 			<script src="/static/js/htmx-min.js" defer></script>
 			<script src="/static/js/htmx-errors.js" defer></script>
+			<script src="/static/js/htmx-csrf.js" defer></script>
 			<!-- javascript -->
 			<!-- page specific head tags -->
 			if headContent != nil {
@@ -106,7 +108,7 @@ templ Layout(pageData *LayoutData, headContent templ.Component) {
 			</main>
 			<div class="space-y-20">
         if (pageData.ShowCta) {
-          @cta()
+          @components.Cta()
         }
 				@footer()
 			</div>

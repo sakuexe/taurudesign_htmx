@@ -1,4 +1,4 @@
-package auth
+package login
 
 import "github.com/sakuexe/taurudesign/internal/templates"
 
@@ -6,18 +6,17 @@ type LoginFormData struct {
 	Errors    []string
 	Email     string
 	Password  string
-	CsrfToken string
 }
 
 templ loginHeadContent() {
 	<link href="/static/css/forms.css" rel="stylesheet"/>
 }
 
-templ Login(layoutData *templates.LayoutData, csrfToken string) {
+templ Login(layoutData *templates.LayoutData) {
 	@templates.Layout(layoutData, loginHeadContent()) {
     <section class="content">
       <div class="col-span-2 col-start-2 relative">
-        @LoginForm(&LoginFormData{CsrfToken: csrfToken})
+        @LoginForm(&LoginFormData{})
       </div>
     </section>
 	}
@@ -31,7 +30,6 @@ templ LoginForm(formData *LoginFormData) {
 		class="max-w-xl mx-auto"
 	>
 		<input type="text" name="honeypot" id="honeypot" class="hidden"/>
-		<input type="hidden" name="csrftoken" id="csrftoken" value={ formData.CsrfToken }/>
 		<label>
 			<input
 				type="email"

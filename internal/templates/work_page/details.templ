@@ -1,7 +1,7 @@
 package workpage
 
 import "fmt"
-import "github.com/sakuexe/taurudesign/internal/templates"
+import "github.com/sakuexe/taurudesign/internal/templates/components"
 
 templ Details(work *PriorWork) {
 	<section class="content">
@@ -20,7 +20,7 @@ templ Details(work *PriorWork) {
 						class="relative w-1/3 opacity-50 -z-1 space-y-4 
             motion-safe:transition-transform group-hover:scale-110"
 					>
-						@templates.Logo("fill-primary w-full h-full")
+						@components.Logo("fill-primary w-full h-full")
 						<div
 							class="absolute top-0 left-0 w-full h-full bg-gradient-to-t 
               from-primary-bg to-transparent"
