@@ -90,10 +90,9 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
     }
 
     auth.SetJWT(&w, token)
-    w.WriteHeader(200)
 
-    slog.Info(token)
-    // TODO: redirect to dashboard
+    // TODO: fix redirect to dashboard from htmx side, so that it actually redirects on 302
+    http.Redirect(w, r, "/dashboard", http.StatusFound)
 }
 
 // validates if the given post request has the required fields (for contact form)
