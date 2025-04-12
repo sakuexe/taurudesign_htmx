@@ -27,11 +27,11 @@ func (q *Queries) AddUser(ctx context.Context, arg AddUserParams) error {
 
 const getUser = `-- name: GetUser :one
 SELECT user_id, username, password, is_admin, created_at, updated_at FROM User
-WHERE user_id = ? LIMIT 1
+WHERE username = ? LIMIT 1
 `
 
-func (q *Queries) GetUser(ctx context.Context, userID int64) (User, error) {
-	row := q.db.QueryRowContext(ctx, getUser, userID)
+func (q *Queries) GetUser(ctx context.Context, username string) (User, error) {
+	row := q.db.QueryRowContext(ctx, getUser, username)
 	var i User
 	err := row.Scan(
 		&i.UserID,

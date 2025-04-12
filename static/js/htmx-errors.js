@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", (event) => {
     document.body.addEventListener('htmx:beforeSwap', function(evt) {
-        if (evt.detail.xhr.status === 422) {
+        if (evt.detail.xhr.status === 422 || evt.detail.xhr.status === 401) {
             // allow 422 responses to swap as we are using this as a signal that
             // a form was submitted with bad data and want to rerender with the
             // errors

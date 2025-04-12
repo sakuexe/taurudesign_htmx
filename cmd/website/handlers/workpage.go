@@ -61,7 +61,7 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 		ImageUrls:   workImages,
 	}
 
-  err = security.SetCsrfToken(w)
+  err = security.SetCsrfToken(&w)
   if err != nil {
     http.Error(w, err.Error(), 500)
   }

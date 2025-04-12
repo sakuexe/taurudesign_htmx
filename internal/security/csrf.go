@@ -24,11 +24,11 @@ var (
 )
 
 // sets the csrftoken cookie and returns the token
-func SetCsrfToken(w http.ResponseWriter) error {
+func SetCsrfToken(w *http.ResponseWriter) error {
   csrfToken, err := generateCsrfToken()
   if err != nil {
     slog.Error("Could not create csrf token for work page", "error", err)
-    return errors.New("Could not generate csrf token")
+    return errors.New("Could not &&&*generate csrf token")
   }
 
   // set the csrf token as the user's cookie
@@ -40,7 +40,7 @@ func SetCsrfToken(w http.ResponseWriter) error {
     SameSite: http.SameSiteLaxMode,
     Path: "/",
   }
-  http.SetCookie(w, &csrfTokenCookie)
+  http.SetCookie(*w, &csrfTokenCookie)
 
   return nil
 }

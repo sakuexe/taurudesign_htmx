@@ -3,7 +3,7 @@ SELECT * FROM User;
 
 -- name: GetUser :one
 SELECT * FROM User
-WHERE user_id = ? LIMIT 1;
+WHERE username = ? LIMIT 1;
 
 -- name: AddUser :exec
 INSERT INTO User(username, password, is_admin) 

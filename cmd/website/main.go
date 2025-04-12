@@ -65,10 +65,8 @@ func main() {
     router.Handle("/email/", http.StripPrefix("/email", middleware.Csrf(emailRouter)))
 
     // routes for authenticating the user
-    authRouter := http.NewServeMux()
-    authRouter.HandleFunc("GET /", handlers.LoginPageHandler)
-    authRouter.Handle("POST /", middleware.Csrf(http.HandlerFunc(handlers.LoginHandler)))
-    router.Handle("/login/", http.StripPrefix("/login", authRouter))
+    router.HandleFunc("GET /login", handlers.LoginPageHandler)
+    router.Handle("POST /login", middleware.Csrf(http.HandlerFunc(handlers.LoginHandler)))
 
     // handle 404 errors
     router.HandleFunc("/", handlers.NotFoundHandler)

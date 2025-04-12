@@ -3,9 +3,9 @@ package login
 import "github.com/sakuexe/taurudesign/internal/templates"
 
 type LoginFormData struct {
-	Errors    []string
-	Email     string
-	Password  string
+	Errors   []string
+	Username string
+	Password string
 }
 
 templ loginHeadContent() {
@@ -14,17 +14,17 @@ templ loginHeadContent() {
 
 templ Login(layoutData *templates.LayoutData) {
 	@templates.Layout(layoutData, loginHeadContent()) {
-    <section class="content">
-      <div class="col-span-2 col-start-2 relative">
-        @LoginForm(&LoginFormData{})
-      </div>
-    </section>
+		<section class="content">
+			<div class="col-span-2 col-start-2 relative">
+				@LoginForm(&LoginFormData{})
+			</div>
+		</section>
 	}
 }
 
 templ LoginForm(formData *LoginFormData) {
 	<form
-		hx-post="/login/"
+		hx-post="/login"
 		hx-swap="outerHTML transition:true"
 		hx-indicator="#login-form-loader"
 		class="max-w-xl mx-auto"
@@ -32,20 +32,18 @@ templ LoginForm(formData *LoginFormData) {
 		<input type="text" name="honeypot" id="honeypot" class="hidden"/>
 		<label>
 			<input
-				type="email"
-				id="email"
-				name="email"
-				placeholder=""
-				value={ formData.Email }
+				type="text"
+				id="username"
+				name="username"
+				value={ formData.Username }
 			/>
-			<span>Sähköposti:</span>
+			<span>Käyttäjätunnus:</span>
 		</label>
 		<label>
 			<input
 				type="password"
 				id="password"
 				name="password"
-				placeholder=""
 				value={ formData.Password }
 			/>
 			<span>Salasana:</span>
