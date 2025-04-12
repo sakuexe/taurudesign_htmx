@@ -18,8 +18,9 @@ type CustomClaims struct {
 }
 
 const (
-    jwtExpirationTime = time.Minute * 30
-    issuer = "taurudesign oy"
+    JwtExpirationTime = time.Minute * 30
+    Issuer = "taurudesign oy"
+    Audience = "taurudesign.com"
 )
 
 var _, IsDevMode = os.LookupEnv("DEVELOPMENT")
@@ -29,8 +30,9 @@ func GenerateJWT(user database.User) (string, error) {
         uint8(user.UserID),
         user.IsAdmin,
         jwt.RegisteredClaims{
-            ExpiresAt: jwt.NewNumericDate(time.Now().Add(jwtExpirationTime)),
-            Issuer: issuer,
+            ExpiresAt: jwt.NewNumericDate(time.Now().Add(JwtExpirationTime)),
+            Issuer: Issuer,
+            Audience: jwt.ClaimStrings{Audience},
         },
     }
 	// send authentication token
@@ -46,7 +48,7 @@ func SetJWT(w *http.ResponseWriter, jwt string) {
 		Name:     "auth",
 		Value:    jwt,
 		HttpOnly: true,
-		Expires:  time.Now().Add(jwtExpirationTime),
+		Expires:  time.Now().Add(JwtExpirationTime),
 		SameSite: http.SameSiteStrictMode,
 		Path:     "/",
 		Secure:   !IsDevMode, // dont use when in dev mode

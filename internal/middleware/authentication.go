@@ -1,0 +1,82 @@
+package middleware
+
+import (
+	"log/slog"
+	"net/http"
+	"slices"
+	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/sakuexe/taurudesign/internal/auth"
+	"github.com/sakuexe/taurudesign/internal/security"
+)
+
+func Authenticate(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+
+        // check for the cookie
+        authCookie, err := r.Cookie("auth")
+        if err != nil {
+            slog.Warn("Could not find authentication cookie", "error", err.Error(), "ip", r.RemoteAddr)
+            http.Redirect(w, r, "/login?error=noauth", http.StatusFound)
+            return
+        }
+
+        token, err := jwt.ParseWithClaims(authCookie.Value, &auth.CustomClaims{}, func(token *jwt.Token) (interface{}, error) {
+            return []byte(security.SecretToken), nil
+        }, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
+        if err != nil {
+            slog.Warn("Could not parse the jwt token from auth cookie", "error", err.Error())
+            http.Redirect(w, r, "/login?error=invalidauth", http.StatusFound)
+            return
+        }
+
+        claims, ok := token.Claims.(*auth.CustomClaims) 
+        if !ok {
+            slog.Error("Could not typecast token claims")
+            http.Redirect(w, r, "/login?error=internalservererror", http.StatusFound)
+            return
+        }
+
+        // validate the expiry
+        expirationTime, err := claims.GetExpirationTime()
+        if err != nil {
+            slog.Debug("No expiration time was found in claims")
+            http.Redirect(w, r, "/login?error=noauthexpiry", http.StatusFound)
+            return
+        }
+
+        if expirationTime.Unix() < time.Now().Unix() {
+            slog.Debug("Token has expired")
+            http.Redirect(w, r, "/login?error=authexpired", http.StatusFound)
+            return
+        }
+
+        issuer, err := claims.GetIssuer()
+        if err != nil {
+            slog.Error("Could not find issuer in token", "error", err)
+            http.Redirect(w, r, "/login", http.StatusFound)
+            return
+        }
+
+        if (issuer != auth.Issuer) {
+            slog.Info("Issuers did not match", "expectedIssuer", auth.Issuer, "tokenIssuer", issuer)
+            http.Redirect(w, r, "/login", http.StatusFound)
+        }
+
+        audience, err := claims.GetAudience()
+        if err != nil {
+            slog.Error("Could not find audience in token", "error", err)
+            http.Redirect(w, r, "/login", http.StatusFound)
+            return
+        }
+
+        if (!slices.Contains(audience, auth.Audience)) {
+            slog.Info("Audiences did not match", "expectedAudience", auth.Audience, "tokenAudience", audience)
+            http.Redirect(w, r, "/login", http.StatusFound)
+        }
+
+        // continue
+		next.ServeHTTP(w, r)
+	})
+}
