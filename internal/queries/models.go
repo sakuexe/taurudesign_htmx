@@ -8,6 +8,15 @@ import (
 	"database/sql"
 )
 
+type User struct {
+	UserID    int64
+	Username  string
+	Password  string
+	IsAdmin   bool
+	CreatedAt sql.NullTime
+	UpdatedAt sql.NullTime
+}
+
 type Work struct {
 	Workid      int64
 	Name        string

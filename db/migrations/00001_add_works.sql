@@ -30,5 +30,7 @@ CREATE TABLE WorkImage (
 -- +goose StatementEnd
 
 -- +goose Down
+-- +goose StatementBegin
 DROP TABLE Work;
 DROP TABLE WorkImage;
+-- +goose StatementEnd

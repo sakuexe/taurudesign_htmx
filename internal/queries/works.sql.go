@@ -61,7 +61,7 @@ AND img.workImageId = (
   FROM WorkImage
   WHERE workId = work.workId
 )
-WHERE work.workId != ?
+WHERE work.workId != ? -- do not include the current work
 ORDER BY work.updatedAt DESC
 LIMIT ?
 `
