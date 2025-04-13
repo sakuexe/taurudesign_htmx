@@ -76,6 +76,14 @@ func Authenticate(next http.Handler) http.Handler {
             http.Redirect(w, r, "/login", http.StatusFound)
         }
 
+		// refresh the token on successful authentication
+		// this way the user stays logged in if they are active
+		newToken, err := auth.GenerateJWT(claims.UserId, claims.IsAdmin)
+		if err != nil {
+			slog.Error("Error refreshing a JWT token", "error", err.Error())
+		}
+		auth.SetJWT(&w, newToken)
+
         // continue
 		next.ServeHTTP(w, r)
 	})

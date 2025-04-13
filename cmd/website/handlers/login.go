@@ -79,7 +79,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
         return
     }
 
-    token, err := auth.GenerateJWT(currentUser)
+    token, err := auth.GenerateJWT(uint8(currentUser.UserID), currentUser.IsAdmin)
     if err != nil {
         slog.Error("Error while generating JWT token", "error", err.Error())
         formData.Errors = append(formData.Errors, "Could not generate an authentication token")

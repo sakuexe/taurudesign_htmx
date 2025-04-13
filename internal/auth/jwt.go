@@ -6,9 +6,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	database "github.com/sakuexe/taurudesign/internal/queries"
 	"github.com/sakuexe/taurudesign/internal/security"
-	_ "modernc.org/sqlite"
 )
 
 type CustomClaims struct {
@@ -25,10 +23,10 @@ const (
 
 var _, IsDevMode = os.LookupEnv("DEVELOPMENT")
 
-func GenerateJWT(user database.User) (string, error) {
+func GenerateJWT(userId uint8, isAdmin bool) (string, error) {
     claims := CustomClaims{
-        uint8(user.UserID),
-        user.IsAdmin,
+        userId,
+		isAdmin,
         jwt.RegisteredClaims{
             ExpiresAt: jwt.NewNumericDate(time.Now().Add(JwtExpirationTime)),
             Issuer: Issuer,
