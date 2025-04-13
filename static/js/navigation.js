@@ -3,18 +3,22 @@ const navButton = document.querySelector("nav button");
 /** @type {HTMLElement | null}*/
 const navigation = document.querySelector("nav");
 /** @type {HTMLUListElement | null}*/
-const navigationList = document.querySelector("nav ul");
+const navContent = document.querySelector("nav .nav-content");
 
 document.querySelector("body")?.addEventListener("click", (event) => {
+  if (!navContent) {
+    throw new Error(".nav-content does not exist inside nav element");
+  }
+
   const target = /** @type {HTMLElement}*/ (event.target);
   if (!isPartOfNavigation(target, 5)) {
-    navigationList?.classList.remove("open");
+    navContent.ariaHidden = "false";
     return
   }
 
   if (target !== navButton) return;
 
-  navigationList?.classList.toggle("open");
+  navContent.ariaHidden = navContent?.ariaHidden === "true" ? "false" : "true";
 });
 
 /** 
