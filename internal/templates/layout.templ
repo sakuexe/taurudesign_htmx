@@ -22,6 +22,17 @@ func (data *LayoutData) New(title string, heading string, subheading string) {
 templ navigation() {
 	// css in navigation.css (because cascading is nice here)
 	<nav>
+    <div class="nav-heading">
+      <div>
+        @components.Logo("")
+        <span>taurudesign.com</span>
+      </div>
+      <button type="button" aria-label="navigaation avaaminen/sulkeminen">
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+      </button>
+    </div>
 		<ul>
 			<li>
 				<a href="/">Etusivu</a>
@@ -93,6 +104,7 @@ templ Layout(pageData *LayoutData, headContent templ.Component) {
 			<script src="/static/js/htmx-errors.js" defer></script>
 			<script src="/static/js/htmx-csrf.js" defer></script>
 			<!-- javascript -->
+			<script src="/static/js/navigation.js" defer></script>
 			<!-- page specific head tags -->
 			if headContent != nil {
 				@headContent
@@ -101,9 +113,9 @@ templ Layout(pageData *LayoutData, headContent templ.Component) {
 		<body>
 			<heading>
 				@hero(&pageData.HeroText)
-				@navigation()
 			</heading>
-			<main class="grow my-20 space-y-20">
+			<main class="grow mb-20 space-y-20 relative">
+        @navigation()
 				{ children... }
 			</main>
 			<div class="space-y-20">
