@@ -22,32 +22,34 @@ func (data *LayoutData) New(title string, heading string, subheading string) {
 templ navigation() {
 	// css in navigation.css (because cascading is nice here)
 	<nav>
-		<div class="nav-heading">
-			<a href="/">
-				@components.Logo("")
-			</a>
-			<button type="button" aria-label="navigaation avaaminen/sulkeminen">
-				<div class="line"></div>
-				<div class="line"></div>
-				<div class="line"></div>
-			</button>
-		</div>
-    <hr>
-		<div class="nav-content" aria-hidden="true">
-			<ul>
-				<li>
-					<a href="/">Etusivu</a>
-				</li>
-				<li>
-					<a href="/services">Palvelumme</a>
-				</li>
-				<li>
-					<a href="/works">Töitämme</a>
-				</li>
-				<li>
-					<a href="/contact">Yhteystiedot</a>
-				</li>
-			</ul>
+		<div>
+			<div class="nav-heading">
+				<a href="/">
+					@components.Logo("")
+				</a>
+				<button type="button" aria-label="navigaation avaaminen/sulkeminen">
+					<div class="line"></div>
+					<div class="line"></div>
+					<div class="line"></div>
+				</button>
+			</div>
+			<hr/>
+			<div class="nav-content" aria-hidden="true">
+				<ul>
+					<li>
+						<a href="/">Etusivu</a>
+					</li>
+					<li>
+						<a href="/services">Palvelumme</a>
+					</li>
+					<li>
+						<a href="/works">Töitämme</a>
+					</li>
+					<li>
+						<a href="/contact">Yhteystiedot</a>
+					</li>
+				</ul>
+			</div>
 		</div>
 	</nav>
 }

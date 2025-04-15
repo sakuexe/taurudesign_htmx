@@ -1,17 +1,23 @@
 nav {
   --background-opacity: 75%;
+  --background-color: color-mix(in lab, var(--color-primary-bg), transparent var(--background-opacity));
+  --backdrop-filter: blur(5px) brightness(0.4);
   border-block: 2px solid var(--color-primary-fg);
   position: sticky;
   top: 0em;
-  background-color: color-mix(in lab, var(--color-primary-bg), transparent var(--background-opacity));
-  backdrop-filter: blur(5px) brightness(0.4);
+  background-color: var(--background-color);
+  backdrop-filter: var(--backdrop-filter);
   z-index: 50;
   @media (min-width: 512px) {
     padding-inline: 3em;
   }
 }
 
-nav > hr {
+nav > div {
+  position: relative;
+}
+
+nav > div > hr {
   border: 0;
   outline: 1px solid var(--color-primary-fg);
 }
@@ -76,11 +82,20 @@ nav > hr {
 .nav-content {
   display: grid;
   grid-template-rows: 0fr;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background-color: var(--background-color);
+  backdrop-filter: var(--backdrop-filter);
+  border-bottom: 2px solid var(--color-primary-fg);
   @media (prefers-reduced-motion: no-preference) {
     transition: grid-template-rows 500ms var(--ease-in-out);
   }
   @media (min-width: 512px) {
     grid-template-rows: 1fr;
+    position: static;
+    background-color: transparent;
+    border-bottom: none;
   }
 }
 
