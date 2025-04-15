@@ -15,7 +15,7 @@ templ loginHeadContent() {
 templ Login(layoutData *templates.LayoutData) {
 	@templates.Layout(layoutData, loginHeadContent()) {
 		<section class="content">
-			<div class="col-span-2 col-start-2 relative">
+			<div class="wide relative">
 				@LoginForm(&LoginFormData{})
 			</div>
 		</section>

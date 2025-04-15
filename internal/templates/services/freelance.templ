@@ -2,7 +2,7 @@ package services
 
 templ freelance(points *[]FreelancePoint) {
 	<section id="freelance" class="content">
-		<div class="space-y-4 col-start-2 col-span-2 md:col-start-2 md:col-span-1 md:mr-12">
+		<div class="space-y-4">
 			<div class="heading">
 				<p>Apua yrityksellenne</p>
 				<h2>Freelance & alihankinta</h2>
@@ -23,8 +23,8 @@ templ freelance(points *[]FreelancePoint) {
 			<a href="/contact" class="secondary-button min-w-40">Ota yhteyttä</a>
 		</div>
 		<div
-			class="col-start-2 col-span-2 grid grid-cols-9 auto-rows-min gap-2 my-auto
-      [&>div]:nth-[odd]:col-start-2 md:col-start-3 md:col-span-1"
+			class="grid grid-cols-9 auto-rows-min gap-2 my-auto
+      [&>div]:nth-[odd]:col-start-2"
 		>
 			for _, point := range *points {
 				<div class="col-span-8 flex items-center border-2 border-primary-fg">
