@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -18,11 +19,11 @@ func Authenticate(next http.Handler) http.Handler {
         authCookie, err := r.Cookie("auth")
         if err != nil {
             slog.Warn("Could not find authentication cookie", "error", err.Error(), "ip", r.RemoteAddr)
-            http.Redirect(w, r, "/login?error=noauth", http.StatusFound)
+            http.Redirect(w, r, fmt.Sprintf("/login?redirect=%s", r.RequestURI), http.StatusFound)
             return
         }
 
-        token, err := jwt.ParseWithClaims(authCookie.Value, &auth.CustomClaims{}, func(token *jwt.Token) (interface{}, error) {
+        token, err := jwt.ParseWithClaims(authCookie.Value, &auth.CustomClaims{}, func(token *jwt.Token) (any, error) {
             return []byte(security.SecretToken), nil
         }, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
         if err != nil {

@@ -25,6 +25,7 @@ templ Login(layoutData *templates.LayoutData) {
 templ LoginForm(formData *LoginFormData) {
 	<form
 		hx-post="/login"
+    hx-vals="js:{redirect: new URLSearchParams(window.location.search).get('redirect') ?? ''}"
 		hx-swap="outerHTML transition:true"
 		hx-indicator="#login-form-loader"
 		class="max-w-xl mx-auto"

@@ -1,0 +1,17 @@
+package handlers
+
+import (
+	"net/http"
+
+	"github.com/sakuexe/taurudesign/internal/templates"
+	"github.com/sakuexe/taurudesign/internal/templates/dashboard"
+)
+
+func DashboardHandler(w http.ResponseWriter, r *http.Request) {
+    layoutData := templates.LayoutData{}
+    layoutData.New("Homepage", "Hallintapaneeli", "taurudesign.com")
+    layoutData.ShowCta = true
+
+    component := dashboard.Index(&layoutData)
+    component.Render(r.Context(), w)
+}

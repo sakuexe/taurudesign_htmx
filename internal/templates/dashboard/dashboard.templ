@@ -1,0 +1,17 @@
+package dashboard
+
+import "github.com/sakuexe/taurudesign/internal/templates"
+
+templ dashboardHeadContent() {
+  <link rel="stylesheet" href="/static/something">
+}
+
+templ Index(layoutData *templates.LayoutData) {
+	@templates.Layout(layoutData, dashboardHeadContent()) {
+		<section class="content">
+			<div class="wide relative">
+        <h1>Dashboard</h1>
+			</div>
+		</section>
+	}
+}

@@ -68,6 +68,11 @@ func main() {
     router.HandleFunc("GET /login", handlers.LoginPageHandler)
     router.Handle("POST /login", middleware.Csrf(http.HandlerFunc(handlers.LoginHandler)))
 
+	// routes for the dashboard
+    dashboardRouter := http.NewServeMux()
+    dashboardRouter.HandleFunc("GET /", handlers.DashboardHandler)
+    router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
+
     // handle 404 errors
     router.HandleFunc("/", handlers.NotFoundHandler)
 

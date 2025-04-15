@@ -91,8 +91,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
     auth.SetJWT(&w, token)
 
-    // TODO: fix redirect to dashboard from htmx side, so that it actually redirects on 302
-    http.Redirect(w, r, "/dashboard", http.StatusFound)
+	// redirect back to the page that the user came from
+	// uses hx-val in the frontend to pass the query string to the request
+	// https://htmx.org/attributes/hx-vals/
+	redirect := r.PostFormValue("redirect")
+	if (redirect == "") {
+		// if no redirect query is set, use the dashboard route as default
+		redirect = "/dashboard/"
+	}
+
+	w.Header().Set("HX-Redirect", redirect) // make htmx do a full page redirect
+    http.Redirect(w, r, redirect, http.StatusNoContent)
 }
 
 // validates if the given post request has the required fields (for contact form)
@@ -114,8 +123,6 @@ func validateLoginFormData(r *http.Request) []string {
         errors = append(errors, "Salasana on pakollinen")
         slog.Debug("No message found from request", "PostForm", r.PostForm)
     }
-
-    // TODO: add auth login logic here
 
     return errors
 }
