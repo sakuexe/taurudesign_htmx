@@ -20,59 +20,22 @@ templ explanation() {
 			</div>
 			<p>
 				Päätoimialamme on 3D-tulostus sekä -mallinnus. Tarjoamme 
-				asiakkaillemme mahdollisuuden antaa meille itse suunniteltuja
-				3D-malleja tulostettavaksi, jonka lisäksi tarjoamme myös
-				mahdollisuuden 3D-mallinnukseen. 
+				asiakkaillemme 3D-mallinnus sekä -tulostus palveluita, jotka
+        mahdollistavat idean toteutuksen ilman aikaisempia taitoja. 
 			</p>
 			<p>
-				3D-mallinnus tarkoittaa siis että suunnittelemme ja luomme itse
-				tulostettavan tuotteen, minkä jälkeen voimme joko myös tulostaa
-				sen, taikka lähettää se asiakkaalle.
+				Tämän lisäksi tarjoamme tulostuspalveluita millä vain halutulla
+        materiaalilla, joita meiltä löytyy. Jos sinulla on siis valmis 3D-mallinnus,
+        ole yhteydessä niin hoidetaan tulostus kuntoon!
 			</p>
+      <p>
+        Viimeisenä tarjoamme myös piirrustustöitä. Piirrustustyöt sisältyvät 
+        mallinnuksen hintaan, mutta ovat myös saatavilla erikseen ostettuna.
+        Tämä on hyvä valinta jos sinulta löytyy jo valmiiksi 3D-tulostin ja halutut
+        materiaalit.
+      </p>
 			<a href="/works" class="secondary-button">Tututstu aikaisempiin töihimme</a>
 		</div>
-		<div class="wide space-y-4 grid md:grid-cols-3">
-			<div class="space-y-4 md:mr-12">
-				<p>
-					Tämän lisäksi tarjoamme myös  piirrustustöitä. Piirrustustyöt sisältyvät 
-					mallinnuksen hintaan, mutta ovat myös saatavilla erikseen ostettuna.
-				</p>
-				<p>
-					Alla olevasta kaavasta näkyy palvelumme sisällöt konkreettisesti.
-				</p>
-			</div>
-			<div class="md:col-span-2">
-				@table()
-			</div>
-		</div>
 	</article>
-}
-
-templ table() {
-	<table class="text-center [&_th,&_td]:py-2 [&_th,&_td]:px-6">
-		<tr class="border-b-2 border-primary-fg">
-			<th class="border-r-2 border-primary-fg"></th>
-			<th>Suunnittelu</th>
-			<th>Tulostus</th>
-			<th>Fyysinen toimitus</th>
-		</tr>
-		<tr class="border-b-2 border-primary-fg">
-			<td class="border-r-2 border-primary-fg">Piirrustustyöt</td>
-			<td>✅</td>
-			<td>❌</td>
-			<td>❌</td>
-		</tr>
-		<tr class="border-b-2 border-primary-fg">
-			<td class="border-r-2 border-primary-fg">3D-tulostus</td>
-			<td>❌</td>
-			<td>✅</td>
-			<td>✅</td>
-		</tr>
-		<tr>
-			<td class="border-r-2 border-primary-fg">3D-mallinnus</td>
-			<td>✅</td>
-			<td>✅</td>
-			<td>✅</td>
-		</tr>
-	</table>
+  @serviceCards()
 }

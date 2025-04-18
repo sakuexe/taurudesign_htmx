@@ -1,0 +1,47 @@
+.card-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1em;
+}
+
+.card-container > .card {
+  --border: 2px solid var(--color-primary-fg);
+  --inline-padding: 1.5rem;
+  --block-padding: 0.75em;
+  --padding: var(--block-padding) var(--inline-padding);
+  border: var(--border);
+}
+
+.card > .card-header {
+  border-bottom: var(--border);
+  padding: var(--padding);
+  font-size: 1.25em;
+  font-weight: bold;
+  text-align: center;
+}
+
+.card > .card-body {
+  padding: var(--padding);
+}
+
+ul.property-list > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+ul.property-list > li > svg {
+  width: 20px;
+  height: 1em;
+}
+
+ul.property-list > li > svg.included {
+  fill: var(--color-green-400);
+  stroke: var(--color-green-400);
+}
+
+ul.property-list > li > svg.not-included {
+  fill: var(--color-secondary);
+  stroke: var(--color-secondary);
+}

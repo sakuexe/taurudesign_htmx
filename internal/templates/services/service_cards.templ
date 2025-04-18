@@ -1,0 +1,84 @@
+package services
+
+type cardContent struct {
+	header      string
+	hasDesign   bool
+	hasPrinting bool
+	hasPhysical bool
+}
+
+templ serviceCards() {
+	<div class="content wide">
+		<div class="wide card-container">
+      @serviceCard(&cardContent{
+        "Piirrustustyöt",
+        true,
+        false,
+        false,
+      })
+      @serviceCard(&cardContent{
+        "3D-tulostus",
+        false,
+        true,
+        true,
+      })
+      @serviceCard(&cardContent{
+        "3D-mallinnus",
+        true,
+        true,
+        true,
+      })
+    </div>
+	</div>
+}
+
+templ serviceCard(content *cardContent) {
+	<div class="card">
+		<div class="card-header">
+			<h4>{content.header}</h4>
+		</div>
+		<div class="card-body">
+			<ul class="property-list">
+				<li>
+          if content.hasDesign {
+            <svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
+            </svg>
+          }
+          else {
+            <svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
+            </svg>
+          }
+					Suunnittelu ja mallinnus
+				</li>
+				<li>
+          if content.hasPrinting {
+            <svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
+            </svg>
+          }
+          else {
+            <svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
+            </svg>
+          }
+					Tulostus
+				</li>
+				<li>
+          if content.hasPhysical {
+            <svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
+            </svg>
+          }
+          else {
+            <svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
+            </svg>
+          }
+					Fyysinen toimitus
+				</li>
+			</ul>
+		</div>
+	</div>
+}

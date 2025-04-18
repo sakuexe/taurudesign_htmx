@@ -1,6 +1,7 @@
 /* import other css files that are applied to every single page (global) */
 @import url("navigation.css");
 @import url("hero.css");
+@import url("cards.css");
 @import "tailwindcss";
 
 /* new theme section is the replacement for tailwind.config.js > theme */
