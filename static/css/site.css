@@ -36,7 +36,7 @@
   --color-secondary-900: var(--color-red-900);
   --color-secondary-950: var(--color-red-950);
   /*main colors*/
-  --color-secondary: var(--color-secondary-700);
+  --color-secondary: var(--color-secondary-600);
 }
 
 html {

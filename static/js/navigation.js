@@ -12,12 +12,15 @@ document.querySelector("body")?.addEventListener("click", (event) => {
 
   const target = /** @type {HTMLElement}*/ (event.target);
   if (!isPartOfNavigation(target, 5)) {
-    navContent.ariaHidden = "false";
+    console.log("is not part of nav")
+    navContent.ariaHidden = "true";
     return
   }
 
+  console.log("is not nav button")
   if (target !== navButton) return;
 
+  console.log("is nav button")
   navContent.ariaHidden = navContent?.ariaHidden === "true" ? "false" : "true";
 });
 

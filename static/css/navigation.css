@@ -1,6 +1,6 @@
 nav {
-  --background-opacity: 75%;
-  --background-color: color-mix(in lab, var(--color-primary-bg), transparent var(--background-opacity));
+  --background-opacity: 60%;
+  --background-color: color-mix(in lab, var(--color-primary-bg) var(--background-opacity), transparent);
   --backdrop-filter: blur(5px) brightness(0.4);
   border-block: 2px solid var(--color-primary-fg);
   position: sticky;
