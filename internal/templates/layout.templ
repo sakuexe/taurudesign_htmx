@@ -10,7 +10,7 @@ type LayoutData struct {
 	Title    string
 	HeroText HeroText
 	ShowCta  bool
-  ShowHero bool
+	ShowHero bool
 }
 
 // use a reference, so that we can change data in the original
@@ -117,11 +117,11 @@ templ Layout(pageData *LayoutData, headContent templ.Component) {
 		</head>
 		<body>
 			<heading>
-        if (pageData.ShowHero) {
-          @hero()
-        } else {
-          @pageHeading(&pageData.HeroText)
-        }
+				if (pageData.ShowHero) {
+					@hero()
+				} else {
+					@pageHeading(&pageData.HeroText)
+				}
 			</heading>
 			<main class="grow mb-20 space-y-20 relative">
 				@navigation()

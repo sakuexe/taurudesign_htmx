@@ -85,6 +85,7 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
   gap: 3em 0em;
   max-width: 1200px;
   margin-inline: auto;
+
   @media (min-width: 768px) {
     grid-template-columns: max(5%, 2em) 1fr 1fr max(5%, 2em);
   }
@@ -96,6 +97,7 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
 
 .content> :not(.wide):nth-child(odd) {
   grid-column-start: 2;
+
   @media (min-width: 768px) {
     grid-column: span 1 / span 1;
     grid-column-start: 2;
@@ -105,6 +107,7 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
 
 .content> :not(.wide):nth-child(even) {
   grid-column-start: 2;
+
   @media (min-width: 768px) {
     grid-column-start: 3;
     grid-column: span 1 / span 1;
@@ -136,7 +139,8 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
   outline-offset: 4px;
   padding: 0.5em 1em;
   display: inline-block;
-  min-width: fit-content; /* makes the wrapping prettier*/
+  min-width: fit-content;
+  /* makes the wrapping prettier*/
 
   @media (prefers-reduced-motion: no-preference) {
     transition: all 0.15s var(--ease-in-out);

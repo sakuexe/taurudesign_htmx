@@ -4,21 +4,21 @@ nav {
   --backdrop-filter: blur(5px) brightness(0.4);
   border-block: 2px solid var(--color-primary-fg);
   position: sticky;
-  top: 0em;
+  top: 0.5em;
   background-color: var(--background-color);
   backdrop-filter: var(--backdrop-filter);
   z-index: 50;
+
   @media (min-width: 512px) {
     padding-inline: 3em;
-    top: 0.5em;
   }
 }
 
-nav > div {
+nav>div {
   position: relative;
 }
 
-nav > div > hr {
+nav>div>hr {
   border: 0;
   outline: 1px solid var(--color-primary-fg);
 }
@@ -30,12 +30,13 @@ nav > div > hr {
   justify-content: space-between;
   padding-block: 1em;
   margin-inline: 2em;
+
   @media (min-width: 512px) {
     display: none;
   }
 }
 
-.nav-heading > div {
+.nav-heading>div {
   display: flex;
   align-items: center;
   gap: 1em;
@@ -48,34 +49,35 @@ nav > div > hr {
   height: max-content;
 }
 
-.nav-heading > button {
+.nav-heading>button {
   width: min(100%, 70px);
   padding: 1em;
   margin: -1em;
 }
 
-.nav-heading > button > .line {
+.nav-heading>button>.line {
   --width-increment: 25%;
   width: 100%;
   height: 3px;
   background-color: var(--color-primary);
   margin-left: auto;
   pointer-events: none;
+
   @media (prefers-reduced-motion: no-preference) {
     transition: width 0.5s var(--ease-in-out);
   }
 }
 
 /* crazy ahh css selector */
-.nav-heading:has(~ .nav-content[aria-hidden="true"]) > button > .line:nth-child(2) {
+.nav-heading:has(~ .nav-content[aria-hidden="true"])>button>.line:nth-child(2) {
   width: calc(100% - var(--width-increment) * 1);
 }
 
-.nav-heading:has(~ .nav-content[aria-hidden="true"]) > button > .line:nth-child(3) {
+.nav-heading:has(~ .nav-content[aria-hidden="true"])>button>.line:nth-child(3) {
   width: calc(100% - var(--width-increment) * 2);
 }
 
-.nav-heading > button > .line:not(:last-child) {
+.nav-heading>button>.line:not(:last-child) {
   margin-bottom: 0.4em;
 }
 
@@ -89,9 +91,11 @@ nav > div > hr {
   background-color: var(--background-color);
   backdrop-filter: var(--backdrop-filter);
   border-bottom: 2px solid var(--color-primary-fg);
+
   @media (prefers-reduced-motion: no-preference) {
     transition: grid-template-rows 500ms var(--ease-in-out);
   }
+
   @media (min-width: 512px) {
     grid-template-rows: 1fr;
     position: static;
@@ -104,7 +108,7 @@ nav > div > hr {
   grid-template-rows: 1fr;
 }
 
-.nav-content > ul {
+.nav-content>ul {
   display: flex;
   flex-direction: column;
   list-style: none;
@@ -113,6 +117,7 @@ nav > div > hr {
   gap: 0.25em;
   text-align: center;
   overflow: hidden;
+
   @media (min-width: 512px) {
     flex-direction: row;
     gap: 1em;
@@ -120,7 +125,7 @@ nav > div > hr {
   }
 }
 
-.nav-content > ul > li a {
+.nav-content>ul>li a {
   color: currentColor;
   text-decoration-thickness: 1px;
   text-decoration-color: var(--color-secondary);
@@ -128,9 +133,9 @@ nav > div > hr {
   padding-block: 1em;
   width: 100%;
   display: inline-block;
+
   @media (min-width: 512px) {
     width: auto;
     padding: 0.5em 0.75em;
   }
 }
-
