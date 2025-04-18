@@ -1,0 +1,62 @@
+#hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 512px;
+  overflow: clip;
+  padding-block: 4em;
+}
+
+#hero .hero-container {
+  display: grid;
+  grid-template-columns: max(5%, 2em) 1fr max(5%, 2em);
+  @media (min-width: 768px) {
+    grid-template-columns: max(5%, 2em) 6fr 4fr max(5%, 2em);
+    max-width: 986px;
+    margin-inline: auto;
+  }
+}
+
+#hero .hero-container > div {
+  grid-column: span 1 / span 1;
+  grid-column-start: 2;
+}
+
+#hero h1 {
+  font-weight: bold;
+  font-size: 2em;
+  line-height: 1.15;
+  /* fix the visual inbalance */
+  margin-bottom: -0.2em; 
+}
+
+#hero h1 > .highlight {
+  color: var(--color-secondary);
+}
+
+#hero h1 > .nowrap {
+  text-wrap: nowrap;
+}
+
+#hero .hero-container > div > .experience {
+  opacity: 0.75;
+}
+
+#hero .hero-container > div > p {
+  margin-block: 1.2rem;
+}
+
+#hero div:has(>button) {
+  width: clamp(200px, 100%, 356px);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+#hero button {
+  /* make the buttons same width */
+  flex: 1;
+}

@@ -1,27 +1,33 @@
 package templates
 
-type HeroText struct {
-	Header    string
-	Subheader string
-}
-
-templ hero(text *HeroText) {
+templ hero() {
 	<section
 		id="hero"
-		class="relative grid place-items-center min-h-96 overflow-clip 
-    [&>.bg-square]:absolute [&>.bg-square]:w-52 [&>.bg-square]:aspect-square 
-    [&>.bg-square]:-z-1 [&>.bg-square]:inset-0 [&>.bg-square]:m-auto"
+		class="[&>.bg-square]:absolute [&>.bg-square]:w-52 
+    [&>.bg-square]:aspect-square [&>.bg-square]:-z-1 
+    [&>.bg-square]:inset-0 [&>.bg-square]:m-auto"
 	>
-		<div class="flex flex-col gap-2 xs:justify-center xs:items-center xs:flex-row">
-			<img
-				src="/static/images/td-white.svg"
-				alt="Taurudesign logo"
-				class="w-[clamp(70px,100%,150px)]"
-				width="150"
-			/>
-			<div class="flex flex-col justify-center max-w-max leading-3">
-				<p class="w-max">{ text.Subheader }</p>
-				<h1 class="w-max font-bold text-4xl">{ text.Header }</h1>
+		<div class="hero-container">
+			<div>
+				<span class="experience"><i>20+ Tyytyväistä asiakasta</i></span>
+				<h1>
+					3D-tulostus 
+					<span class="highlight">
+						tehty helpoksi
+					</span>
+					<span class="nowrap">
+						- ideasta
+					</span>
+					todellisuuteen
+				</h1>
+				<p>
+					Me autamme tekemään 3D-tulostuksesta yksinkertaista, nopeaa ja 
+					saatavaa. Olitpa sitten aloittelija tai jo valmis konkari.
+				</p>
+				<div>
+					<button class="secondary-button">Katso töitämme</button>
+					<button class="primary-button">Ota yhteyttä</button>
+				</div>
 			</div>
 		</div>
 		<div

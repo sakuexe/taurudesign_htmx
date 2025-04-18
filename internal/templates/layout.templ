@@ -10,6 +10,7 @@ type LayoutData struct {
 	Title    string
 	HeroText HeroText
 	ShowCta  bool
+  ShowHero bool
 }
 
 // use a reference, so that we can change data in the original
@@ -20,7 +21,7 @@ func (data *LayoutData) New(title string, heading string, subheading string) {
 }
 
 templ navigation() {
-	// css in navigation.css (because cascading is nice here)
+	// styling in navigation.css
 	<nav>
 		<div>
 			<div class="nav-heading">
@@ -95,7 +96,7 @@ templ Layout(pageData *LayoutData, headContent templ.Component) {
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
-			<title>{ pageData.Title }</title>
+			<title>{ pageData.Title } | Taurudesign Oy</title>
 			<!-- favicon -->
 			<link rel="icon" type="image/svg+xml" href="/static/favicon.svg"/>
 			<link rel="icon" type="image/x-icon" href="/static/favicon.ico"/>
@@ -116,7 +117,11 @@ templ Layout(pageData *LayoutData, headContent templ.Component) {
 		</head>
 		<body>
 			<heading>
-				@hero(&pageData.HeroText)
+        if (pageData.ShowHero) {
+          @hero()
+        } else {
+          @pageHeading(&pageData.HeroText)
+        }
 			</heading>
 			<main class="grow mb-20 space-y-20 relative">
 				@navigation()

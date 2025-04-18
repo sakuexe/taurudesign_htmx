@@ -1,5 +1,6 @@
 /* import other css files that are applied to every single page (global) */
 @import url("navigation.css");
+@import url("hero.css");
 @import "tailwindcss";
 
 /* new theme section is the replacement for tailwind.config.js > theme */
@@ -80,12 +81,12 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
 .content {
   display: grid;
   /* 12 columns in total */
-  grid-template-columns: 1fr 10fr 1fr;
+  grid-template-columns: max(5%, 2em) 1fr max(5%, 2em);
   gap: 3em 0em;
   max-width: 1200px;
   margin-inline: auto;
   @media (min-width: 768px) {
-    grid-template-columns: 1fr 5fr 5fr 1fr;
+    grid-template-columns: max(5%, 2em) 1fr 1fr max(5%, 2em);
   }
 }
 
@@ -135,6 +136,7 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
   outline-offset: 4px;
   padding: 0.5em 1em;
   display: inline-block;
+  min-width: fit-content; /* makes the wrapping prettier*/
 
   @media (prefers-reduced-motion: no-preference) {
     transition: all 0.15s var(--ease-in-out);

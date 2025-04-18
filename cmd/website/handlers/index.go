@@ -9,8 +9,9 @@ import (
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
     layoutData := templates.LayoutData{}
-    layoutData.New("Homepage", "Taurudesign Oy", "3D-tulostusta joustavasti")
+	layoutData.Title = "Kotisivu"
     layoutData.ShowCta = true
+	layoutData.ShowHero = true
 
     pageData := index.IndexData{}
     pageData.BenefitCards = []index.BenefitCard{
