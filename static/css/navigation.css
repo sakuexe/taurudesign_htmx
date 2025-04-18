@@ -139,3 +139,12 @@ nav>div>hr {
     padding: 0.5em 0.75em;
   }
 }
+
+.nav-content>ul>li a:focus {
+  outline: 0;
+}
+
+.nav-content>ul>li:focus-within {
+  outline: 2px solid var(--color-secondary);
+  background-color: var(--color-primary-fg);
+}
