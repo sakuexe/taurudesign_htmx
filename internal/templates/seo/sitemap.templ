@@ -1,0 +1,37 @@
+package seo
+
+import "time"
+import "fmt"
+
+// ChangeFreq defines how frequently the page is likely to change.
+type ChangeFreq string
+
+const (
+	ChangesAlways  ChangeFreq = "always"
+	ChangesHourly  ChangeFreq = "hourly"
+	ChangesDaily   ChangeFreq = "daily"
+	ChangesWeekly  ChangeFreq = "weekly"
+	ChangesMonthly ChangeFreq = "monthly"
+	ChangesYearly  ChangeFreq = "yearly"
+	ChangesNever   ChangeFreq = "never"
+)
+
+type SitemapEntry struct {
+	Url             string
+	Priority        float32
+	ChangeFrequency ChangeFreq
+	LastModified    time.Time
+}
+
+templ Sitemap(entries *[]SitemapEntry) {
+  <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    for _, entry := range *entries {
+      <url>
+      <loc>{ entry.Url }</loc>
+      <lastmod>{ entry.LastModified.Format(time.RFC3339) }</lastmod>
+      <priority>{ fmt.Sprint(entry.Priority) }</priority>
+      <changefreq>{ fmt.Sprint(entry.ChangeFrequency) }</changefreq>
+      </url>
+    }
+  </urlset>
+}

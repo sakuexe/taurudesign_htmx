@@ -1,6 +1,9 @@
 -- name: GetWorks :many
 SELECT * FROM Work;
 
+-- name: CountWorks :one
+SELECT count(*) FROM Work;
+
 -- name: GetWork :one
 SELECT * FROM Work
 WHERE workId = ? LIMIT 1;

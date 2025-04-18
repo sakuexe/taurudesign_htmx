@@ -1,6 +1,6 @@
 module github.com/sakuexe/taurudesign
 
-go 1.23.4
+go 1.24
 
 require github.com/a-h/templ v0.3.819
 

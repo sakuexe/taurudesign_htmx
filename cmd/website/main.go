@@ -34,7 +34,16 @@ func main() {
     // set the default logger to use JSON formatting
     // this way new loggers dont need to be created before logging
     // example: slog.Warn("message", "key", "value")
-    logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	slogOptions := slog.HandlerOptions{}
+	_, isDev := os.LookupEnv("DEVELOPMENT"); if isDev {
+		// development logging level
+		slogOptions.Level = slog.LevelDebug
+	} else {
+		// production logging level
+		slogOptions.Level = slog.LevelInfo
+	}
+
+    logger := slog.New(slog.NewJSONHandler(os.Stdout, &slogOptions))
     slog.SetDefault(logger)
 
     router := http.NewServeMux()
@@ -72,6 +81,11 @@ func main() {
     dashboardRouter := http.NewServeMux()
     dashboardRouter.HandleFunc("GET /", handlers.DashboardHandler)
     router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
+
+	router.HandleFunc("GET /sitemap.xml", handlers.SitemapHandler)
+	router.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./static/robots.txt")
+	})
 
     // handle 404 errors
     router.HandleFunc("/", handlers.NotFoundHandler)

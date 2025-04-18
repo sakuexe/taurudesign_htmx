@@ -49,6 +49,17 @@ func (q *Queries) AddWorkImage(ctx context.Context, arg AddWorkImageParams) erro
 	return err
 }
 
+const countWorks = `-- name: CountWorks :one
+SELECT count(*) FROM Work
+`
+
+func (q *Queries) CountWorks(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countWorks)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const getAdditionalWorkThumbnails = `-- name: GetAdditionalWorkThumbnails :many
 SELECT 
   work.workId, 
