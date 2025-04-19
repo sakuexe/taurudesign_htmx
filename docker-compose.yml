@@ -1,0 +1,11 @@
+services:
+  taurudesign:
+    restart: always
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./logs:/root/logs
+      - ./db:/root/db
