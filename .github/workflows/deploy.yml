@@ -62,9 +62,9 @@ jobs:
       - name: Remove old packages
         uses: snok/container-retention-policy@v3.0.0
         with:
-          account: user
+          account: sakuexe
+          image-names: ${{ env.REGISTRY }}/${{ github.actor }}/${{ env.IMAGE_NAME }}
           token: ${{ secrets.GITHUB_TOKEN }}
-          image-names: ${{ env.IMAGE_NAME }}
           tag-selection: untagged
           keep-n-most-recent: 3
           cut-off: 1h
