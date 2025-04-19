@@ -22,7 +22,6 @@ func DoesFileExist(url string) bool {
 	info, err := os.Stat(filepath)
 	if err != nil {
 		slog.Debug(fmt.Sprintf("No file was found with path '%s'", filepath), "error", err)
-		// file was not in fact found
 		return false
 	}
 	// make sure to check for if the url is a folder

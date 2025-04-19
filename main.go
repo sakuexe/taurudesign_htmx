@@ -2,14 +2,15 @@ package main
 
 import (
 	"database/sql"
+	"embed"
 	"flag"
 	"fmt"
 	"log/slog"
 	"net/http"
-	"os"
-	"embed"
+	"time"
 
 	"github.com/sakuexe/taurudesign/internal/handlers"
+	"github.com/sakuexe/taurudesign/internal/logging"
 	"github.com/sakuexe/taurudesign/internal/middleware"
 	database "github.com/sakuexe/taurudesign/internal/queries"
 	_ "modernc.org/sqlite"
@@ -35,28 +36,7 @@ func main() {
 	flag.IntVar(&port, "port", 8001, "the port used for the web server")
 	flag.Parse() // remember to parse the flags!
 
-	// set the default logger to use JSON formatting
-	// this way new loggers dont need to be created before logging
-	// example: slog.Warn("message", "key", "value")
-	slogOptions := slog.HandlerOptions{}
-	var logger *slog.Logger
-	_, isDev := os.LookupEnv("DEVELOPMENT")
-	if isDev {
-		// development logging
-		slogOptions.Level = slog.LevelDebug
-		logger = slog.New(slog.NewTextHandler(os.Stdout, &slogOptions))
-	} else {
-		// production logging
-		slogOptions.Level = slog.LevelInfo
-		os.Mkdir("logs", 0770) // user and group has full permissions, others none
-		logFile, err := os.Create("logs/logs.json")
-		if err != nil {
-			slog.Error("Could not create a logs file in logs/logs.json", "error", err.Error())
-		}
-		logger = slog.New(slog.NewJSONHandler(logFile, &slogOptions))
-	}
-
-	slog.SetDefault(logger)
+	logging.SetupLogger()
 
 	router := http.NewServeMux()
 	fs := http.FileServerFS(staticDirectory)
@@ -120,7 +100,7 @@ func main() {
 		Handler: stack(router),
 	}
 
-	slog.Info("Server started", "port", port)
+	slog.Info("Server started", "port", port, "time", time.Now().Local())
 	err := server.ListenAndServe()
 	if err != nil {
 		slog.Error("Server failed", "error", err.Error())
