@@ -22,9 +22,9 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
             testaamisesta ja suunnittelusta tehokkaampaa sekä konkreettisempaa.`,
         },
         {
-            Heading: "Kustannus-tehokkuus",
+            Heading: "Kustannustehokkuus",
             Subheading: `3D-tulostus on muita valmistustekniikkoja halvempi.
-            Tämä tekee siitä hyvän myös yksityishenkilöille, yrityksien lisäksi.`,
+            Tämä tekee siitä sopivan myös yksityishenkilöille, yrityksien lisäksi.`,
         },
         {
             Heading: "Suunnitteluvapaus ja luovuus",

@@ -10,15 +10,8 @@ templ Index(layoutData *templates.LayoutData, pageData *IndexData) {
 	@templates.Layout(layoutData, nil) {
 		@aboutUs()
 		@benefits(pageData.BenefitCards)
-		<section class="content overflow-clip aspect-[3/1]">
-			<div class="wide">
-				<img
-					src=""
-					alt=""
-					class="col-span-full w-full h-full object-cover object-center bg-primary-fg"
-				/>
-			</div>
-		</section>
+		<div class="overflow-clip h-64 bg-primary-fg">
+		</div>
 		@offerings()
 	}
 }
@@ -30,7 +23,7 @@ templ aboutUs() {
 		>
 			<div class="heading">
 				<p>Miksi Taurudesign?</p>
-				<h2>3D Tulostusta moniin tarpeisiin</h2>
+				<h2>3D-tulostusta moniin tarpeisiin</h2>
 			</div>
 			<p>
 				Tarjoamme räätälöityjä ja henkilökohtaisia 3D-tulostuspalveluita yrityksille
