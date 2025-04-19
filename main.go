@@ -96,7 +96,7 @@ func main() {
 	)
 
 	server := http.Server{
-		Addr:    fmt.Sprintf(":%d", port),
+		Addr:    fmt.Sprintf("0.0.0.0:%d", port),
 		Handler: stack(router),
 	}
 
