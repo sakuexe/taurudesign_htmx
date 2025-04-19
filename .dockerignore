@@ -1,0 +1,18 @@
+# binary folders
+build/
+tmp/
+
+# env files
+.env
+.*.env
+.env.*
+
+# tailwindcss related
+node_modules/
+tailwind.css
+
+# generated templ files
+*_templ.go
+
+# log files
+logs/
