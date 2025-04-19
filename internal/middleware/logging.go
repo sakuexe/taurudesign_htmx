@@ -1,7 +1,6 @@
 package middleware
 
 import (
-	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -24,8 +23,21 @@ func Logging(next http.Handler) http.Handler {
 			return
 		}
 
+		// log failed requests with a higher level
+		if wrapped.statusCode != 200 {
+			slog.Warn(
+				"Request failed",
+				"path", r.URL.Path,
+				"status", wrapped.statusCode,
+				"method", r.Method,
+				"elapsed_time_s", time.Since(start).Seconds(),
+			)
+			return
+		}
+
 		slog.Info(
-			fmt.Sprintf("Request: %s", r.URL.Path),
+			"Request recieved",
+			"path", r.URL.Path,
 			"status", wrapped.statusCode,
 			"method", r.Method,
 			"elapsed_time_s", time.Since(start).Seconds(),
