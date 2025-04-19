@@ -13,3 +13,6 @@ tailwind.css
 
 # generated templ files
 *_templ.go
+
+# log files
+logs/
