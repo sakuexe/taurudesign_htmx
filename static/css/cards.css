@@ -5,18 +5,17 @@
 }
 
 .card-container > .card {
-  --border: 2px solid var(--color-primary-fg);
   --inline-padding: 1.5rem;
   --block-padding: 0.75em;
   --padding: var(--block-padding) var(--inline-padding);
-  border: var(--border);
+  border: 2px solid var(--color-primary-fg);
   position: relative;
   display: flex;
   flex-direction: column;
 }
 
 .card > .card-header {
-  border-bottom: var(--border);
+  border-bottom: inherit;
   padding: var(--padding);
   font-size: 1.25em;
   font-weight: bold;
@@ -52,7 +51,7 @@ ul.property-list > li > svg.not-included {
 
 .card > .card-footer {
   padding: calc(var(--block-padding) / 2) var(--inline-padding);
-  border-top: var(--border);
+  border-top: inherit;
   text-align: center;
 }
 
