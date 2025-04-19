@@ -26,9 +26,13 @@ RUN npx @tailwindcss/cli -i static/css/site.css -o static/css/tailwind.css
 
 COPY . .
 
-# Build the project
-RUN CGO_ENABLED=0 GOOS=linux \
+# Build the project (x86)
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
 go build -o ./website .
+
+# build the arm version
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
+go build -o ./website-arm .
 
 # Deploy stage
 FROM scratch
@@ -36,5 +40,6 @@ FROM scratch
 WORKDIR /root/
 
 COPY --from=builder /go/src/taurudesign/website .
+COPY --from=builder /go/src/taurudesign/website-arm .
 
 ENTRYPOINT ["./website", "--port", "80"]
