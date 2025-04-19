@@ -7,15 +7,19 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"embed"
 
-	"github.com/sakuexe/taurudesign/cmd/website/handlers"
+	"github.com/sakuexe/taurudesign/internal/handlers"
 	"github.com/sakuexe/taurudesign/internal/middleware"
 	database "github.com/sakuexe/taurudesign/internal/queries"
 	_ "modernc.org/sqlite"
 )
 
+// embed the static files into memory of the compiled program
+//go:embed static
+var staticDirectory embed.FS
+
 func initializeDatabase() *sql.DB {
-	// database testing
 	dbPath := "db/taurudesign.db"
 	db, err := sql.Open("sqlite", dbPath)
 	if err != nil {
@@ -55,9 +59,9 @@ func main() {
 	slog.SetDefault(logger)
 
 	router := http.NewServeMux()
+	fs := http.FileServerFS(staticDirectory)
 
-	fileServer := http.FileServer(http.Dir("./static"))
-	router.Handle("GET /static/", http.StripPrefix("/static", fileServer))
+	router.Handle("GET /static/", fs)
 
 	// basic routes
 	router.HandleFunc("GET /{$}", handlers.IndexHandler)
