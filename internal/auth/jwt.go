@@ -16,6 +16,7 @@ type CustomClaims struct {
 }
 
 const (
+	JwtCookieName = "kummelikultakuume"
     JwtExpirationTime = time.Minute * 30
     Issuer = "taurudesign oy"
     Audience = "taurudesign.com"
@@ -43,7 +44,7 @@ func GenerateJWT(userId uint8, isAdmin bool) (string, error) {
 func SetJWT(w *http.ResponseWriter, jwt string) {
 	// set the csrf token as the user's cookie
 	jwtCookie := http.Cookie{
-		Name:     "auth",
+		Name:     JwtCookieName,
 		Value:    jwt,
 		HttpOnly: true,
 		Expires:  time.Now().Add(JwtExpirationTime),

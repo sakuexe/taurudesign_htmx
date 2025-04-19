@@ -16,7 +16,7 @@ func Authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 
         // check for the cookie
-        authCookie, err := r.Cookie("auth")
+        authCookie, err := r.Cookie(auth.JwtCookieName)
         if err != nil {
             slog.Warn("Could not find authentication cookie", "error", err.Error(), "ip", r.RemoteAddr)
             http.Redirect(w, r, fmt.Sprintf("/login?redirect=%s", r.RequestURI), http.StatusFound)
@@ -28,7 +28,7 @@ func Authenticate(next http.Handler) http.Handler {
         }, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
         if err != nil {
             slog.Warn("Could not parse the jwt token from auth cookie", "error", err.Error())
-            http.Redirect(w, r, "/login?error=invalidauth", http.StatusFound)
+            http.Redirect(w, r, fmt.Sprintf("/login?redirect=%s", r.RequestURI), http.StatusFound)
             return
         }
 
@@ -43,13 +43,13 @@ func Authenticate(next http.Handler) http.Handler {
         expirationTime, err := claims.GetExpirationTime()
         if err != nil {
             slog.Debug("No expiration time was found in claims")
-            http.Redirect(w, r, "/login?error=noauthexpiry", http.StatusFound)
+            http.Redirect(w, r, "/login", http.StatusFound)
             return
         }
 
         if expirationTime.Unix() < time.Now().Unix() {
             slog.Debug("Token has expired")
-            http.Redirect(w, r, "/login?error=authexpired", http.StatusFound)
+            http.Redirect(w, r, "/login", http.StatusFound)
             return
         }
 
@@ -81,7 +81,7 @@ func Authenticate(next http.Handler) http.Handler {
 		// this way the user stays logged in if they are active
 		newToken, err := auth.GenerateJWT(claims.UserId, claims.IsAdmin)
 		if err != nil {
-			slog.Error("Error refreshing a JWT token", "error", err.Error())
+			slog.Error("Could not refresh JWT token", "error", err.Error())
 		}
 		auth.SetJWT(&w, newToken)
 

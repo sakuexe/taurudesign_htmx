@@ -12,11 +12,18 @@ templ loginHeadContent() {
 	<link href="/static/css/forms.css" rel="stylesheet"/>
 }
 
-templ Login(layoutData *templates.LayoutData) {
+templ Login(layoutData *templates.LayoutData, loginError string) {
 	@templates.Layout(layoutData, loginHeadContent()) {
 		<section class="content">
 			<div class="wide relative">
 				@LoginForm(&LoginFormData{})
+				if loginError != "" {
+					<div class="max-w-xl mx-auto border-2 border-secondary p-4 space-y-4">
+						<p class="text-2xl text-center">
+							{ loginError }
+						</p>
+					</div>
+				}
 			</div>
 		</section>
 	}
@@ -25,7 +32,7 @@ templ Login(layoutData *templates.LayoutData) {
 templ LoginForm(formData *LoginFormData) {
 	<form
 		hx-post="/login"
-    hx-vals="js:{redirect: new URLSearchParams(window.location.search).get('redirect') ?? ''}"
+		hx-vals="js:{redirect: new URLSearchParams(window.location.search).get('redirect') ?? ''}"
 		hx-swap="outerHTML transition:true"
 		hx-indicator="#login-form-loader"
 		class="max-w-xl mx-auto"

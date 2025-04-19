@@ -18,13 +18,18 @@ import (
 func LoginPageHandler(w http.ResponseWriter, r *http.Request) {
     layoutData := templates.LayoutData{}
     layoutData.New("Login", "Hallintapaneeli", "Kirjaudu sisään")
+	errorMessage := ""
 
     err := security.SetCsrfToken(&w)
     if err != nil {
         http.Error(w, err.Error(), 500)
     }
 
-    component := login.Login(&layoutData)
+	if r.URL.Query().Get("error") == "internalservererror" {
+		errorMessage = "An error occured server side"
+	}
+
+    component := login.Login(&layoutData, errorMessage)
     component.Render(r.Context(), w)
 }
 
