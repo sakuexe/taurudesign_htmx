@@ -1,0 +1,19 @@
+.threejs-container {
+  position: relative;
+}
+
+.threejs-container > .threejs-notification {
+  position: absolute;
+  width: 100%;
+  height: fit-content;
+  inset: 0;
+  margin: auto;
+  text-align: center;
+  background-color: var(--color-primary-bg);
+  border-block: 2px solid var(--color-primary-fg);
+  padding: 1em 1.25em;
+}
+
+.threejs-container > .threejs-notification:empty {
+  display: none;
+}

@@ -59,6 +59,7 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 		Size:        priorWork.Size.String,
 		Price:       priorWork.Price.Float64,
 		ModelUrl:    priorWork.ModelUrl.String,
+		ModelColor:  priorWork.ModelColor.String,
 		ImageUrls:   workImages,
 	}
 

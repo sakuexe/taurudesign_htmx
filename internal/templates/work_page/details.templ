@@ -3,15 +3,26 @@ package workpage
 import "fmt"
 import "github.com/sakuexe/taurudesign/internal/templates/components"
 
+func getModelColorOrDefault(work *PriorWork) string {
+  if (work.ModelColor != "") {
+    return work.ModelColor
+  }
+  return "#ff8822"
+}
+
 templ Details(work *PriorWork) {
 	<section class="content">
 		<div class="flex flex-col gap-4">
 			if work.ModelUrl != "" {
 				<div
 					id="threejs-model-preview"
-					class="w-full grow min-h-64 border-2 border-primary-fg aspect-square sm:aspect-auto"
-					data-model-color="#ff8822"
-				></div>
+					class="threejs-container w-full grow min-h-64 border-2 border-primary-fg 
+          aspect-square relative sm:aspect-auto"
+					data-model-color={ getModelColorOrDefault(work) }
+					data-model-url={ work.ModelUrl }
+				>
+          <div class="threejs-notification"></div>
+        </div>
 			} else if len(work.ImageUrls) > 0 {
 				<div class="w-full grow min-h-64 border-2 border-primary-fg overflow-clip">
 					<img

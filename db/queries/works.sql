@@ -9,8 +9,8 @@ SELECT * FROM Work
 WHERE work_id = ? LIMIT 1;
 
 -- name: AddWork :exec
-INSERT INTO Work(name, description, material, size, price, model_url) 
-VALUES (?, ?, ?, ?, ?, ?);
+INSERT INTO Work(name, description, material, size, price, model_url, model_color) 
+VALUES (?, ?, ?, ?, ?, ?, ?);
 
 -- name: AddWorkImage :exec
 INSERT INTO WorkImage(work_id, image_url)

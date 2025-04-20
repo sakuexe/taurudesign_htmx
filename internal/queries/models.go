@@ -25,6 +25,7 @@ type Work struct {
 	Size        sql.NullString
 	Price       sql.NullFloat64
 	ModelUrl    sql.NullString
+	ModelColor  sql.NullString
 	CreatedAt   sql.NullTime
 	UpdatedAt   sql.NullTime
 }

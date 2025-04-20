@@ -11,8 +11,8 @@ import (
 )
 
 const addWork = `-- name: AddWork :exec
-INSERT INTO Work(name, description, material, size, price, model_url) 
-VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO Work(name, description, material, size, price, model_url, model_color) 
+VALUES (?, ?, ?, ?, ?, ?, ?)
 `
 
 type AddWorkParams struct {
@@ -22,6 +22,7 @@ type AddWorkParams struct {
 	Size        sql.NullString
 	Price       sql.NullFloat64
 	ModelUrl    sql.NullString
+	ModelColor  sql.NullString
 }
 
 func (q *Queries) AddWork(ctx context.Context, arg AddWorkParams) error {
@@ -32,6 +33,7 @@ func (q *Queries) AddWork(ctx context.Context, arg AddWorkParams) error {
 		arg.Size,
 		arg.Price,
 		arg.ModelUrl,
+		arg.ModelColor,
 	)
 	return err
 }
@@ -144,7 +146,7 @@ func (q *Queries) GetAllWorkImages(ctx context.Context) ([]string, error) {
 }
 
 const getWork = `-- name: GetWork :one
-SELECT work_id, name, description, material, size, price, model_url, created_at, updated_at FROM Work
+SELECT work_id, name, description, material, size, price, model_url, model_color, created_at, updated_at FROM Work
 WHERE work_id = ? LIMIT 1
 `
 
@@ -159,6 +161,7 @@ func (q *Queries) GetWork(ctx context.Context, workID int64) (Work, error) {
 		&i.Size,
 		&i.Price,
 		&i.ModelUrl,
+		&i.ModelColor,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -241,7 +244,7 @@ func (q *Queries) GetWorkThumbnails(ctx context.Context, limit int64) ([]GetWork
 }
 
 const getWorks = `-- name: GetWorks :many
-SELECT work_id, name, description, material, size, price, model_url, created_at, updated_at FROM Work
+SELECT work_id, name, description, material, size, price, model_url, model_color, created_at, updated_at FROM Work
 `
 
 func (q *Queries) GetWorks(ctx context.Context) ([]Work, error) {
@@ -261,6 +264,7 @@ func (q *Queries) GetWorks(ctx context.Context) ([]Work, error) {
 			&i.Size,
 			&i.Price,
 			&i.ModelUrl,
+			&i.ModelColor,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {

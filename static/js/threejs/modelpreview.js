@@ -3,6 +3,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { centerModelRotation } from './modelutils.js';
+import { setNotification } from './notifications.js';
 
 /** @type {HTMLElement | null}*/
 const threejsElement = document.querySelector("#threejs-model-preview")
@@ -62,9 +63,12 @@ const modelMaterial = new THREE.MeshPhongMaterial({
 let model;
 
 const loader = new STLLoader()
+if (!threejsElement.dataset.modelUrl) throw new Error(`data-model-url was not set for .threejs-container`);
 loader.load(
-  '/static/models/planetary_gear.stl',
+  threejsElement.dataset.modelUrl,
   function(geometry) {
+    setNotification("");
+
     model = new THREE.Mesh(geometry, modelMaterial)
     centerModelRotation(model);
 
@@ -79,10 +83,12 @@ loader.load(
     camera.lookAt(model.position);
   },
   (xhr) => {
-    console.log((xhr.loaded / xhr.total) * 100 + '% loaded')
+    const loadedPercentage = (xhr.loaded / xhr.total) * 100;
+    setNotification(`3D malli latautuu (${loadedPercentage} %)`);
   },
   (error) => {
-    console.log(error)
+    console.error(error)
+    setNotification(`Virhe 3D mallin latauksen aikana...`);
   }
 )
 

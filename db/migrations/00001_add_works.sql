@@ -8,6 +8,7 @@ CREATE TABLE Work (
   size VARCHAR,
   price float,
   model_url VARCHAR,
+  model_color VARCHAR,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
