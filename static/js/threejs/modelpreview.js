@@ -103,9 +103,10 @@ function animate() {
 
 window.addEventListener('resize', onWindowResize, false);
 function onWindowResize() {
-  camera.aspect = window.innerWidth / window.innerHeight;
+  if (!threejsElement) throw new Error("could not find the threejs element for model preview");
+  camera.aspect = threejsElement.clientWidth / threejsElement.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(threejsElement.clientWidth, threejsElement.clientHeight);
 }
 
 function setLights() {

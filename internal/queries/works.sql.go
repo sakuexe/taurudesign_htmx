@@ -11,8 +11,8 @@ import (
 )
 
 const addWork = `-- name: AddWork :exec
-INSERT INTO Work(name, description, material, size, price) 
-VALUES (?, ?, ?, ?, ?)
+INSERT INTO Work(name, description, material, size, price, model_url) 
+VALUES (?, ?, ?, ?, ?, ?)
 `
 
 type AddWorkParams struct {
@@ -21,6 +21,7 @@ type AddWorkParams struct {
 	Material    string
 	Size        sql.NullString
 	Price       sql.NullFloat64
+	ModelUrl    sql.NullString
 }
 
 func (q *Queries) AddWork(ctx context.Context, arg AddWorkParams) error {
@@ -30,6 +31,7 @@ func (q *Queries) AddWork(ctx context.Context, arg AddWorkParams) error {
 		arg.Material,
 		arg.Size,
 		arg.Price,
+		arg.ModelUrl,
 	)
 	return err
 }

@@ -7,6 +7,7 @@
 /* new theme section is the replacement for tailwind.config.js > theme */
 @theme {
   --breakpoint-xs: 512px;
+  /* --grid-template-columns-fluid:  */
   /*primary color*/
   --color-primary-50: var(--color-neutral-50);
   --color-primary-100: var(--color-neutral-100);

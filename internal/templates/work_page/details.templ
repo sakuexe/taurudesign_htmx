@@ -6,12 +6,20 @@ import "github.com/sakuexe/taurudesign/internal/templates/components"
 templ Details(work *PriorWork) {
 	<section class="content">
 		<div class="flex flex-col gap-4">
-			if (len(work.ImageUrls) > 0) {
+			if work.ModelUrl != "" {
 				<div
 					id="threejs-model-preview"
-					class="w-full grow min-h-64 border-2 border-primary-fg"
-          data-model-color="#ff8822"
+					class="w-full grow min-h-64 border-2 border-primary-fg aspect-square sm:aspect-auto"
+					data-model-color="#ff8822"
 				></div>
+			} else if len(work.ImageUrls) > 0 {
+				<div class="w-full grow min-h-64 border-2 border-primary-fg overflow-clip">
+					<img
+						src={ work.ImageUrls[0] }
+						alt=""
+						class="w-full h-full object-cover object-center"
+					/>
+				</div>
 			} else {
 				// placeholder image when no image is found/set
 				<div
@@ -29,13 +37,6 @@ templ Details(work *PriorWork) {
 						></div>
 					</div>
 					<p>Ei kuvaa saatavilla</p>
-				</div>
-			}
-			if (len(work.ImageUrls) > 0) {
-				<div class="grid grid-cols-3 gap-2">
-					for _, imageUrl := range work.ImageUrls[1:len(work.ImageUrls)] {
-						<img src={ imageUrl } alt="" class="w-full h-full"/>
-					}
 				</div>
 			}
 		</div>
@@ -62,6 +63,34 @@ templ Details(work *PriorWork) {
 			</div>
 			// cta button
 			<a href="#interested" class="secondary-button">Olen kiinnostunut</a>
+		</div>
+	</section>
+	// extra images
+	<section class="content">
+		<div class="wide card-container">
+			<div class="grid gap-2 xs:grid-cols-2 lg:grid-cols-3">
+				if (work.ModelUrl != "" && len(work.ImageUrls) > 1) {
+					for _, imageUrl := range work.ImageUrls {
+						<div class="overflow-clip aspect-[3/2]">
+							<img
+								src={ imageUrl }
+								alt=""
+								class="w-full h-full object-cover object-center"
+							/>
+						</div>
+					}
+				} else {
+					for _, imageUrl := range work.ImageUrls[1:len(work.ImageUrls)] {
+						<div class="overflow-clip aspect-[3/2]">
+							<img
+								src={ imageUrl }
+								alt=""
+								class="w-full h-full object-cover object-center"
+							/>
+						</div>
+					}
+				}
+			</div>
 		</div>
 	</section>
 }

@@ -33,6 +33,7 @@ func seedWorks(queries *database.Queries) {
         Material: "PBT-muovi",
         Size:     sql.NullString{String: "20cm, 15cm, 20cm", Valid: true},
         Price:    sql.NullFloat64{Float64: 29.99, Valid: true},
+		ModelUrl: sql.NullString{ String: "/static/models/planetary_gear.stl", Valid: true },
     })
     if err != nil {
         slog.Error("Could not seed database with work #1", "error", err)
@@ -61,6 +62,7 @@ func seedWorks(queries *database.Queries) {
         Material: "PVC-muovi",
         Size:     sql.NullString{String: "10cm, 15cm, 10cm", Valid: true},
         Price:    sql.NullFloat64{Float64: 28.99, Valid: true},
+		ModelUrl: sql.NullString{ String: "/static/models/planetary_spinner.stl", Valid: true },
     })
     if err != nil {
         slog.Error("Could not seed database with work #3", "error", err)
@@ -89,6 +91,7 @@ func seedWorks(queries *database.Queries) {
         Material: "ABS-muovi",
         Size:     sql.NullString{String: "20cm, 15cm, 20cm", Valid: true},
         Price:    sql.NullFloat64{Float64: 52.99, Valid: true},
+		ModelUrl: sql.NullString{ String: "/static/models/pawl.stl", Valid: true },
     })
     if err != nil {
         slog.Error("Could not seed database with work #5", "error", err)
