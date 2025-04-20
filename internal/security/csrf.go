@@ -25,29 +25,32 @@ var (
 
 // sets the csrftoken cookie and returns the token
 func SetCsrfToken(w *http.ResponseWriter) error {
-  csrfToken, err := generateCsrfToken()
-  if err != nil {
-    slog.Error("Could not create csrf token for work page", "error", err)
-    return errors.New("Could not &&&*generate csrf token")
-  }
+	_, isDevMode := os.LookupEnv("DEVELOPMENT")
 
-  // set the csrf token as the user's cookie
-  csrfTokenCookie := http.Cookie{
-    Name: "csrftoken",
-    Value: csrfToken,
-    HttpOnly: false,
-    Expires: time.Now().Add(12 * time.Hour),
-    SameSite: http.SameSiteLaxMode,
-    Path: "/",
-  }
-  http.SetCookie(*w, &csrfTokenCookie)
+	csrfToken, err := generateCsrfToken()
+	if err != nil {
+		slog.Error("Could not create csrf token for work page", "error", err)
+		return errors.New("Could not &&&*generate csrf token")
+	}
 
-  return nil
+	// set the csrf token as the user's cookie
+	csrfTokenCookie := http.Cookie{
+		Name:     "csrftoken",
+		Value:    csrfToken,
+		HttpOnly: false,
+		Expires:  time.Now().Add(12 * time.Hour),
+		SameSite: http.SameSiteLaxMode,
+		Path:     "/",
+		Secure:   !isDevMode, // set secure (https only) in prod, not in development
+	}
+	http.SetCookie(*w, &csrfTokenCookie)
+
+	return nil
 }
 
 // generate a signed csrf token
 func generateCsrfToken() (string, error) {
-  randomSize := 8 // bytes
+	randomSize := 8 // bytes
 	// gather the values of the token
 	timestamp := fmt.Sprint(time.Now().Unix())
 	randomValue := make([]byte, randomSize)
@@ -67,8 +70,8 @@ func generateCsrfToken() (string, error) {
 	message = base64.StdEncoding.EncodeToString([]byte(message))
 	signature := base64.StdEncoding.EncodeToString(hmac.Sum(nil))
 
-  // use this pattern, so that there will be no need for server side state
-  // because the signature is on the token for validation
+	// use this pattern, so that there will be no need for server side state
+	// because the signature is on the token for validation
 	csrf := fmt.Sprintf("%s.%s", message, signature)
 
 	return csrf, nil
@@ -76,23 +79,23 @@ func generateCsrfToken() (string, error) {
 
 // validate a csrf token by decryption
 func ValidateCsrfToken(token string) bool {
-  parts := strings.Split(token, ".")
-  if len(parts) != 2 {
-    return false
-  }
-  message, err := base64.StdEncoding.DecodeString(parts[0])
-  if err != nil {
-    return false
-  }
-  signature, err := base64.StdEncoding.DecodeString(parts[1])
-  if err != nil {
-    return false
-  }
+	parts := strings.Split(token, ".")
+	if len(parts) != 2 {
+		return false
+	}
+	message, err := base64.StdEncoding.DecodeString(parts[0])
+	if err != nil {
+		return false
+	}
+	signature, err := base64.StdEncoding.DecodeString(parts[1])
+	if err != nil {
+		return false
+	}
 
-  // recompute the message
-  h := hmac.New(sha256.New, []byte(SecretToken))
-  h.Write([]byte(message))
-  expectedSignature := h.Sum(nil)
+	// recompute the message
+	h := hmac.New(sha256.New, []byte(SecretToken))
+	h.Write([]byte(message))
+	expectedSignature := h.Sum(nil)
 
 	return hmac.Equal(expectedSignature, signature)
 }

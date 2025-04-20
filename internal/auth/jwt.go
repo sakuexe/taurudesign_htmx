@@ -22,8 +22,6 @@ const (
     Audience = "taurudesign.com"
 )
 
-var _, IsDevMode = os.LookupEnv("DEVELOPMENT")
-
 func GenerateJWT(userId uint8, isAdmin bool) (string, error) {
     claims := CustomClaims{
         userId,
@@ -42,6 +40,8 @@ func GenerateJWT(userId uint8, isAdmin bool) (string, error) {
 }
 
 func SetJWT(w *http.ResponseWriter, jwt string) {
+	var _, isDevMode = os.LookupEnv("DEVELOPMENT")
+
 	// set the csrf token as the user's cookie
 	jwtCookie := http.Cookie{
 		Name:     JwtCookieName,
@@ -50,7 +50,7 @@ func SetJWT(w *http.ResponseWriter, jwt string) {
 		Expires:  time.Now().Add(JwtExpirationTime),
 		SameSite: http.SameSiteStrictMode,
 		Path:     "/",
-		Secure:   !IsDevMode, // dont use when in dev mode
+		Secure:   !isDevMode, // dont use when in dev mode
 	}
 	http.SetCookie(*w, &jwtCookie)
 }
