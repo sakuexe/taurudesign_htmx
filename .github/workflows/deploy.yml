@@ -63,7 +63,7 @@ jobs:
         uses: snok/container-retention-policy@v3.0.0
         with:
           account: user
-          image-names: ${{ env.IMAGE_NAME }}
+          image-names: "*" # all packages owned by the account
           token: ${{ secrets.CLASSIC_TOKEN }}
           tag-selection: untagged
           keep-n-most-recent: 3
