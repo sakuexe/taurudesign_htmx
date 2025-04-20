@@ -6,12 +6,14 @@ type IndexData struct {
 	BenefitCards []BenefitCard
 }
 
+templ indexHeadContent() {
+}
+
 templ Index(layoutData *templates.LayoutData, pageData *IndexData) {
-	@templates.Layout(layoutData, nil) {
+	@templates.Layout(layoutData, indexHeadContent()) {
 		@aboutUs()
 		@benefits(pageData.BenefitCards)
-		<div class="overflow-clip h-64 bg-primary-fg">
-		</div>
+		<div id="threejs-index-wide" class="overflow-clip h-64"></div>
 		@offerings()
 	}
 }

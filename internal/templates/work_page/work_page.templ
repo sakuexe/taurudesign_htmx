@@ -19,6 +19,15 @@ type WorkPageData struct {
 
 templ workPageHeadContent() {
 	<link href="/static/css/forms.css" rel="stylesheet"/>
+	<script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+	<script type="module" src="/static/js/threejs/modelpreview.js"></script>
 }
 
 templ Index(layoutData *templates.LayoutData, pageData *WorkPageData) {

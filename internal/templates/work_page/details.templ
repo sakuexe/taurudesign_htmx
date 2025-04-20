@@ -5,15 +5,17 @@ import "github.com/sakuexe/taurudesign/internal/templates/components"
 
 templ Details(work *PriorWork) {
 	<section class="content">
-		<div class="space-y-4">
+		<div class="flex flex-col gap-4">
 			if (len(work.ImageUrls) > 0) {
-				<div class="w-full">
-					<img src={ work.ImageUrls[0] } alt=""/>
-				</div>
+				<div
+					id="threejs-model-preview"
+					class="w-full grow min-h-64 border-2 border-primary-fg"
+          data-model-color="#ff8822"
+				></div>
 			} else {
 				// placeholder image when no image is found/set
 				<div
-					class="w-full h-full flex flex-col justify-center items-center 
+					class="w-full grow flex flex-col justify-center items-center 
           gap-2 pt-4 group"
 				>
 					<div
