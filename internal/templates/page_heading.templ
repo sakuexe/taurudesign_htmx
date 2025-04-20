@@ -12,16 +12,16 @@ templ pageHeading(text *HeroText) {
     [&>.bg-square]:absolute [&>.bg-square]:w-52 [&>.bg-square]:aspect-square 
     [&>.bg-square]:-z-1 [&>.bg-square]:inset-0 [&>.bg-square]:m-auto"
 	>
-		<div class="flex flex-col gap-2 xs:justify-center xs:items-center xs:flex-row">
+		<div class="flex gap-2 justify-center items-center flex-wrap">
 			<img
 				src="/static/images/td-white.svg"
 				alt="Taurudesign logo"
-				class="w-[clamp(70px,100%,150px)]"
+				class="w-20"
 				width="150"
 			/>
 			<div class="flex flex-col justify-center max-w-max leading-3">
 				<p class="w-max">{ text.Subheader }</p>
-				<h1 class="w-max font-bold text-4xl">{ text.Header }</h1>
+				<h1 class="w-max font-bold text-3xl sm:text-4xl">{ text.Header }</h1>
 			</div>
 		</div>
 		<div

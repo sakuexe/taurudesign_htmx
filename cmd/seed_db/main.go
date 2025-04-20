@@ -53,7 +53,7 @@ func seedWorks(queries *database.Queries) {
     }
 
     err = queries.AddWork(ctx, database.AddWorkParams{
-        Name: "Miljoona makapakaa ja silai etti tiedetteekkee ei voiolla",
+		Name: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
         Description: `Lorem ipsum dolor, sit amet consectetur adipisicing
         elit. Dolorem sed quod officiis tempore a praesentium sequi.
         Voluptatem eum qui similique neque. Repudiandae libero eaque
