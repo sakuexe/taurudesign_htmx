@@ -1,59 +1,14 @@
 package contact
 
 import (
-	"fmt"
-	"github.com/sakuexe/taurudesign/internal/files"
-	"log/slog"
-	"regexp"
-	"strings"
 	"github.com/sakuexe/taurudesign/internal/templates/components"
 )
 
 type StaffCard struct {
-	Name  string
-	Title string
-	Links []string
-}
-
-// the name should be given in format "Firstname Lastname".
-// To modify the images, you just need to change them in the
-// `/static/images/staff/` folder.
-func convertNameToFile(name string) string {
-	fileExtension := "webp"
-	firstName := strings.Split(name, " ")[0]
-	firstName = strings.ToLower(firstName)
-	filename := fmt.Sprintf("/static/images/staff/%s.%s", firstName, fileExtension)
-
-	// in case the file cannot be found, use the fallback one
-	if files.DoesFileExist(filename) {
-		return filename
-	}
-	return fmt.Sprintf("/static/images/staff/default.%s", fileExtension)
-}
-
-func getLinkDomain(link string) string {
-	if strings.Contains(link, "@") {
-		return string(components.IconTypeEmail)
-	}
-	domainExpression, err := regexp.Compile(`https?:\/\/([^\/]+)`)
-	if err != nil {
-		slog.Error("Could not compile regex for parsing http(s)", "error", err.Error())
-		return ""
-	}
-	submatches := domainExpression.FindStringSubmatch(link)
-	if len(submatches) < 2 {
-		slog.Warn("Link did not find a match for domain parsing regex", "link", link)
-		return ""
-	}
-
-	domain := submatches[1]
-	domainParts := strings.Split(domain, ".")
-	if len(domainParts) < 2 {
-		slog.Warn("Parsed domain did not include at least one '.'", "domain", domain)
-		return ""
-	}
-  
-	return domainParts[len(domainParts)-2]
+	Name     string
+	ImageUrl string
+	Title    string
+	Links    map[components.IconType]string
 }
 
 templ staffCards(cards *[]StaffCard) {
@@ -63,10 +18,10 @@ templ staffCards(cards *[]StaffCard) {
 				// card image
 				<div class="overflow-clip relative w-full aspect-square">
 					<img
-						src={ convertNameToFile(card.Name) }
+						src={ card.ImageUrl }
 						alt=""
-            loading="lazy"
-            decoding="async"
+						loading="lazy"
+						decoding="async"
 						class="w-full h-full object-center object-cover"
 					/>
 					// background logo
@@ -85,9 +40,9 @@ templ staffCards(cards *[]StaffCard) {
 				<hr class="border-secondary"/>
 				// card footer
 				<div class="flex flex-wrap gap-2 px-6 py-4">
-					for _, link := range card.Links {
-						<a href={ templ.SafeURL(link) } class="flex items-center">
-							@components.Icons(components.GetIconType(getLinkDomain(link)), "w-7 fill-secondary")
+					for linkIcon, linkValue := range card.Links {
+						<a href={ templ.SafeURL(linkValue) } class="flex items-center group">
+							@components.Icons(linkIcon, "w-7 fill-secondary motion-safe:transition-opacity group-hover:opacity-50")
 						</a>
 					}
 				</div>
