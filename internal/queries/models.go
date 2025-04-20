@@ -18,18 +18,19 @@ type User struct {
 }
 
 type Work struct {
-	Workid      int64
+	WorkID      int64
 	Name        string
 	Description string
 	Material    string
 	Size        sql.NullString
 	Price       sql.NullFloat64
-	Createdat   sql.NullTime
-	Updatedat   sql.NullTime
+	ModelUrl    sql.NullString
+	CreatedAt   sql.NullTime
+	UpdatedAt   sql.NullTime
 }
 
 type WorkImage struct {
-	Workimageid int64
-	Workid      int64
-	Imageurl    string
+	WorkImageID int64
+	WorkID      int64
+	ImageUrl    string
 }

@@ -67,10 +67,10 @@ func getWorksPageEntries(ctx context.Context, queries *database.Queries) []seo.S
 
 	for _, work := range works {
 		workPageEntries = append(workPageEntries, seo.SitemapEntry{
-			Url: fmt.Sprintf("https://taurudesign.com/works/%d", work.Workid),
+			Url: fmt.Sprintf("https://taurudesign.com/works/%d", work.WorkID),
 			Priority: 0.5,
 			ChangeFrequency: seo.ChangesMonthly,
-			LastModified: work.Updatedat.Time,
+			LastModified: work.UpdatedAt.Time,
 		})
 	}
 

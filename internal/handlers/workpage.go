@@ -16,14 +16,14 @@ import (
 func getId(r *http.Request) int64 {
 	id := r.PathValue("id") // get the variable from url
 	if id == "" {
-    return 0
+		return 0
 	}
 	intId, err := strconv.ParseInt(id, 0, 64)
 	if err != nil {
-    slog.Error("Error converting id to int", "id", id, "error", err)
+		slog.Error("Error converting id to int", "id", id, "error", err)
 		return 0
 	}
-  return intId
+	return intId
 }
 
 // HTTP handler for a specific work. Chosen by the path url named 'id'
@@ -31,7 +31,7 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 	layoutData := templates.LayoutData{}
 	layoutData.New("Work", "Töitämme", "Taurudesign Oy")
 
-  id := getId(r)
+	id := getId(r)
 
 	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
 	if !ok {
@@ -52,33 +52,34 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	work := workpage.PriorWork{
-		Id:          int(priorWork.Workid),
+		Id:          int(priorWork.WorkID),
 		Name:        priorWork.Name,
 		Description: priorWork.Description,
 		Material:    priorWork.Material,
 		Size:        priorWork.Size.String,
 		Price:       priorWork.Price.Float64,
+		ModelUrl:    "",
 		ImageUrls:   workImages,
 	}
 
-  err = security.SetCsrfToken(&w)
-  if err != nil {
-    http.Error(w, err.Error(), 500)
-  }
+	err = security.SetCsrfToken(&w)
+	if err != nil {
+		http.Error(w, err.Error(), 500)
+	}
 
-  pageData := workpage.WorkPageData{
-    PriorWork: work,
-    Form: workpage.InterestFormData{
-      Id: work.Id,
-    },
-  }
+	pageData := workpage.WorkPageData{
+		PriorWork: work,
+		Form: workpage.InterestFormData{
+			Id: work.Id,
+		},
+	}
 
 	component := workpage.Index(&layoutData, &pageData)
 	component.Render(r.Context(), w)
 }
 
 func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) {
-  id := getId(r)
+	id := getId(r)
 
 	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
 	if !ok {
@@ -88,10 +89,10 @@ func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-  params := database.GetAdditionalWorkThumbnailsParams{
-    Workid: id,
-    Limit: 3,
-  }
+	params := database.GetAdditionalWorkThumbnailsParams{
+		WorkID: id,
+		Limit:  3,
+	}
 	workThumbnails, err := queries.GetAdditionalWorkThumbnails(r.Context(), params)
 	if err != nil {
 		slog.Error("error fetching work thumbnails", "error", err)
@@ -100,14 +101,14 @@ func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-  if len(workThumbnails) < 1 {
-    component := works.WorkThumbnailsError(204, "Ei muita töitä tietokannassa", "Vielä...")
+	if len(workThumbnails) < 1 {
+		component := works.WorkThumbnailsError(204, "Ei muita töitä tietokannassa", "Vielä...")
 		component.Render(r.Context(), w)
-    return
-  }
+		return
+	}
 
-  // simulate slow response times
-  // time.Sleep(3 * time.Second)
+	// simulate slow response times
+	// time.Sleep(3 * time.Second)
 
 	component := workpage.AdditionalWorks(&workThumbnails)
 	component.Render(r.Context(), w)

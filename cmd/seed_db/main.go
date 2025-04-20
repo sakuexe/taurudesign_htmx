@@ -130,8 +130,8 @@ func seedWorkImages(queries *database.Queries) {
                 continue
             }
             err := queries.AddWorkImage(ctx, database.AddWorkImageParams{
-                Workid:   int64(index + 1),
-                Imageurl: imageUrl,
+                WorkID:   int64(index + 1),
+                ImageUrl: imageUrl,
             })
             if err != nil {
                 panic(fmt.Sprintf("error seeding work images for work #%d", index+1))

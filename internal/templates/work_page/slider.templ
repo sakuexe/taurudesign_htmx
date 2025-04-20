@@ -38,7 +38,7 @@ templ slider(id int) {
 templ AdditionalWorks(thumbnails *[]database.GetAdditionalWorkThumbnailsRow) {
 	for _, thumbnail := range *thumbnails {
 		<a
-			href={ getWorkUrl(thumbnail.Workid) }
+			href={ getWorkUrl(thumbnail.WorkID) }
 			class="border-2 border-primary-fg no-underline w-64 group"
 		>
 			<div class="overflow-clip w-full aspect-square">

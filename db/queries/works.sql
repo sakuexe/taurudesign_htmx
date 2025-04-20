@@ -6,55 +6,55 @@ SELECT count(*) FROM Work;
 
 -- name: GetWork :one
 SELECT * FROM Work
-WHERE workId = ? LIMIT 1;
+WHERE work_id = ? LIMIT 1;
 
 -- name: AddWork :exec
 INSERT INTO Work(name, description, material, size, price) 
 VALUES (?, ?, ?, ?, ?);
 
 -- name: AddWorkImage :exec
-INSERT INTO WorkImage(workId, imageUrl)
+INSERT INTO WorkImage(work_id, image_url)
 VALUES (?, ?);
 
 -- name: GetWorkImages :many
-SELECT img.imageUrl
+SELECT img.image_url
 FROM Work work
-INNER JOIN WorkImage img ON work.workId = img.workId
-WHERE work.workId = ?;
+INNER JOIN WorkImage img ON work.work_id = img.work_id
+WHERE work.work_id = ?;
 
 -- name: GetWorkThumbnails :many
 SELECT 
-  work.workId, 
+  work.work_id, 
   work.name, 
-  COALESCE(img.imageUrl, '') AS image
+  COALESCE(img.image_url, '') AS image
 FROM Work work
-LEFT JOIN WorkImage img ON img.workId = work.workId
--- get the first work image that has the same workId
-AND img.workImageId = (
-  SELECT MIN(workImageId)
+LEFT JOIN WorkImage img ON img.work_id = work.work_id
+-- get the first work image that has the same work_id
+AND img.work_image_id = (
+  SELECT MIN(work_image_id)
   FROM WorkImage
-  WHERE workId = work.workId
+  WHERE work_id = work.work_id
 )
 LIMIT ?;
 
 -- name: GetAdditionalWorkThumbnails :many
 SELECT 
-  work.workId, 
+  work.work_id, 
   work.name, 
-  COALESCE(img.imageUrl, '') AS image
+  COALESCE(img.image_url, '') AS image
 FROM Work work
-LEFT JOIN WorkImage img ON img.workId = work.workId
--- get the first work image that has the same workId
-AND img.workImageId = (
-  SELECT MIN(workImageId)
+LEFT JOIN WorkImage img ON img.work_id = work.work_id
+-- get the first work image that has the same work_id
+AND img.work_image_id = (
+  SELECT MIN(work_image_id)
   FROM WorkImage
-  WHERE workId = work.workId
+  WHERE work_id = work.work_id
 )
-WHERE work.workId != ? -- do not include the current work
-ORDER BY work.updatedAt DESC
+WHERE work.work_id != ? -- do not include the current work
+ORDER BY work.updated_at DESC
 LIMIT ?;
 
 -- name: GetAllWorkImages :many
-SELECT img.imageUrl
+SELECT img.image_url
 FROM Work work
-INNER JOIN WorkImage img ON work.workId = img.workId;
+INNER JOIN WorkImage img ON work.work_id = img.work_id;
