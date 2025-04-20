@@ -74,9 +74,15 @@ func main() {
 	dashboardRouter.HandleFunc("GET /", handlers.DashboardHandler)
 	router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
 
+	// seo specific handlers
 	router.HandleFunc("GET /sitemap.xml", handlers.SitemapHandler)
 	router.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "./static/robots.txt")
+		robotsFile, err := staticDirectory.ReadFile("static/robots.txt")
+		if err != nil {
+			slog.Error("could not get the robots.txt file from embedded static folder", "error", err.Error())
+		}
+		w.Header().Set("Content-Type", "text/plain")
+		w.Write(robotsFile)
 	})
 
 	// handle 404 errors
