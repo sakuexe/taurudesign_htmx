@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -26,10 +27,19 @@ func getId(r *http.Request) int64 {
 	return intId
 }
 
+func createDescriptionPreview(description string) string {
+	if len(description) < 150 {
+		return description
+	}
+
+	return fmt.Sprintf("%s...", description[:150])
+}
+
 // HTTP handler for a specific work. Chosen by the path url named 'id'
 func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 	layoutData := templates.LayoutData{}
 	layoutData.New("Work", "Töitämme", "Taurudesign Oy")
+	layoutData.ShowCta = true
 
 	id := getId(r)
 
@@ -68,6 +78,21 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), 500)
 	}
 
+	layoutData.Title = priorWork.Name
+	layoutData.Seo = templates.SeoMetadata{
+		Description: createDescriptionPreview(priorWork.Description),
+		Keywords: []string{
+			"Taurudesign",
+			priorWork.Name,
+			priorWork.Material,
+			"3D-tulostus",
+			"Töitämme",
+		},
+		CanIndex:  true,
+		CanFollow: true,
+		PageUrl:   fmt.Sprintf("https://taurudesign.com/works/%d", priorWork.WorkID),
+	}
+
 	pageData := workpage.WorkPageData{
 		PriorWork: work,
 		Form: workpage.InterestFormData{
@@ -92,8 +117,9 @@ func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) {
 
 	params := database.GetAdditionalWorkThumbnailsParams{
 		WorkID: id,
-		Limit:  3,
+		Limit:  4,
 	}
+
 	workThumbnails, err := queries.GetAdditionalWorkThumbnails(r.Context(), params)
 	if err != nil {
 		slog.Error("error fetching work thumbnails", "error", err)
