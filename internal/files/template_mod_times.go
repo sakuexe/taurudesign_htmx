@@ -3,11 +3,12 @@ package files
 import (
 	"log/slog"
 	"strings"
+	"time"
 )
 
 var (
 	RawModTimesList string // gets injected at build time
-	templateModTimes map[string]string
+	templateModTimes map[string]string = make(map[string]string)
 )
 
 func GetPageModTime(pageName string) string {
@@ -23,7 +24,6 @@ func GetPageModTime(pageName string) string {
 }
 
 func parseModTimesList() {
-	slog.Debug("raw data", "data", RawModTimesList)
 	for line := range strings.Lines(RawModTimesList) {
 		elements := strings.Split(line, " ")
 		if len(elements) == 0 {
@@ -32,8 +32,16 @@ func parseModTimesList() {
 		}
 		if len(elements) < 2 {
 			slog.Error("line did not have two space seperated elements", "line", line)
+			continue
+		}
+		// the layout is the same as the format dictated in the flake.nix and Dockerfile
+		const layout = "2006-01-02T15:04:05-0700"
+		parsedTime, err := time.Parse(layout, elements[0])
+		if err != nil {
+			slog.Error("error parsing time", "error", err.Error(), "timeString", elements[0])
+			continue
 		}
 
-		templateModTimes[elements[1]] = elements[0]
+		templateModTimes[strings.TrimSpace(elements[1])] = parsedTime.Local().Format(time.RFC3339)
 	 }
 }

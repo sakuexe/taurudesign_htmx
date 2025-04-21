@@ -7,17 +7,20 @@ WORKDIR /go/src/taurudesign/
 COPY go.mod go.sum ./
 
 RUN apk add --update npm
+RUN apk add coreutils
 
 # Download dependencies
 RUN go mod download && go mod verify
 
 # build templ
 COPY ./internal/templates/ ./internal/templates/
-RUN TEMPLATE_MOD_TIMES=$(ls -l --time-style=long-iso internal/templates | \
-  grep -e "^d" | \
-  awk '{ print $6$7,$8 }')
-
 RUN go install github.com/a-h/templ/cmd/templ@${TEMPL_VERSION}
+
+# generate the modified at times for templates
+RUN ls -l --time-style=+'%Y-%m-%dT%H:%M:%S%z' ./internal/templates | \
+  grep -e "^d" | \
+  awk '{ print $6,$7 }' > modtimes.txt
+
 RUN templ generate
 RUN find ./internal/templates/**/*_templ.go
 
@@ -30,15 +33,17 @@ RUN npx @tailwindcss/cli -i static/css/site.css -o static/css/tailwind.css
 COPY . .
 
 # Build the project (x86)
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+RUN TEMPLATE_MOD_TIME=$(cat modtimes.txt) && \
+  CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   go build \
-  -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=${TEMPLATE_MOD_TIMES}'" \
+  -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=$TEMPLATE_MOD_TIME'" \
   -o ./website .
 
 # build the arm version
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
+RUN TEMPLATE_MOD_TIME=$(cat modtimes.txt) && \
+  CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
   go build \
-  -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=${TEMPLATE_MOD_TIMES}'" \
+  -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=${TEMPLATE_MOD_TIME}'" \
   -o ./website-arm .
 
 # Deploy stage

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/sakuexe/taurudesign/internal/files"
 	"github.com/sakuexe/taurudesign/internal/middleware"
@@ -71,7 +72,7 @@ func getWorksPageEntries(ctx context.Context, queries *database.Queries) []seo.S
 			Url: fmt.Sprintf("https://taurudesign.com/works/%d", work.WorkID),
 			Priority: 0.5,
 			ChangeFrequency: seo.ChangesMonthly,
-			LastModified: work.UpdatedAt.Time.String(),
+			LastModified: work.UpdatedAt.Time.Local().Format(time.RFC3339),
 		})
 	}
 

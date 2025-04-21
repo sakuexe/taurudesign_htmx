@@ -2,10 +2,11 @@ services:
   taurudesign:
     restart: always
     build: .
+    entrypoint: ./website --port 8080
     env_file:
       - .env
     ports:
-      - "80:80"
+      - "8080:8080"
     volumes:
       - ./logs:/root/logs
       - ./db:/root/db
