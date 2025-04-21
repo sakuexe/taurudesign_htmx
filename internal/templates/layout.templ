@@ -1,16 +1,14 @@
 package templates
 
-import (
-	"github.com/sakuexe/taurudesign/internal/templates/components"
-	"strconv"
-	"time"
-)
+import "github.com/sakuexe/taurudesign/internal/templates/components"
+import "fmt"
 
 type LayoutData struct {
 	Title    string
 	HeroText HeroText
 	ShowCta  bool
 	ShowHero bool
+	Seo      SeoMetadata
 }
 
 // use a reference, so that we can change data in the original
@@ -20,89 +18,20 @@ func (data *LayoutData) New(title string, heading string, subheading string) {
 	data.HeroText.Subheader = subheading
 }
 
-templ navigation() {
-	// styling in navigation.css
-	<nav>
-		<div>
-			<div class="nav-heading">
-				<a href="/">
-					@components.Logo("")
-				</a>
-				<button type="button" aria-label="navigaation avaaminen/sulkeminen">
-					<div class="line"></div>
-					<div class="line"></div>
-					<div class="line"></div>
-				</button>
-			</div>
-			<hr/>
-			<div class="nav-content" aria-hidden="true">
-				<ul>
-					<li>
-						<a href="/">Etusivu</a>
-					</li>
-					<li>
-						<a href="/services">Palvelumme</a>
-					</li>
-					<li>
-						<a href="/works">Töitämme</a>
-					</li>
-					<li>
-						<a href="/contact">Yhteystiedot</a>
-					</li>
-				</ul>
-			</div>
-		</div>
-	</nav>
-}
-
-templ footer() {
-	<footer class="border-t-2 border-primary-fg">
-		<div class="content py-8">
-			<div class="space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-2 xs:mr-12">
-				<h4 class="text-secondary font-bold text-xl">Materiaalit</h4>
-				<ul>
-					<li>PVC-muovi</li>
-					<li>PBT-muovi</li>
-					<li>ABS-muovi</li>
-				</ul>
-			</div>
-			<div class="space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-3">
-				<h4 class="text-secondary font-bold text-xl">Yhteystiedot</h4>
-				<ul>
-					<li>Osoitteentie 21</li>
-					<li>13430 Hämeenlinna</li>
-					<li>taurudesign@gmail.com</li>
-				</ul>
-			</div>
-			<div class="space-y-2 col-start-2 col-span-2">
-				<h4 class="text-secondary font-bold text-xl">Taurudesign</h4>
-				<p>
-					Taurudesign tarjoaa 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille.
-					Olemme erikoistuneet pienen skaalan 3D tulostukseen muoveilla. Ota yhteyttä meihin
-					ja kysy lisätietoa palveluistamme. Olemme valmiita vastaamaan ja auttamaan sinua,
-					jotta saamme 3D-tulostus projektisi tavoitteet toteutumaan!
-				</p>
-			</div>
-			<div class="space-y-2 col-start-2 col-span-2 text-center opacity-75">
-				<p>&copy; Taurudesign 2022-{ strconv.Itoa(time.Now().Year()) }</p>
-			</div>
-		</div>
-	</footer>
-}
-
 templ Layout(pageData *LayoutData, headContent templ.Component) {
 	<!DOCTYPE html>
 	<html lang="en">
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			@seoTags(&pageData.Seo)
 			<title>{ pageData.Title } | Taurudesign Oy</title>
+			<meta property="og:title" content={ fmt.Sprintf("%s | Taurudesign", pageData.Title) } />
 			<!-- favicon -->
 			<link rel="icon" type="image/svg+xml" href="/static/favicon.svg"/>
 			<link rel="icon" type="image/x-icon" href="/static/favicon.ico"/>
 			<!-- global css -->
 			<link href="/static/css/tailwind.css" rel="stylesheet"/>
-			<link href="/static/css/animations.css" rel="stylesheet"/>
 			<link href="/static/css/loader.css" rel="stylesheet"/>
 			<!-- htmx -->
 			<script src="/static/js/htmx-min.js" defer></script>

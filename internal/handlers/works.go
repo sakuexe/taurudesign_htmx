@@ -22,6 +22,22 @@ func WorksHandler(w http.ResponseWriter, r *http.Request) {
     layoutData := templates.LayoutData{}
     layoutData.New("Works", "Töitämme", "Taurudesign Oy")
     layoutData.ShowCta = true;
+	layoutData.Seo = templates.SeoMetadata{
+		Description: "Tutustu Taurudesignin aiempiin projekteihin! " +
+		"Esittelemme asiakastöitämme, kuten prototyyppejä ja räätälöityjä " +
+		"3D-tulosteita. Inspiroidu ja ota yhteyttä, niin toteutamme " +
+		"ideasi yhdessä.",
+		Keywords: []string{
+			"Taurudesign",
+			"3D-tulostus",
+			"3D-mallinnus",
+			"3D-tulosteita",
+			"Töitämme",
+		},
+		CanIndex: true,
+		CanFollow: true,
+		PageUrl: "https://taurudesign.com/works/",
+	}
 
     component := works.Index(&layoutData)
     component.Render(r.Context(), w)

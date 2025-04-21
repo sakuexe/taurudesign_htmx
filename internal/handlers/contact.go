@@ -13,6 +13,21 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 	layoutData := templates.LayoutData{}
 	layoutData.New("Contact", "Yhteystiedot", "Taurudesign Oy")
 	layoutData.ShowCta = true
+	layoutData.Seo = templates.SeoMetadata{
+		Description: "Heräsikö kiinnostus? Ota yhteyttä asiantuntevaan " +
+		"tiimiimme! Olemme valmiita vastaamaan heränneisiin kysymyksiin " +
+		"ja auttamaan sinua päättämään toteutustapa. Pyydä tarjousta rohkeasti!",
+		Keywords: []string{
+			"Taurudesign",
+			"Yhteydentto",
+			"Kotimainen",
+			"Suomalainen",
+			"Sähköposti",
+		},
+		CanIndex: true,
+		CanFollow: true,
+		PageUrl: "https://taurudesign.com/contact",
+	}
 
 	pageData := contact.ContactData{}
 	pageData.ContactCards = []contact.ContactCard{
