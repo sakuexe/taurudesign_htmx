@@ -13,6 +13,9 @@ RUN go mod download && go mod verify
 
 # build templ
 COPY ./internal/templates/ ./internal/templates/
+RUN TEMPLATE_MOD_TIMES=$(ls -l --time-style=long-iso internal/templates | \
+  grep -e "^d" | \
+  awk '{ print $6$7,$8 }')
 
 RUN go install github.com/a-h/templ/cmd/templ@${TEMPL_VERSION}
 RUN templ generate
@@ -28,11 +31,15 @@ COPY . .
 
 # Build the project (x86)
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-go build -o ./website .
+  go build \
+  -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=${TEMPLATE_MOD_TIMES}'" \
+  -o ./website .
 
 # build the arm version
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
-go build -o ./website-arm .
+  go build \
+  -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=${TEMPLATE_MOD_TIMES}'" \
+  -o ./website-arm .
 
 # Deploy stage
 FROM scratch

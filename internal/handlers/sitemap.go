@@ -5,13 +5,14 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"os"
-	"time"
 
+	"github.com/sakuexe/taurudesign/internal/files"
 	"github.com/sakuexe/taurudesign/internal/middleware"
 	database "github.com/sakuexe/taurudesign/internal/queries"
 	"github.com/sakuexe/taurudesign/internal/templates/seo"
 )
+
+var TemplateModTime string // injected at build
 
 func SitemapHandler(w http.ResponseWriter, r *http.Request) {
 	sitemapEntries := []seo.SitemapEntry{}
@@ -21,25 +22,25 @@ func SitemapHandler(w http.ResponseWriter, r *http.Request) {
 		Url: "https://taurudesign.com",
 		Priority: 1.0,
 		ChangeFrequency: seo.ChangesYearly,
-		LastModified: getLastModified("index"),
+		LastModified: files.GetPageModTime("index"),
 	})
 	sitemapEntries = append(sitemapEntries, seo.SitemapEntry{
 		Url: "https://taurudesign.com/services",
 		Priority: 0.75,
 		ChangeFrequency: seo.ChangesMonthly,
-		LastModified: getLastModified("services"),
+		LastModified: files.GetPageModTime("services"),
 	})
 	sitemapEntries = append(sitemapEntries, seo.SitemapEntry{
 		Url: "https://taurudesign.com/works/",
 		Priority: 0.75,
 		ChangeFrequency: seo.ChangesMonthly,
-		LastModified: getLastModified("works"),
+		LastModified: files.GetPageModTime("works"),
 	})
 	sitemapEntries = append(sitemapEntries, seo.SitemapEntry{
 		Url: "https://taurudesign.com/contact",
 		Priority: 0.75,
 		ChangeFrequency: seo.ChangesYearly,
-		LastModified: getLastModified("contact"),
+		LastModified: files.GetPageModTime("contact"),
 	})
 
 	// add the dynamic pages
@@ -70,29 +71,9 @@ func getWorksPageEntries(ctx context.Context, queries *database.Queries) []seo.S
 			Url: fmt.Sprintf("https://taurudesign.com/works/%d", work.WorkID),
 			Priority: 0.5,
 			ChangeFrequency: seo.ChangesMonthly,
-			LastModified: work.UpdatedAt.Time,
+			LastModified: work.UpdatedAt.Time.String(),
 		})
 	}
 
 	return workPageEntries
-}
-
-// returns the last modified time of the given file or folder path.
-// uses the internal/templates/ folder as the root
-func getLastModified(path string) time.Time {
-	templateRoot, err := os.OpenRoot("internal/templates/")
-	if err != nil {
-		slog.Error("Could not open the templates root", "error", err.Error())
-	}
-
-	info, err := templateRoot.Stat(path)
-	if err != nil {
-		slog.Warn(
-			"Error getting file information for path, returning current time",
-			"error", err.Error(),
-			"path", path)
-		return time.Now()
-	}
-
-	return info.ModTime()
 }

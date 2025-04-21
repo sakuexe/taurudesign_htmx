@@ -48,9 +48,12 @@
               # email.sender@gmail.com
               export GMAIL_CODE=$(head -n 1 .env.gmail | tail -n 1)
               export EMAIL_SENDER=$(head -n 2 .env.gmail | tail -n 1)
+              export TEMPLATE_MOD_TIME=$(ls -l --time-style=long-iso internal/templates | grep -e "^d" | awk '{ print $6$7,$8 }')
+              echo $TEMPLATE_MOD_TIME
+              ls -l --time-style=long-iso internal/templates | grep -e "^d"
               VIOLET='\033[0;35m'
               CLEAR='\033[0m'
-              echo -e "💽$VIOLET Go development shell (with Templ) $CLEAR"
+              # echo -e "💽$VIOLET Go development shell (with Templ) $CLEAR"
             '';
             # env variables
             SECRET_TOKEN = "mcxDEK1RraGkuHVn6STOt-9OnOhRFC3l";

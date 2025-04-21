@@ -1,6 +1,5 @@
 package seo
 
-import "time"
 import "fmt"
 
 // ChangeFreq defines how frequently the page is likely to change.
@@ -20,7 +19,7 @@ type SitemapEntry struct {
 	Url             string
 	Priority        float32
 	ChangeFrequency ChangeFreq
-	LastModified    time.Time
+	LastModified    string
 }
 
 templ Sitemap(entries *[]SitemapEntry) {
@@ -28,7 +27,7 @@ templ Sitemap(entries *[]SitemapEntry) {
     for _, entry := range *entries {
       <url>
       <loc>{ entry.Url }</loc>
-      <lastmod>{ entry.LastModified.Format(time.RFC3339) }</lastmod>
+      <lastmod>{ entry.LastModified }</lastmod>
       <priority>{ fmt.Sprint(entry.Priority) }</priority>
       <changefreq>{ fmt.Sprint(entry.ChangeFrequency) }</changefreq>
       </url>
