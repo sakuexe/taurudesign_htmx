@@ -34,8 +34,8 @@ func parseModTimesList() {
 			slog.Error("line did not have two space seperated elements", "line", line)
 			continue
 		}
-		// the layout is the same as the format dictated in the flake.nix and Dockerfile
-		const layout = "2006-01-02T15:04:05-0700"
+		// the layout is the same as the iso format in git log (fetched inside ~/modtimes.sh)
+		const layout = "2006-01-0215:04:05-0700"
 		parsedTime, err := time.Parse(layout, elements[0])
 		if err != nil {
 			slog.Error("error parsing time", "error", err.Error(), "timeString", elements[0])

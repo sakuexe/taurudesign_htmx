@@ -8,6 +8,7 @@ COPY go.mod go.sum ./
 
 RUN apk add --update npm
 RUN apk add coreutils
+RUN apk add git
 
 # Download dependencies
 RUN go mod download && go mod verify
@@ -17,9 +18,9 @@ COPY ./internal/templates/ ./internal/templates/
 RUN go install github.com/a-h/templ/cmd/templ@${TEMPL_VERSION}
 
 # generate the modified at times for templates
-RUN ls -l --time-style=+'%Y-%m-%dT%H:%M:%S%z' ./internal/templates | \
-  grep -e "^d" | \
-  awk '{ print $6,$7 }' > modtimes.txt
+COPY ./modtimes.sh .
+COPY ./.git .
+RUN ./modtimes.sh > modtimes.txt && cat modtimes.txt && sleep 11
 
 RUN templ generate
 RUN find ./internal/templates/**/*_templ.go
