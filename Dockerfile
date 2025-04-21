@@ -35,7 +35,7 @@ RUN TEMPLATE_MOD_TIME=$(./modtimes.sh) && \
   -o ./website .
 
 # build the arm version
-RUN TEMPLATE_MOD_TIME=$(cat modtimes.txt) && \
+RUN TEMPLATE_MOD_TIME=$(./modtimes.sh) && \
   CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
   go build \
   -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=${TEMPLATE_MOD_TIME}'" \
