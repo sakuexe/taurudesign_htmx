@@ -6,6 +6,7 @@ WORKDIR /go/src/taurudesign/
 
 COPY go.mod go.sum ./
 
+# install the dependencies on alpine
 RUN apk add --update npm
 RUN apk add coreutils
 RUN apk add git
@@ -13,28 +14,21 @@ RUN apk add git
 # Download dependencies
 RUN go mod download && go mod verify
 
-# build templ
+# build templates
 COPY ./internal/templates/ ./internal/templates/
 RUN go install github.com/a-h/templ/cmd/templ@${TEMPL_VERSION}
-
-# generate the modified at times for templates
-COPY ./modtimes.sh .
-COPY ./.git .
-RUN ./modtimes.sh > modtimes.txt && cat modtimes.txt && sleep 11
-
 RUN templ generate
 RUN find ./internal/templates/**/*_templ.go
 
 # build tailwind
 COPY ./static/css/ ./static/css
-
 RUN npm install tailwindcss @tailwindcss/cli
 RUN npx @tailwindcss/cli -i static/css/site.css -o static/css/tailwind.css
 
 COPY . .
 
 # Build the project (x86)
-RUN TEMPLATE_MOD_TIME=$(cat modtimes.txt) && \
+RUN TEMPLATE_MOD_TIME=$(./modtimes.sh) && \
   CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   go build \
   -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=$TEMPLATE_MOD_TIME'" \
