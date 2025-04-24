@@ -34,7 +34,7 @@
               go
               air # hot reload of the go server
               templ # templating engine
-              # tailwindcss # css framework - use this when 4.0 comes to flakes
+              tailwindcss_4 # css framework
               # https://search.nixos.org/packages?channel=24.11&show=css-html-js-minify&from=0&size=50&sort=relevance&type=packages&query=minify+css
               pkgs-stable.sqlc # typesafe sql generator
               goose # go database migrations
