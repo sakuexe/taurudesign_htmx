@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/sakuexe/taurudesign/internal/auth"
 	"github.com/sakuexe/taurudesign/internal/middleware"
@@ -84,7 +85,8 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
         return
     }
 
-    token, err := auth.GenerateJWT(uint8(currentUser.UserID), currentUser.IsAdmin)
+	stringId := strconv.Itoa(int(currentUser.UserID))
+    token, err := auth.GenerateJWT(stringId, currentUser.IsAdmin)
     if err != nil {
         slog.Error("Error while generating JWT token", "error", err.Error())
         formData.Errors = append(formData.Errors, "Could not generate an authentication token")

@@ -53,6 +53,20 @@ func Authenticate(next http.Handler) http.Handler {
             return
         }
 
+		// validate the absolute expiry time
+        absoluteExpirationTime, err := claims.GetIssuedAt()
+        if err != nil {
+            slog.Debug("Absolute expiration time was not found in claims", "error", err.Error())
+            http.Redirect(w, r, "/login", http.StatusFound)
+            return
+        }
+
+        if absoluteExpirationTime.Add(auth.JWTAbsoluteExpirationTime).Unix() < time.Now().Unix() {
+            slog.Debug("Token's absolute time has expired")
+            http.Redirect(w, r, "/login", http.StatusFound)
+            return
+        }
+
         issuer, err := claims.GetIssuer()
         if err != nil {
             slog.Error("Could not find issuer in token", "error", err)
@@ -79,7 +93,7 @@ func Authenticate(next http.Handler) http.Handler {
 
 		// refresh the token on successful authentication
 		// this way the user stays logged in if they are active
-		newToken, err := auth.GenerateJWT(claims.UserId, claims.IsAdmin)
+		newToken, err := auth.GenerateJWT(claims.Subject, claims.IsAdmin)
 		if err != nil {
 			slog.Error("Could not refresh JWT token", "error", err.Error())
 		}

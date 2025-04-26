@@ -6,11 +6,11 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"github.com/sakuexe/taurudesign/internal/security"
 )
 
 type CustomClaims struct {
-	UserId uint8 `json:"userId"`
     IsAdmin bool `json:"isAdmin"`
     jwt.RegisteredClaims
 }
@@ -18,18 +18,22 @@ type CustomClaims struct {
 const (
 	JwtCookieName = "kummelikultakuume"
     JwtExpirationTime = time.Minute * 30
+	JWTAbsoluteExpirationTime = time.Hour * 8
     Issuer = "taurudesign oy"
     Audience = "taurudesign.com"
 )
 
-func GenerateJWT(userId uint8, isAdmin bool) (string, error) {
+func GenerateJWT(userId string, isAdmin bool) (string, error) {
     claims := CustomClaims{
-        userId,
 		isAdmin,
         jwt.RegisteredClaims{
-            ExpiresAt: jwt.NewNumericDate(time.Now().Add(JwtExpirationTime)),
             Issuer: Issuer,
+			Subject: userId,
             Audience: jwt.ClaimStrings{Audience},
+            ExpiresAt: jwt.NewNumericDate(time.Now().Add(JwtExpirationTime)),
+			NotBefore: jwt.NewNumericDate(time.Now()),
+			IssuedAt: jwt.NewNumericDate(time.Now()),
+			ID: uuid.NewString(),
         },
     }
 	// send authentication token
