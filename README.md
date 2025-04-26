@@ -13,17 +13,14 @@ to make some functionality work smoother.
 
 ## Running locally
 
-If you want the email sending to work, you need to add a `.env.gmail` file.
+If you want the email sending to work, you need to add a `.env.local` file.
 In this file there should only be two values on their own rows. `GMAIL_CODE` and
 `EMAIL_SENDER`.
 
 Example of this file:
 
 ```bash
-# cat .env.gmail
-aa bb cc dd
-email.address@gmail.com
+# cat .env.gmail (notice that there should not be quotes)
+GMAIL_CODE=aa bb cc dd
+EMAIL_SENDER=email.address@gmail.com
 ```
-
-> [!NOTE]
-> The order matters! You need to put the code before the sender address.

@@ -40,21 +40,16 @@
               goose # go database migrations
             ];
             shellHook = ''
-              clear
-              # email env variables
-              # the `.env.gmail` file should include the code on the first line
-              # and the sender email on the second. Like so:
-              # aa bb cc dd
-              # email.sender@gmail.com
-              export GMAIL_CODE=$(head -n 1 .env.gmail | tail -n 1)
-              export EMAIL_SENDER=$(head -n 2 .env.gmail | tail -n 1)
-              VIOLET='\033[0;35m'
-              CLEAR='\033[0m'
-              # echo -e "💽$VIOLET Go development shell (with Templ) $CLEAR"
+              # to make the email sending work locally the `.env.local` file 
+              # should include the following variables (no quotes)
+              # GMAIL_CODE=aa bb cc dd
+              # EMAIL_SENDER=email.sender@gmail.com
+              export GMAIL_CODE=$(grep "GMAIL_CODE" .env.gmail | cut -d"=" -f2)
+              export EMAIL_SENDER=$(grep "EMAIL_SENDER" .env.gmail | cut -d"=" -f2)
             '';
-            # env variables
-            SECRET_TOKEN = "mcxDEK1RraGkuHVn6STOt-9OnOhRFC3l";
+            # non-secret env variables for development
             DEVELOPMENT = true;
+            SECRET_TOKEN = "mcxDEK1RraGkuHVn6STOt-9OnOhRFC3l";
             ALLOWED_ORIGINS = [
               "http://localhost:8080"
               "https://localhost:8080"
