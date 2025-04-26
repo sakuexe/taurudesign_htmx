@@ -1,9 +1,14 @@
 package logging
 
 import (
+	"errors"
+	"fmt"
 	"log/slog"
 	"os"
+	"path"
 )
+
+const LogDirectory = "logs"
 
 // sets the default slogger for the application
 // this way new loggers dont need to be created before logging
@@ -32,8 +37,51 @@ func setDevLogger() *slog.Logger {
 
 // returns a logger for production use
 func setProdLogger() *slog.Logger {
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+	cwd, err := os.Getwd()
+	if err != nil {
+		cwd = "."
+	}
+
+	logFile, err := createLogFile()
+	if err != nil {
+		slog.Error("Error creating log file, using stdin instead",
+			"error", err.Error(),
+			"path", path.Join(cwd, "logs"))
+		panic("Could not create a production logger...")
+	}
+
+	logger := slog.New(slog.NewJSONHandler(logFile, &slog.HandlerOptions{
 		Level: slog.LevelInfo,
 	}))
 	return logger
+}
+
+func createLogFile() (*os.File, error) {
+	logDirInfo, err := os.Stat(LogDirectory)
+	if err != nil {
+		slog.Info("No log directory was found, creating it", "path", LogDirectory)
+		// user and group has full permissions, others none
+		err := os.Mkdir(LogDirectory, 0770); if err != nil {
+			return nil, err
+		}
+	}
+
+	if logDirInfo != nil && !logDirInfo.IsDir() {
+		return nil, errors.New("Logs directory is not a directory")
+	}
+
+	// give all of the replicas their own log files
+	hostname, err := os.Hostname()
+	if err != nil {
+		return nil, err
+	}
+
+	logPath := path.Join(LogDirectory, fmt.Sprintf("%s.json", hostname))
+
+	logFile, err := os.Create(logPath)
+	if err != nil {
+		return nil, err
+	}
+
+	return logFile, nil
 }
