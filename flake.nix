@@ -38,14 +38,15 @@
               # https://search.nixos.org/packages?channel=24.11&show=css-html-js-minify&from=0&size=50&sort=relevance&type=packages&query=minify+css
               pkgs-stable.sqlc # typesafe sql generator
               goose # go database migrations
+              go-tools # staticcheck
             ];
             shellHook = ''
               # to make the email sending work locally the `.env.local` file 
               # should include the following variables (no quotes)
               # GMAIL_CODE=aa bb cc dd
               # EMAIL_SENDER=email.sender@gmail.com
-              export GMAIL_CODE=$(grep "GMAIL_CODE" .env.gmail | cut -d"=" -f2)
-              export EMAIL_SENDER=$(grep "EMAIL_SENDER" .env.gmail | cut -d"=" -f2)
+              export GMAIL_CODE=$(grep "GMAIL_CODE" .env.local | cut -d"=" -f2)
+              export EMAIL_SENDER=$(grep "EMAIL_SENDER" .env.local | cut -d"=" -f2)
             '';
             # non-secret env variables for development
             DEVELOPMENT = true;
