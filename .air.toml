@@ -2,14 +2,12 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-  bin = "./tmp/main -p 8081"
+  bin = "./bin/website -p 8081"
   # remember to generate templ BEFORE building and serving
   cmd = """
     templ generate \
     && tailwindcss -i static/css/site.css -o static/css/tailwind.css \
-    && go build \
-      -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=${TEMPLATE_MOD_TIME}'" \
-      -o ./tmp/main ."""
+    && ./build.sh"""
   delay = 1000
   exclude_dir = ["assets", "tmp", "vendor", "node_modules", "logs"]
   exclude_file = []

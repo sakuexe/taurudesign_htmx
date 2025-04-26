@@ -1,52 +1,35 @@
 # build stage
-FROM golang:alpine AS builder
+FROM nixos/nix AS builder
 
-ENV TEMPL_VERSION=v0.3.819
 WORKDIR /go/src/taurudesign/
+ENV NIX_CONFIG='experimental-features = nix-command flakes'
 
 COPY go.mod go.sum ./
-
-# install the dependencies on alpine
-RUN apk add --update npm
-RUN apk add coreutils
-RUN apk add git
+COPY flake.nix flake.lock ./
 
 # Download dependencies
-RUN go mod download && go mod verify
+RUN nix develop -c go mod download
+RUN nix develop -c go mod verify
 
 # build templates
 COPY ./internal/templates/ ./internal/templates/
-RUN go install github.com/a-h/templ/cmd/templ@${TEMPL_VERSION}
-RUN templ generate
-RUN find ./internal/templates/**/*_templ.go
+RUN nix develop -c templ generate
 
 # build tailwind
 COPY ./static/css/ ./static/css
-RUN npm install tailwindcss @tailwindcss/cli
-RUN npx @tailwindcss/cli -i static/css/site.css -o static/css/tailwind.css
+RUN nix develop -c tailwindcss -i static/css/site.css -o static/css/tailwind.css
 
 COPY . .
 
-# Build the project (x86)
-RUN TEMPLATE_MOD_TIME=$(./modtimes.sh) && \
-  CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-  go build \
-  -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=$TEMPLATE_MOD_TIME'" \
-  -o ./website .
+# build the project
+RUN nix develop -c ./build.sh
 
-# build the arm version
-RUN TEMPLATE_MOD_TIME=$(./modtimes.sh) && \
-  CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
-  go build \
-  -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=${TEMPLATE_MOD_TIME}'" \
-  -o ./website-arm .
-
-# Deploy stage
-FROM scratch
+# deployment stage
+FROM scratch AS deployment
 
 WORKDIR /root/
 
-COPY --from=builder /go/src/taurudesign/website .
-COPY --from=builder /go/src/taurudesign/website-arm .
+COPY --from=builder /go/src/taurudesign/bin/website .
+COPY --from=builder /go/src/taurudesign/bin/website-arm .
 
 ENTRYPOINT ["./website", "--port", "80"]

@@ -48,7 +48,6 @@
               # email.sender@gmail.com
               export GMAIL_CODE=$(head -n 1 .env.gmail | tail -n 1)
               export EMAIL_SENDER=$(head -n 2 .env.gmail | tail -n 1)
-              export TEMPLATE_MOD_TIME=$(./modtimes.sh)
               VIOLET='\033[0;35m'
               CLEAR='\033[0m'
               # echo -e "💽$VIOLET Go development shell (with Templ) $CLEAR"
@@ -61,9 +60,9 @@
               "https://localhost:8080"
             ];
             # db
-            GOOSE_DRIVER="sqlite3";
-            GOOSE_DBSTRING="./db/taurudesign.db";
-            GOOSE_MIGRATION_DIR="./db/migrations";
+            GOOSE_DRIVER = "sqlite3";
+            GOOSE_DBSTRING = "./db/taurudesign.db";
+            GOOSE_MIGRATION_DIR = "./db/migrations";
           };
       }
     );
