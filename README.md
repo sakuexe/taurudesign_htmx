@@ -24,3 +24,19 @@ Example of this file:
 GMAIL_CODE=aa bb cc dd
 EMAIL_SENDER=email.address@gmail.com
 ```
+
+## Log querying
+
+Here are some useful log gueries done with jq
+
+1. Get all logs ordered by date (this could be a good alias)
+
+```bash
+jq -s "sort_by(.time)" logs/*
+```
+
+2. Get all non 200 status codes
+
+```bash
+jq 'map(select(has("status") and .status != 200))'
+```
