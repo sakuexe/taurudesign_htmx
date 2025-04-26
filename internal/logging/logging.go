@@ -1,10 +1,8 @@
 package logging
 
 import (
-	"errors"
 	"log/slog"
 	"os"
-	"path"
 )
 
 // sets the default slogger for the application
@@ -34,48 +32,8 @@ func setDevLogger() *slog.Logger {
 
 // returns a logger for production use
 func setProdLogger() *slog.Logger {
-	cwd, err := os.Getwd()
-	if err != nil {
-		cwd = "."
-	}
-
-	logFile, err := createLogFile("logs")
-	if err != nil {
-		slog.Error("Error creating log file, using stdin instead",
-			"error", err.Error(),
-			"path", path.Join(cwd, "logs"))
-		return slog.New(slog.NewJSONHandler(os.Stdin, &slog.HandlerOptions{
-			Level: slog.LevelInfo,
-		}))
-	}
-
-	logger := slog.New(slog.NewJSONHandler(logFile, &slog.HandlerOptions{
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
 		Level: slog.LevelInfo,
 	}))
 	return logger
-}
-
-func createLogFile(logDir string) (*os.File, error) {
-	logFileName := "logs.json"
-
-	logDirInfo, err := os.Stat(logDir)
-	if err != nil {
-		slog.Info("No log directory was found, creating it", "path", logDir)
-		// user and group has full permissions, others none
-		err := os.Mkdir(logDir, 0770); if err != nil {
-			return nil, err
-		}
-	}
-
-	if logDirInfo != nil && !logDirInfo.IsDir() {
-		return nil, errors.New("Logs directory is not a directory")
-	}
-
-	logPath := path.Join(logDir, logFileName)
-	logFile, err := os.Create(logPath)
-	if err != nil {
-		return nil, err
-	}
-
-	return logFile, nil
 }
