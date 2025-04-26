@@ -25,6 +25,9 @@ var (
 
 // sets the csrftoken cookie and returns the token
 func SetCsrfToken(w *http.ResponseWriter) error {
+	if SecretToken == "" {
+		return errors.New("SECRET_TOKEN enviroment variable was not set")
+	}
 	_, isDevMode := os.LookupEnv("DEVELOPMENT")
 
 	csrfToken, err := generateCsrfToken()

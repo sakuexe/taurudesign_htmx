@@ -101,7 +101,8 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 
 	err := security.SetCsrfToken(&writer)
 	if err != nil {
-		http.Error(writer, err.Error(), 500)
+		http.Error(writer, err.Error(), http.StatusInternalServerError)
+		return
 	}
 
 	component := contact.Index(&layoutData, &pageData)

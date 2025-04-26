@@ -24,6 +24,7 @@ func LoginPageHandler(w http.ResponseWriter, r *http.Request) {
     err := security.SetCsrfToken(&w)
     if err != nil {
         http.Error(w, err.Error(), 500)
+		return
     }
 
 	if r.URL.Query().Get("error") == "internalservererror" {
