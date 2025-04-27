@@ -6,14 +6,17 @@ type IndexData struct {
 	BenefitCards []BenefitCard
 }
 
-templ indexHeadContent() {
-}
-
 templ Index(layoutData *templates.LayoutData, pageData *IndexData) {
-	@templates.Layout(layoutData, indexHeadContent()) {
+	@templates.Layout(layoutData, nil) {
 		@aboutUs()
 		@benefits(pageData.BenefitCards)
-		<div id="threejs-index-wide" class="overflow-clip h-64"></div>
+		<div class="overflow-clip h-64 bg-primary-fg max-w-[1400px] mx-auto">
+			<img
+				src="/static/images/collage.webp"
+				alt=""
+				class="object-cover object-center w-full h-full"
+			/>
+		</div>
 		@offerings()
 	}
 }
@@ -45,7 +48,7 @@ templ aboutUs() {
 			<img
 				src="/static/images/3d_printing/3d_printing_2.webp"
 				alt=""
-				class="colorize object-cover object-center w-full h-full"
+				class="object-cover object-center w-full h-full"
 			/>
 		</div>
 	</section>
