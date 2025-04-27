@@ -1,8 +1,14 @@
 package handlers
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/sakuexe/taurudesign/internal/templates/errors"
+)
 
 func NotFoundHandler(w http.ResponseWriter, r *http.Request) {
-    w.WriteHeader(404)
-    w.Write([]byte("404 - Page not found, you fucking goof"))
+    w.WriteHeader(http.StatusNotFound)
+
+	component := errors.NotFound()
+	component.Render(r.Context(), w)
 }

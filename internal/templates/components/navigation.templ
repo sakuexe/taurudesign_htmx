@@ -1,14 +1,12 @@
-package templates
-
-import "github.com/sakuexe/taurudesign/internal/templates/components"
+package components
 
 // styling in navigation.css
-templ navigation() {
+templ Navigation() {
 	<nav>
 		<div>
 			<div class="nav-heading">
 				<a href="/">
-					@components.Logo("")
+					@Logo("")
 				</a>
 				<button type="button" aria-label="navigaation avaaminen/sulkeminen">
 					<div class="line"></div>

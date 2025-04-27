@@ -1,0 +1,38 @@
+package errors
+
+import "github.com/sakuexe/taurudesign/internal/templates/components"
+
+templ NotFound() {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>404 | Taurudesign Oy</title>
+			<meta property="og:title" content="404 | Taurudesign Oy" />
+			<!-- favicon -->
+			<link rel="icon" type="image/svg+xml" href="/static/favicon.svg"/>
+			<link rel="icon" type="image/x-icon" href="/static/favicon.ico"/>
+			<!-- global css -->
+			<link href="/static/css/tailwind.css" rel="stylesheet"/>
+			<!-- error page css -->
+			<link href="/static/css/errorpage.css" rel="stylesheet"/>
+			<!-- javascript -->
+			<script src="/static/js/navigation.js" defer></script>
+		</head>
+		<body id="error-page">
+      <heading>
+        @components.Navigation()
+      </heading>
+			<main>
+        <div>
+          <div class="error-message">
+            <h1>404</h1>
+            <p>Sivua ei löytynyt</p>
+          </div>
+          <a href="/">Palaa etusivulle</a>
+        </div>
+			</main>
+		</body>
+	</html>
+}

@@ -1,0 +1,41 @@
+#error-page main {
+  display: grid;
+  place-items: center;
+  flex-grow: 1;
+}
+
+#error-page main > div {
+  padding: 1.25rem 2rem;
+  text-align: center;
+  font-size: 1.25rem;
+}
+
+#error-page main > div > *:not(:last-child) {
+  margin-bottom: 2rem;
+}
+
+#error-page main h1 {
+  font-size: 4rem;
+  font-weight: bold;
+  line-height: 1;
+  position: relative;
+}
+
+#error-page main h1::before {
+  content: "";
+  width: 110%;
+  height: 0.8rem;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--color-secondary);
+  z-index: -1;
+}
+
+#error-page .error-message {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+}

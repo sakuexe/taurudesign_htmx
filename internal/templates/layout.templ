@@ -53,14 +53,14 @@ templ Layout(pageData *LayoutData, headContent templ.Component) {
 				}
 			</heading>
 			<main class="grow mb-20 space-y-20 relative">
-				@navigation()
+				@components.Navigation()
 				{ children... }
 			</main>
 			<div class="space-y-20">
 				if (pageData.ShowCta) {
 					@components.Cta()
 				}
-				@footer()
+				@components.Footer()
 			</div>
 		</body>
 	</html>
