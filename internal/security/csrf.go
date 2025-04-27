@@ -30,7 +30,7 @@ func SetCsrfToken(w *http.ResponseWriter) error {
 	}
 	_, isDevMode := os.LookupEnv("DEVELOPMENT")
 
-	csrfToken, err := generateCsrfToken()
+	csrfToken, err := GenerateCsrfToken()
 	if err != nil {
 		slog.Error("Could not create csrf token for work page", "error", err)
 		return errors.New("Could not &&&*generate csrf token")
@@ -52,7 +52,7 @@ func SetCsrfToken(w *http.ResponseWriter) error {
 }
 
 // generate a signed csrf token
-func generateCsrfToken() (string, error) {
+func GenerateCsrfToken() (string, error) {
 	randomSize := 8 // bytes
 	// gather the values of the token
 	timestamp := fmt.Sprint(time.Now().Unix())

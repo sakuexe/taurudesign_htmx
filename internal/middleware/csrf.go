@@ -10,7 +10,9 @@ import (
 	"github.com/sakuexe/taurudesign/internal/security"
 )
 
-var allowedOrigins []string
+var (
+	allowedOrigins []string
+)
 
 func init() {
 	originsEnv := os.Getenv("ALLOWED_ORIGINS")
@@ -40,29 +42,29 @@ func validateOrigin(r *http.Request) bool {
 	referer := r.Header.Get("Referer")
 	origin := r.Header.Get("Origin")
 
-  // empty refer or origin headers
+	// empty refer or origin headers
 	if referer == "" || origin == "" {
 		slog.Warn(
 			"Referer- and/or Origin-header not found",
 			"referer", referer,
-      "origin", origin,
+			"origin", origin,
 		)
 		return false
-  }
+	}
 
-  // check if referer is found within one of the allowed origins
-  var originHits int8 = 0
-  for _, allowedOrigin := range allowedOrigins {
-    if strings.HasPrefix(referer, allowedOrigin) {
-      originHits++
-    }
-  }
-  if originHits == 0 {
+	// check if referer is found within one of the allowed origins
+	var originHits int8 = 0
+	for _, allowedOrigin := range allowedOrigins {
+		if strings.HasPrefix(referer, allowedOrigin) {
+			originHits++
+		}
+	}
+	if originHits == 0 {
 		slog.Warn("Invalid Referer header", "referer", referer)
 		return false
-  }
+	}
 
-  // check for origin in allowedOrigins
+	// check for origin in allowedOrigins
 	if !slices.Contains(allowedOrigins, origin) {
 		slog.Warn(
 			"Origin header value not found in ALLOWED_ORIGINS environment variable",
