@@ -3,6 +3,7 @@ package middleware
 import (
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -19,18 +20,18 @@ func Logging(next http.Handler) http.Handler {
 		next.ServeHTTP(wrapped, r)
 
 		// don't log requests to static files
-		if strings.Contains(r.URL.Path, "/static/") {
+		if strings.HasPrefix(r.URL.Path, "/static/") {
 			return
 		}
 
-		// log failed requests with a higher level
-		if wrapped.statusCode != 200 {
+		// log failed on non 200 and 300 codes
+		if strings.HasPrefix(strconv.Itoa(wrapped.statusCode), "2") && strings.HasPrefix(strconv.Itoa(wrapped.statusCode), "3") {
 			slog.Warn(
 				"Request failed",
 				"path", r.URL.Path,
 				"status", wrapped.statusCode,
 				"method", r.Method,
-				"elapsed_time_s", time.Since(start).Seconds(),
+				"duration", time.Since(start).String(),
 			)
 			return
 		}
@@ -40,7 +41,7 @@ func Logging(next http.Handler) http.Handler {
 			"path", r.URL.Path,
 			"status", wrapped.statusCode,
 			"method", r.Method,
-			"elapsed_time_s", time.Since(start).Seconds(),
+			"duration", time.Since(start).String(),
 		)
 	})
 }

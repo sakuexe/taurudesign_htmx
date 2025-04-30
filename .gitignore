@@ -17,3 +17,7 @@ tailwind.css
 
 # log files
 logs/
+
+# database temp files
+*.db-shm
+*.db-wal
