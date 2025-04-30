@@ -12,13 +12,14 @@ const cspPolicy = "default-src 'none';" +
 	// only allow own images and images with https
 	"img-src 'self' https://*;" +
 	// iframes and form submissions
-	"frame-ancestors 'none'; form-action 'self';"
+	"frame-ancestors 'none'; form-action 'self';" +
+	"object-src 'none';"
 
 func SecurityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Content Security Policy (CSP)
 		w.Header().Set("Content-Security-Policy", cspPolicy)
-		w.Header().Set("Referrer-Policy", "no-referrer-when-downgrade")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		w.Header().Set("Cross-Origin-Resource-Policy", "same-site")
