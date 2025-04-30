@@ -69,7 +69,7 @@ func Authenticate(next http.Handler) http.Handler {
 
         issuer, err := claims.GetIssuer()
         if err != nil {
-            slog.Error("Could not find issuer in token", "error", err)
+            slog.Warn("Could not find issuer in token", "error", err)
             http.Redirect(w, r, "/login", http.StatusFound)
             return
         }
@@ -81,7 +81,7 @@ func Authenticate(next http.Handler) http.Handler {
 
         audience, err := claims.GetAudience()
         if err != nil {
-            slog.Error("Could not find audience in token", "error", err)
+            slog.Warn("Could not find audience in token", "error", err)
             http.Redirect(w, r, "/login", http.StatusFound)
             return
         }

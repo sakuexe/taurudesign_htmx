@@ -1,0 +1,29 @@
+package middleware
+
+import "net/http"
+
+// https://medium.com/@bpschorr/adding-a-csp-to-your-web-app-3a74f15120e6
+const cspPolicy = "default-src 'none';" +
+	// connection restricts the URLS which can be loaded using scripts
+	"connect-src 'self' https://*.taurudesign.com;" +
+	// tweak these in the future if needed
+	"script-src 'unsafe-inline' 'self';" +
+	"style-src 'unsafe-inline' 'self';" +
+	// only allow own images and images with https
+	"img-src 'self' https://*;" +
+	// iframes and form submissions
+	"frame-ancestors 'none'; form-action 'self';"
+
+func SecurityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Content Security Policy (CSP)
+		w.Header().Set("Content-Security-Policy", cspPolicy)
+		w.Header().Set("Referrer-Policy", "no-referrer-when-downgrade")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+		w.Header().Set("Cross-Origin-Resource-Policy", "same-site")
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+
+		next.ServeHTTP(w, r)
+	})
+}

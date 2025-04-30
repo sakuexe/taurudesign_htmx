@@ -99,6 +99,7 @@ func main() {
 		middleware.Logging,
 		middleware.Database(db, queries),
 		middleware.Caching,
+		middleware.SecurityHeaders,
 	)
 
 	server := http.Server{
@@ -106,7 +107,7 @@ func main() {
 		Handler: stack(router),
 	}
 
-	slog.Info("Server started", "port", port, "time", time.Now().Local())
+	slog.Info("Server started and thats a fact", "port", port, "time", time.Now().Local())
 	err := server.ListenAndServe()
 	if err != nil {
 		slog.Error("Server failed", "error", err.Error())

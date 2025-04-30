@@ -64,7 +64,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
     currentUser, err := queries.GetUser(r.Context(), formData.Username)
     if err != nil {
-        slog.Error(fmt.Sprintf("Could not fetch user '%s' from database", formData.Username), "error", err, "reason", "username")
+        slog.Warn(fmt.Sprintf("Could not fetch user '%s' from database", formData.Username), "error", err, "reason", "username")
         formData.Errors = append(formData.Errors, "Username/password is invalid")
         component := login.LoginForm(&formData)
         w.WriteHeader(http.StatusUnauthorized)
@@ -74,7 +74,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
     passwordMatchError := bcrypt.CompareHashAndPassword([]byte(currentUser.Password), []byte(formData.Password))
     if passwordMatchError != nil {
-        slog.Error(
+        slog.Warn(
             "Passwords do not match",
             "error", passwordMatchError.Error(),
             "username", formData.Username,
