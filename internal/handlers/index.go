@@ -40,6 +40,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		},
 		{
 			Heading: "Kustannustehokkuus",
+			// TODO: add text about why it is cheaper to fix instead of buy new
 			Subheading: `3D-tulostus on muita valmistustekniikkoja halvempi.
             Tämä tekee siitä sopivan myös yksityishenkilöille, yrityksien lisäksi.`,
 		},

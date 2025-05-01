@@ -6,8 +6,8 @@ import "net/http"
 const cspPolicy = "default-src 'none';" +
 	// connection restricts the URLS which can be loaded using scripts
 	"connect-src 'self' https://*.taurudesign.com;" +
-	// tweak these in the future if needed
-	"script-src 'unsafe-inline' 'self';" +
+	// the unsafe-inline should be removed, but it breaks shit, so fuck it for now
+	"script-src 'unsafe-inline' 'self' https://cdn.jsdelivr.net;" +
 	"style-src 'unsafe-inline' 'self';" +
 	// only allow own images and images with https
 	"img-src 'self' https://*;" +

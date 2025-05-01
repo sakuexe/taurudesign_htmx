@@ -49,7 +49,8 @@ func ServicesHandler(w http.ResponseWriter, r *http.Request) {
     pageData.ServiceCards = []services.ServiceCard{
         {
             ImageSrc: "static/images/placeholder-icon.svg",
-            Heading:  "3D-tulostus",
+			// TODO: reimagine the wording of this (keep the service)
+            Heading:  "3D-tulostus palvelu",
             BodyText: `Löytyykö sinulta 3D-malli jonka haluat tulostaa? Meiltä on
             mahdollista saada tulostukset monella eri materiaalilla helposti ja
             nopeasti.`,
@@ -63,12 +64,14 @@ func ServicesHandler(w http.ResponseWriter, r *http.Request) {
         {
             ImageSrc: "static/images/placeholder-icon.svg",
             Heading:  "Piirrustustyöt",
-            BodyText: `Tarvitsetko apua tekemään ideastasi konkreettinen piirros? 
-            Suunnittelemme työsi ja jätämme tulostuksen/jatkotyön sinulle.`,
+			// TODO: improve the second sentence
+            BodyText: `Tarvitsetko mallistasi teknisen piiroksen jatkojalostusta varten? 
+            Me pystymme tuottamaan sinulle yksityiskohtaisen.`,
         },
         {
             ImageSrc: "static/images/placeholder-icon.svg",
             Heading:  "Freelance",
+			// TODO: rewrite this in a way that includes enterprise solutions
             BodyText: `Tarvitseeko yrityksesi apuja kiireiseen sesonkiin? Etsitkö
             erityisosaamista prototyyppeihin tai osaksi kehityksen prosessia? Ota
             meihin yhteyttä!`,
