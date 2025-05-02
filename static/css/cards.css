@@ -22,11 +22,28 @@
   text-align: center;
 }
 
-.card > .card-body {
+/* the card content sections */
+.card > :not(.card-header):not(.card-footer):not(.card-extra-info):not(.wide) {
   padding: var(--padding);
-  flex-grow: 1;
+  /* flex-grow: 1; */
 }
 
+.card > .card-footer {
+  padding: calc(var(--block-padding) / 2) var(--inline-padding);
+  border-top: inherit;
+  text-align: center;
+}
+
+/* extra information with a accent color background */
+.card .card-extra-info {
+  background-color: var(--color-secondary);
+  padding: calc(var(--block-padding) / 4) var(--inline-padding);
+  text-align: center;
+  font-style: italic;
+  font-size: 1.25em;
+}
+
+/* price cards specifics */
 ul.property-list > li {
   position: relative;
   display: flex;
@@ -49,29 +66,3 @@ ul.property-list > li > svg.not-included {
   stroke: var(--color-secondary);
 }
 
-.card > .card-footer {
-  padding: calc(var(--block-padding) / 2) var(--inline-padding);
-  border-top: inherit;
-  text-align: center;
-}
-
-.card > .card-footer .price {
-  font-size: 1.5em;
-  font-weight: bold;
-}
-
-.card > .card-footer .original-price {
-  text-decoration: line-through;
-  color: var(--color-secondary);
-}
-
-.card > .card-footer .sale-percentage {
-  color: var(--color-secondary);
-}
-
-/* extra message below the footer */
-.card > .card-extra-info {
-  background-color: var(--color-secondary);
-  padding: calc(var(--block-padding) / 2) var(--inline-padding);
-  text-align: center;
-}

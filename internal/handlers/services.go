@@ -46,7 +46,7 @@ func ServicesHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
     pageData := services.ServicesData{}
-    pageData.ServiceCards = []services.ServiceCard{
+    pageData.ServiceCards = []services.ServiceCardContent{
         {
             ImageSrc: "static/images/placeholder-icon.svg",
             Heading:  "Tulostus palvelu",
