@@ -24,11 +24,15 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	designPrice := business.ServicePrices[business.Design]
+	printingPrice := business.ServicePrices[business.Printing]
+	modelingPrice := business.ServicePrices[business.Modeling]
+
 	pageData := services.PricingCardsContent{
 		Design: services.CardContent{
 			Heading:         "Suunnittelu ja mallinnus",
-			Price:           25.99,
-			SalePrice:       0,
+			Price:           designPrice.PriceToEuros(calculator.alvIncluded),
+			SalePrice:       designPrice.SaleToEuros(calculator.alvIncluded),
 			AdditionalPrice: 0,
 			Comparisons: []services.ComparisonItem{
 				{Name: "Suunnittelu ja mallinnus", IsIncluded: true},
@@ -39,9 +43,9 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 
 		Printing: services.CardContent{
 			Heading:         "3D-tulostuspalvelu",
-			Price:           25.99,
-			SalePrice:       22.99,
-			AdditionalPrice: float64(calculator.material.PriceCents) / 100,
+			Price:           printingPrice.PriceToEuros(calculator.alvIncluded),
+			SalePrice:       printingPrice.SaleToEuros(calculator.alvIncluded),
+			AdditionalPrice: calculator.material.PriceToEuros(),
 			Comparisons: []services.ComparisonItem{
 				{Name: "Suunnittelu ja mallinnus", IsIncluded: false},
 				{Name: "Tulostus", IsIncluded: true},
@@ -51,9 +55,9 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 
 		Modeling: services.CardContent{
 			Heading:         "3D-mallinnus",
-			Price:           25.99,
-			SalePrice:       0,
-			AdditionalPrice: float64(calculator.material.PriceCents) / 100,
+			Price:           modelingPrice.PriceToEuros(calculator.alvIncluded),
+			SalePrice:       modelingPrice.SaleToEuros(calculator.alvIncluded),
+			AdditionalPrice: calculator.material.PriceToEuros(),
 			Comparisons: []services.ComparisonItem{
 				{Name: "Suunnittelu ja mallinnus", IsIncluded: true},
 				{Name: "Tulostus", IsIncluded: true},

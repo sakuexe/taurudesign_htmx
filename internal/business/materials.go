@@ -23,3 +23,7 @@ var AvailableMaterials = []Material{
 		PriceCents: 1099,
 	},
 }
+
+func (m Material) PriceToEuros() float64 {
+	return float64(m.PriceCents) / 100
+}
