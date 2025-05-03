@@ -1,0 +1,33 @@
+#price-calculator {
+  display: grid;
+  gap: 1rem;
+}
+
+#price-calculator hr {
+  border: 1px solid var(--color-primary-fg);
+}
+
+#price-calculator > input {
+  display: none;
+}
+
+.price-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.price-inputs > .buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 2px solid var(--color-primary-fg);
+}
+
+.price-inputs > .buttons > button {
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.price-inputs > .buttons > button.active {
+  background-color: var(--color-primary-fg);
+}

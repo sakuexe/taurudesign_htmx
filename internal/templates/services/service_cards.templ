@@ -3,152 +3,184 @@ package services
 import "fmt"
 import "math"
 
-type cardContent struct {
-	header        string
-	price         float64
-	originalPrice float64
-	hasDesign     bool
-	hasPrinting   bool
-	hasPhysical   bool
+type CardContent struct {
+	Heading         string
+	Price           float64
+	SalePrice       float64
+	AdditionalPrice float64
+	Comparisons     []comparisonItem
+}
+
+// use a custom type because maps are ordered randomly
+type comparisonItem struct {
+	name       string
+	isIncluded bool
+}
+
+type PricingCardsContent struct {
+	Design   CardContent
+	Printing CardContent
+	Modeling CardContent
 }
 
 var availableMaterials = []string{
-  "PLA",
-  "PETG",
-  "ABS",
-  "Erikoismateriaalit",
+	"PLA",
+	"PETG",
+	"ABS",
+	"Erikoismateriaalit",
 }
 
 templ serviceCards() {
-	<div class="content wide">
-		<div class="wide card-container">
-			@ServiceCard(&cardContent{
-				header:      "Piirrustustyöt",
-				price:       25.99,
-				hasDesign:   true,
-				hasPrinting: false,
-				hasPhysical: false,
-			})
-			@ServiceCard(&cardContent{
-				header:        "3D-tulostus",
-				price:         10.99,
-				originalPrice: 15.99,
-				hasDesign:     false,
-				hasPrinting:   true,
-				hasPhysical:   true,
-			})
-			@ServiceCard(&cardContent{
-				header:      "3D-mallinnus",
-				price:       34.99,
-				hasDesign:   true,
-				hasPrinting: true,
-				hasPhysical: true,
-			})
-		</div>
+	<div class="content">
+		@PricingCards(&PricingCardsContent{
+			Design: CardContent{
+				Heading:         "Suunnittelu ja mallinnus",
+				Price:           25.99,
+				SalePrice:       0,
+				AdditionalPrice: 0,
+				Comparisons: []comparisonItem{
+					{"Suunnittelu ja mallinnus", true},
+					{"Tulostus", false},
+					{"Fyysinen toimitus", false},
+				},
+			},
+			Printing: CardContent{
+				Heading:         "3D-tulostuspalvelu",
+				Price:           25.99,
+				SalePrice:       22.99,
+				AdditionalPrice: 2.59,
+				Comparisons: []comparisonItem{
+					{"Suunnittelu ja mallinnus", false},
+					{"Tulostus", true},
+					{"Fyysinen toimitus", true},
+				},
+			},
+			Modeling: CardContent{
+				Heading:         "3D-mallinnus",
+				Price:           25.99,
+				SalePrice:       0,
+				AdditionalPrice: 2.59,
+				Comparisons: []comparisonItem{
+					{"Suunnittelu ja mallinnus", false},
+					{"Tulostus", true},
+					{"Fyysinen toimitus", true},
+				},
+			},
+		})
 	</div>
 }
 
-// TODO: refactor to include calculators within each card that is applicable to it
-templ ServiceCard(content *cardContent) {
+templ PricingCards(content *PricingCardsContent) {
+	<form
+		hx-post="/services/calculator"
+    hx-trigger="change"
+		id="price-calculator"
+		class="wide"
+	>
+		// hidden fields for state
+		<input type="text" name="honeypot" id="honeypot"/>
+		<input
+			type="checkbox"
+			name="is-enterprise"
+			id="is-enterprise"
+		/>
+		<input
+			type="checkbox"
+			name="no-alv"
+			id="no-alv"
+		/>
+		// the price calculation inputs
+		<div class="price-inputs">
+			<div class="buttons">
+				<button type="button" class="active">Normaali</button>
+				<button type="button">Yrityspalvelut</button>
+			</div>
+			<div class="buttons">
+				<button type="button" class="active">Alv 25.5 &percnt;</button>
+				<button type="button">Alv 0 &percnt;</button>
+			</div>
+			<label class="grid gap-2">
+				Tulostusmateriaali
+				<select
+					name="material"
+					id="material"
+					class="px-4 py-2 border-2 border-primary-fg"
+				>
+					for _, material := range availableMaterials {
+						<option
+							value={ material }
+						>{ material }</option>
+					}
+				</select>
+			</label>
+		</div>
+		<hr/>
+		<div class="card-container">
+			@priceCard(content.Design)
+			@priceCard(content.Printing)
+			@priceCard(content.Modeling)
+		</div>
+	</form>
+}
+
+templ priceCard(content CardContent) {
 	<div class="card">
 		<div class="card-header">
-			<h4>{ content.header }</h4>
+			<h4>{ content.Heading }</h4>
 		</div>
-    // sale percentage
-    if content.originalPrice > 0 {
-      <div class="card-extra-info">
-        <p class="sale-percentage">
-          // calculate the percentage that the price has changed because of a sale or something
-          { fmt.Sprint(math.Round(content.price / content.originalPrice * 100) - 100) } &percnt;
-        </p>
-      </div>
-    }
-    // price section
-    <div>
-      <p>
-        <span class="text-4xl font-bold">{ fmt.Sprint(content.price) }</span>
-        <span>&euro;/h</span>
-        if content.originalPrice > 0 {
-          <span class="original-price line-through text-primary/50">
-            { fmt.Sprint(content.originalPrice) } &euro;
-          </span>
-        }
-      </p>
-      <p>
-        &plus; <span class="font-bold text-xl">2.59</span> &euro;/m
-      </p>
-    </div>
-    // alv buttons
-    <div class="wide grid grid-cols-2 border-y-2 border-primary-fg">
-      <button type="button" class="bg-primary-fg px-4 py-1">Alv 25.5 &percnt;</button>
-      <button type="button">Alv 0 &percnt;</button>
-    </div>
-    // the main comparison content
+		// price section
+		<div class="border-b-2 border-primary-fg">
+			<p>
+				if content.SalePrice > 0 {
+					<span class="text-4xl font-bold">{ fmt.Sprint(content.SalePrice) }</span>
+					<span>&euro;/h</span>
+					<span class="original-price line-through text-primary/50">
+						{ fmt.Sprint(content.Price) } &euro;
+					</span>
+				} else {
+					<span class="text-4xl font-bold">{ fmt.Sprint(content.Price) }</span>
+					<span>&euro;/h</span>
+				}
+			</p>
+			if content.AdditionalPrice > 0 {
+				<p>
+					&plus; 
+					<span class="font-bold text-xl">{ fmt.Sprint(content.AdditionalPrice) }</span>
+					&euro;/m
+				</p>
+			}
+		</div>
+		// body (the comparisons of what is included)
 		<div class="card-body">
-			<ul class="property-list">
-				<li>
-					if content.hasDesign {
-						<svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
-						</svg>
-					} else {
-						<svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-							<path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
-						</svg>
-					}
-					Suunnittelu ja mallinnus
-				</li>
-				<li>
-					if content.hasPrinting {
-						<svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
-						</svg>
-					} else {
-						<svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-							<path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
-						</svg>
-					}
-					Tulostus
-				</li>
-				<li>
-					if content.hasPhysical {
-						<svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
-						</svg>
-					} else {
-						<svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-							<path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
-						</svg>
-					}
-					Fyysinen toimitus
-				</li>
-			</ul>
+			@comparisonList(&content.Comparisons)
 		</div>
-    // the price calculation inputs
-    <div class="space-y-4 border-t-2 border-primary-fg">
-      <label class="grid gap-2">
-        Tulostusmateriaali
-        <select
-          name="material"
-          id="material"
-          class="px-4 py-2 border-2 border-primary-fg"
-        >
-          for _, material := range availableMaterials {
-            <option
-              value={ material }
-            >{ material }</option>
-          }
-        </select>
-      </label>
-      <label class="space-x-2">
-        <input
-          type="checkbox"
-          name="enterprise"
-          id="enterprise"
-          class="border-2 border-primary-fg accent-secondary"
-        />
-        <span>Yrityspalvelu</span>
-      </label>
-    </div>
+		// sale percentage
+		if content.SalePrice > 0 {
+			<div class="card-extra-info">
+				<p class="sale-percentage">
+					// calculate the percentage that the price has changed because of a sale or something
+					{ fmt.Sprint(math.Round(content.SalePrice / content.Price * 100) - 100) } &percnt;
+				</p>
+			</div>
+		}
 	</div>
+}
+
+templ comparisonList(content *[]comparisonItem) {
+	<ul class="property-list">
+		for _, comparison := range *content {
+			<li>
+				if comparison.isIncluded {
+					<svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+						<path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
+					</svg>
+				} else {
+					<svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+						<path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
+					</svg>
+				}
+				{ comparison.name }
+			</li>
+		}
+	</ul>
 }

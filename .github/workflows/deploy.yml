@@ -11,18 +11,7 @@ name: Publish Docker image
 
 on:
   push:
-    branches: ['main']
-    # only start build when these files/folders have changed
-    paths: 
-      - .github/**
-      - main.go
-      - cmd/**
-      - internal/**
-      - static/**
-      - db/**
-      - Dockerfile
-      - .dockerignore
-      - go.mod
+    branches: ['prod']
 
 env:
   REGISTRY: ghcr.io

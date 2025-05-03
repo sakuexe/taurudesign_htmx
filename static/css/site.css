@@ -3,6 +3,7 @@
 @import url("hero.css");
 @import url("cards.css");
 @import url("animations.css");
+@import url("components/pricecalculator.css");
 @import "tailwindcss";
 
 /* new theme section is the replacement for tailwind.config.js > theme */
