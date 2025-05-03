@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"time"
 
 	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/templates/services"
@@ -24,8 +23,6 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Bad request, could not parse", 422)
 		return
 	}
-	fmt.Println(calculator)
-	time.Sleep(time.Second * 1)
 
 	pageData := services.PricingCardsContent{
 		Design: services.CardContent{
@@ -39,22 +36,24 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 				{Name: "Fyysinen toimitus", IsIncluded: false},
 			},
 		},
+
 		Printing: services.CardContent{
 			Heading:         "3D-tulostuspalvelu",
 			Price:           25.99,
 			SalePrice:       22.99,
-			AdditionalPrice: 2.59,
+			AdditionalPrice: float64(calculator.material.PriceCents) / 100,
 			Comparisons: []services.ComparisonItem{
 				{Name: "Suunnittelu ja mallinnus", IsIncluded: false},
 				{Name: "Tulostus", IsIncluded: true},
 				{Name: "Fyysinen toimitus", IsIncluded: true},
 			},
 		},
+
 		Modeling: services.CardContent{
 			Heading:         "3D-mallinnus",
 			Price:           25.99,
 			SalePrice:       0,
-			AdditionalPrice: 2.59,
+			AdditionalPrice: float64(calculator.material.PriceCents) / 100,
 			Comparisons: []services.ComparisonItem{
 				{Name: "Suunnittelu ja mallinnus", IsIncluded: true},
 				{Name: "Tulostus", IsIncluded: true},

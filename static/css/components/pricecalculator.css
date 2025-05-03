@@ -17,6 +17,7 @@
   gap: 0.75rem;
 }
 
+/* buttons */
 .price-inputs > .buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -25,9 +26,44 @@
 
 .price-inputs > .buttons > button {
   padding: 0.5rem 1rem;
-  pointer-events:all;
+  cursor: pointer;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: all 0.15s var(--ease-in-out);
+  }
 }
 
 .price-inputs > .buttons > button.active {
   background-color: var(--color-primary-fg);
+}
+
+.price-inputs > .buttons > button:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.price-inputs > .buttons > button:hover {
+  background-color: var(--color-primary-fg);
+}
+
+.price-inputs > .buttons > button.active:hover {
+  filter: brightness(1.5);
+}
+
+#price-calculator div:has(>.price) {
+  font-size: 1.25rem;
+  line-height: 1;
+  min-height: 125px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* when the price card has a sale, highlight the borders */
+#price-calculator .card:has(.sale-percentage) {
+  border-color: var(--color-secondary);
+}
+
+/* but don't highlight the inner borders (this could be changed if wanted) */
+#price-calculator .card:has(.sale-percentage) > * {
+  border-color: var(--color-primary-fg);
 }
