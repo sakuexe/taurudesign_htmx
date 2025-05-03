@@ -2,19 +2,20 @@ package services
 
 import "fmt"
 import "math"
+import "github.com/sakuexe/taurudesign/internal/business"
 
 type CardContent struct {
 	Heading         string
 	Price           float64
 	SalePrice       float64
 	AdditionalPrice float64
-	Comparisons     []comparisonItem
+	Comparisons     []ComparisonItem
 }
 
 // use a custom type because maps are ordered randomly
-type comparisonItem struct {
-	name       string
-	isIncluded bool
+type ComparisonItem struct {
+	Name       string
+	IsIncluded bool
 }
 
 type PricingCardsContent struct {
@@ -23,104 +24,57 @@ type PricingCardsContent struct {
 	Modeling CardContent
 }
 
-var availableMaterials = []string{
-	"PLA",
-	"PETG",
-	"ABS",
-	"Erikoismateriaalit",
-}
-
 templ serviceCards() {
 	<div class="content">
-		@PricingCards(&PricingCardsContent{
-			Design: CardContent{
-				Heading:         "Suunnittelu ja mallinnus",
-				Price:           25.99,
-				SalePrice:       0,
-				AdditionalPrice: 0,
-				Comparisons: []comparisonItem{
-					{"Suunnittelu ja mallinnus", true},
-					{"Tulostus", false},
-					{"Fyysinen toimitus", false},
-				},
-			},
-			Printing: CardContent{
-				Heading:         "3D-tulostuspalvelu",
-				Price:           25.99,
-				SalePrice:       22.99,
-				AdditionalPrice: 2.59,
-				Comparisons: []comparisonItem{
-					{"Suunnittelu ja mallinnus", false},
-					{"Tulostus", true},
-					{"Fyysinen toimitus", true},
-				},
-			},
-			Modeling: CardContent{
-				Heading:         "3D-mallinnus",
-				Price:           25.99,
-				SalePrice:       0,
-				AdditionalPrice: 2.59,
-				Comparisons: []comparisonItem{
-					{"Suunnittelu ja mallinnus", false},
-					{"Tulostus", true},
-					{"Fyysinen toimitus", true},
-				},
-			},
-		})
+		<form
+			hx-post="/services"
+			hx-trigger="load,change"
+			hx-swap="outerHTML"
+      hx-target=".card-container"
+			id="price-calculator"
+			class="wide"
+		>
+			// hidden fields for state
+			<input type="text" name="honeypot" id="honeypot"/>
+			<input type="checkbox" name="is-enterprise" id="is-enterprise"/>
+			<input type="checkbox" name="alv-included" id="alv-included"/>
+			// the price calculation inputs
+			<div class="price-inputs">
+				<div class="buttons enterprise">
+					<button type="button" class="active">Normaali</button>
+					<button type="button">Yrityspalvelut</button>
+				</div>
+				<div class="buttons alv">
+					<button type="button" class="active">Alv 25.5 &percnt;</button>
+					<button type="button">Alv 0 &percnt;</button>
+				</div>
+				<label class="grid gap-2">
+					Tulostusmateriaali
+					<select
+						name="material"
+						id="material"
+						class="px-4 py-2 border-2 border-primary-fg"
+					>
+						for _, material := range business.AvailableMaterials {
+							<option
+								value={ material.Name }
+							>{ material.Name }</option>
+						}
+					</select>
+				</label>
+			</div>
+			<hr/>
+			@PricingCards(&PricingCardsContent{})
+		</form>
 	</div>
 }
 
 templ PricingCards(content *PricingCardsContent) {
-	<form
-		hx-post="/services/calculator"
-    hx-trigger="change"
-		id="price-calculator"
-		class="wide"
-	>
-		// hidden fields for state
-		<input type="text" name="honeypot" id="honeypot"/>
-		<input
-			type="checkbox"
-			name="is-enterprise"
-			id="is-enterprise"
-		/>
-		<input
-			type="checkbox"
-			name="no-alv"
-			id="no-alv"
-		/>
-		// the price calculation inputs
-		<div class="price-inputs">
-			<div class="buttons">
-				<button type="button" class="active">Normaali</button>
-				<button type="button">Yrityspalvelut</button>
-			</div>
-			<div class="buttons">
-				<button type="button" class="active">Alv 25.5 &percnt;</button>
-				<button type="button">Alv 0 &percnt;</button>
-			</div>
-			<label class="grid gap-2">
-				Tulostusmateriaali
-				<select
-					name="material"
-					id="material"
-					class="px-4 py-2 border-2 border-primary-fg"
-				>
-					for _, material := range availableMaterials {
-						<option
-							value={ material }
-						>{ material }</option>
-					}
-				</select>
-			</label>
-		</div>
-		<hr/>
-		<div class="card-container">
-			@priceCard(content.Design)
-			@priceCard(content.Printing)
-			@priceCard(content.Modeling)
-		</div>
-	</form>
+	<div class="card-container">
+		@priceCard(content.Design)
+		@priceCard(content.Printing)
+		@priceCard(content.Modeling)
+	</div>
 }
 
 templ priceCard(content CardContent) {
@@ -166,11 +120,11 @@ templ priceCard(content CardContent) {
 	</div>
 }
 
-templ comparisonList(content *[]comparisonItem) {
+templ comparisonList(content *[]ComparisonItem) {
 	<ul class="property-list">
 		for _, comparison := range *content {
 			<li>
-				if comparison.isIncluded {
+				if comparison.IsIncluded {
 					<svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
 						<path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
 					</svg>
@@ -179,7 +133,7 @@ templ comparisonList(content *[]comparisonItem) {
 						<path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
 					</svg>
 				}
-				{ comparison.name }
+				{ comparison.Name }
 			</li>
 		}
 	</ul>

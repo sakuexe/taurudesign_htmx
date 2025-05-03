@@ -19,17 +19,19 @@ type FreelancePoint struct {
 type ServicesData struct {
 	ServiceCards    []ServiceCardContent
 	FreelancePoints []FreelancePoint
-	Calculator      CalculatorData
+}
+
+templ servicesHeadContent() {
+  <script src="/static/js/pricecalculator.js" defer></script>
 }
 
 templ Index(layoutData *templates.LayoutData, pageData *ServicesData) {
-	@templates.Layout(layoutData, nil) {
+	@templates.Layout(layoutData, servicesHeadContent()) {
 		@about(&pageData.ServiceCards)
 		@explanation()
-    @serviceCards()
+		@serviceCards()
 		@sizeInfo()
 		@freelance(&pageData.FreelancePoints)
-		@calculator(&pageData.Calculator)
 	}
 }
 
