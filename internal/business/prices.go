@@ -5,8 +5,8 @@ import "math"
 type ServiceType string
 
 type ServicePrice struct {
-	HourlyRateCents     int
-	SalePriceCents       int
+	HourlyRateCents int
+	SalePriceCents  int
 }
 
 const (
@@ -17,9 +17,9 @@ const (
 )
 
 var ServicePrices = map[ServiceType]ServicePrice{
-	Design:   {1599,  0},
+	Design:   {1699, 0},
 	Printing: {2599, 2199},
-	Modeling: {3499, 0},
+	Modeling: {3999, 0},
 }
 
 func excludeAlv(priceWithAlv int) float64 {

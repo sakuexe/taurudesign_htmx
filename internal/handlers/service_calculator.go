@@ -11,7 +11,6 @@ import (
 )
 
 type calculatorInputs struct {
-	isEnterprise bool
 	alvIncluded  bool
 	material     business.Material
 }
@@ -76,7 +75,6 @@ func ParseCalculatorData(r *http.Request) (calculatorInputs, error) {
 		return inputs, errors.New("Calculator data was invalid")
 	}
 
-	inputs.isEnterprise = r.PostFormValue("is-enterprise") != ""
 	inputs.alvIncluded = r.PostFormValue("alv-included") != ""
 
 	wantedMaterial := r.PostFormValue("material")

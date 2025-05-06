@@ -8,19 +8,19 @@ type Material struct {
 var AvailableMaterials = []Material{
 	{
 		Name:       "PLA-muovi",
-		PriceCents: 99,
+		PriceCents: 49,
 	},
 	{
 		Name:       "PETG-muovi",
-		PriceCents: 149,
+		PriceCents: 109,
 	},
 	{
 		Name:       "ABS-muovi",
-		PriceCents: 199,
+		PriceCents: 129,
 	},
 	{
 		Name:       "Erikoismateriaalit",
-		PriceCents: 1099,
+		PriceCents: 1299,
 	},
 }
 

@@ -37,18 +37,9 @@ templ serviceCards() {
 			// hidden fields for state
 			<input type="text" name="honeypot" id="honeypot"/>
 			<input type="text" name="phonenumber" id="phonenumber"/>
-			<input type="checkbox" name="is-enterprise" id="is-enterprise"/>
 			<input type="checkbox" name="alv-included" id="alv-included" checked/>
 			// the price calculation inputs
 			<div class="price-inputs">
-				<div class="buttons enterprise">
-					<button type="button" class="active">Normaali</button>
-					<button type="button">Yrityspalvelut</button>
-				</div>
-				<div class="buttons alv">
-					<button type="button" class="active">Alv 25.5 &percnt;</button>
-					<button type="button">Alv 0 &percnt;</button>
-				</div>
 				<label class="grid gap-2">
 					Tulostusmateriaali
 					<select
@@ -63,6 +54,10 @@ templ serviceCards() {
 						}
 					</select>
 				</label>
+				<div class="buttons alv">
+					<button type="button" class="active">Alv 25.5 &percnt;</button>
+					<button type="button">Alv 0 &percnt;</button>
+				</div>
 			</div>
 			<hr/>
 			@PricingCards(&PricingCardsContent{})
