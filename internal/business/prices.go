@@ -5,21 +5,21 @@ import "math"
 type ServiceType string
 
 type ServicePrice struct {
-	HourlyPriceCents int
-	SalePriceCents   int
+	HourlyRateCents     int
+	SalePriceCents       int
 }
 
 const (
-	Design ServiceType = "design"
-	Printing ServiceType = "printing"
-	Modeling ServiceType = "modeling"
-	alvPercentage = 25.5
+	Design        ServiceType = "design"
+	Printing      ServiceType = "printing"
+	Modeling      ServiceType = "modeling"
+	alvPercentage             = 25.5
 )
 
 var ServicePrices = map[ServiceType]ServicePrice{
-	Design: {3299, 0},
-	Printing: {2599, 2299},
-	Modeling: {2599, 0},
+	Design:   {1599,  0},
+	Printing: {2599, 2199},
+	Modeling: {3499, 0},
 }
 
 func excludeAlv(priceWithAlv int) float64 {
@@ -29,10 +29,10 @@ func excludeAlv(priceWithAlv int) float64 {
 
 func (p ServicePrice) PriceToEuros(alvIncluded bool) float64 {
 	if !alvIncluded {
-		 return excludeAlv(p.HourlyPriceCents) / 100
+		return excludeAlv(p.HourlyRateCents) / 100
 	}
 
-	return float64(p.HourlyPriceCents) / 100
+	return float64(p.HourlyRateCents) / 100
 }
 
 func (p ServicePrice) SaleToEuros(alvIncluded bool) float64 {

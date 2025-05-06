@@ -13,8 +13,11 @@
 
 .price-inputs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.75rem;
+  @media (min-width: 512px) {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* buttons */
@@ -36,7 +39,7 @@
   background-color: var(--color-primary-fg);
 }
 
-.price-inputs > .buttons > button:focus {
+.price-inputs > .buttons > button:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 4px;
 }

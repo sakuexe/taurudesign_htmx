@@ -20,7 +20,7 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 	calculator, err := ParseCalculatorData(r)
 	if err != nil {
 		slog.Error("Error while parsing calculator data", "error", err.Error())
-		http.Error(w, "Bad request, could not parse", 422)
+		http.Error(w, "Bad request: Arvoa ei voitu laskea", 422)
 		return
 	}
 
@@ -72,7 +72,9 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 
 func ParseCalculatorData(r *http.Request) (calculatorInputs, error) {
 	inputs := calculatorInputs{}
-	r.ParseForm()
+	if !validateCalculatorData(r) {
+		return inputs, errors.New("Calculator data was invalid")
+	}
 
 	inputs.isEnterprise = r.PostFormValue("is-enterprise") != ""
 	inputs.alvIncluded = r.PostFormValue("alv-included") != ""
@@ -85,9 +87,24 @@ func ParseCalculatorData(r *http.Request) (calculatorInputs, error) {
 		}
 	}
 	if inputs.material.Name == "" {
-		slog.Error("Changed")
 		return calculatorInputs{}, errors.New(fmt.Sprintf("could not get material %s", wantedMaterial))
 	}
 
 	return inputs, nil
+}
+
+func validateCalculatorData(r *http.Request) bool {
+	r.ParseForm()
+
+	// the honeypots for the bots
+	if (r.PostFormValue("honeypot") != "") {
+		slog.Info("honeypot was hit, expecting a bot and terminating request")
+		return false
+	}
+	if (r.PostFormValue("phonenumber") != "") {
+		slog.Info("phonenumber (honeypot #2) was hit, expecting a bot and terminating request")
+		return false
+	}
+
+	return true
 }
