@@ -15,8 +15,8 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 	layoutData.ShowCta = true
 	layoutData.Seo = templates.SeoMetadata{
 		Description: "Heräsikö kiinnostus? Ota yhteyttä asiantuntevaan " +
-		"tiimiimme! Olemme valmiita vastaamaan heränneisiin kysymyksiin " +
-		"ja auttamaan sinua päättämään toteutustapa. Pyydä tarjousta rohkeasti!",
+			"tiimiimme! Olemme valmiita vastaamaan heränneisiin kysymyksiin " +
+			"ja auttamaan sinua päättämään toteutustapa. Pyydä tarjousta rohkeasti!",
 		Keywords: []string{
 			"Taurudesign",
 			"Yhteydentto",
@@ -24,9 +24,9 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 			"Suomalainen",
 			"Sähköposti",
 		},
-		CanIndex: true,
+		CanIndex:  true,
 		CanFollow: true,
-		PageUrl: "https://taurudesign.com/contact",
+		PageUrl:   "https://taurudesign.com/contact",
 	}
 
 	pageData := contact.ContactData{}
@@ -73,8 +73,8 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 			ImageUrl: "/static/images/staff/jere.webp",
 			Title:    "Toimitusjohtaja, Kone- ja tuotantotekniikka",
 			Links: map[components.IconType]string{
-				components.IconTypeEmail: "mailto:jeretauru@gmail.com",
-				components.IconTypeLinkedin: "https://www.linkedin.com/in/jere-tauru-85bb11220/",
+				components.IconTypeEmail:     "mailto:jeretauru@gmail.com",
+				components.IconTypeLinkedin:  "https://www.linkedin.com/in/jere-tauru-85bb11220/",
 				components.IconTypeInstagram: "https://www.instagram.com/jeretauru/",
 			},
 		},
@@ -83,7 +83,7 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 			ImageUrl: "/static/images/staff/tom.webp",
 			Title:    "Projektipäällikkö, Kone- ja tuotantotekniikka",
 			Links: map[components.IconType]string{
-				components.IconTypeEmail: "mailto:tomkuitunen02@gmail.com",
+				components.IconTypeEmail:    "mailto:tomkuitunen02@gmail.com",
 				components.IconTypeLinkedin: "https://www.linkedin.com/in/tom-kuitunen-9560ab29a/",
 			},
 		},
@@ -92,9 +92,9 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 			ImageUrl: "/static/images/staff/saku.webp",
 			Title:    "Teknologia ja viestintä, Tieto ja viestintätekniikan insinööri",
 			Links: map[components.IconType]string{
-				components.IconTypeEmail: "mailto:saku.karttunen@gmail.com",
+				components.IconTypeEmail:    "mailto:saku.karttunen@gmail.com",
 				components.IconTypeLinkedin: "https://www.linkedin.com/in/sakukarttunen/",
-				components.IconTypeWebsite: "https://sakukarttunen.com/",
+				components.IconTypeWebsite:  "https://sakukarttunen.com/",
 			},
 		},
 	}

@@ -1,11 +1,15 @@
 package handlers
 
 import (
+	"fmt"
 	"log/slog"
 	"net/http"
 
 	"github.com/sakuexe/taurudesign/internal/email"
+	"github.com/sakuexe/taurudesign/internal/middleware"
+	database "github.com/sakuexe/taurudesign/internal/queries"
 	"github.com/sakuexe/taurudesign/internal/templates/contact"
+	_ "modernc.org/sqlite"
 )
 
 func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
@@ -26,13 +30,36 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
 
 	slog.Info("Contact form request recieved", "email", formData.Email, "message", formData.Message)
 
-	// TODO: remove this before production
-	// time.Sleep(3 * time.Second)
-	err := email.SendEmail("Yhteydenotto taurudesign.com nettisivuilta", formData.Message)
-	if err != nil {
-		slog.Error("error sending email", "error", err)
-		formData.Errors = append(formData.Errors, "Ei voitu lähettää sähköpostia, kokeile uudestaan myöhemmin.")
+	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
+	if !ok {
+		formData.Errors = append(formData.Errors, "Could not get a connection to the database")
+		component := contact.Form(&formData)
+		component.Render(r.Context(), w)
+		return
+	}
 
+	dbError := queries.AddContactSubmission(r.Context(), database.AddContactSubmissionParams{
+		Email:   formData.Email,
+		Message: formData.Message,
+	})
+
+	// log the errors if they happen, but do not stop
+	if dbError != nil {
+		slog.Error("error saving form submission to database", "error", dbError)
+	}
+
+	emailError := email.SendEmail(
+		fmt.Sprintf("Yhteydenotto taurudesign.com nettisivuilta"),
+		formData.Message,
+	)
+	if emailError != nil {
+		slog.Error("error sending email", "error", emailError)
+	}
+
+	// if the submission could not be saved AND the email failed,
+	// only then show an error to the user
+	if emailError != nil && dbError != nil {
+		formData.Errors = append(formData.Errors, "Ei voitu lähettää yhteydenottoa, kokeile uudestaan.")
 		component := contact.Form(&formData)
 		component.Render(r.Context(), w)
 		return

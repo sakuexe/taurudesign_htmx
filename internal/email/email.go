@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/smtp"
 	"os"
+	"time"
 
 	"github.com/sakuexe/taurudesign/internal/templates/email"
 )
@@ -25,17 +26,20 @@ func SendEmail(subjectMsg, body string) error {
 		"16bitmustache@gmail.com",
 	}
 	sender := os.Getenv("EMAIL_SENDER")
-  if sender == "" {
-    return errors.New("EMAIL_SENDER environment variable not set")
-  }
+	if sender == "" {
+		return errors.New("EMAIL_SENDER environment variable not set")
+	}
 	passCode := os.Getenv("GMAIL_CODE")
-  if passCode == "" {
-    return errors.New("GMAIL_CODE environment variable not set")
-  }
+	if passCode == "" {
+		return errors.New("GMAIL_CODE environment variable not set")
+	}
+
+	timestamp := time.Now().Local().Format("02.01.2006 15:04")
+	subjectWithTimestamp := fmt.Sprintf("%s - %s", subjectMsg, timestamp)
 
 	// email content information
 	mime := "MIME-version: 1.0;\nContent-Type: text/html; charset=\"UTF-8\";\n\n"
-	subject := fmt.Sprintf("Subject: %s\n", subjectMsg)
+	subject := fmt.Sprintf("Subject: %s\n", subjectWithTimestamp)
 	msg := []byte(subject + mime + createEmailBody(body))
 
 	err := smtp.SendMail(
@@ -50,5 +54,5 @@ func SendEmail(subjectMsg, body string) error {
 	}
 
 	slog.Info("Email sent succesfully", "body", body)
-  return nil
+	return nil
 }

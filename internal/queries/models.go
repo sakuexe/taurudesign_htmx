@@ -8,6 +8,14 @@ import (
 	"database/sql"
 )
 
+type ContactSubmission struct {
+	SubmissionID int64
+	Email        string
+	Message      string
+	Handled      sql.NullBool
+	CreatedAt    sql.NullTime
+}
+
 type User struct {
 	UserID    int64
 	Username  string

@@ -17,6 +17,7 @@ import (
 )
 
 // embed the static files into memory of the compiled program
+//
 //go:embed static
 var staticDirectory embed.FS
 
