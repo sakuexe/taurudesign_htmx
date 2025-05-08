@@ -1,12 +1,17 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"embed"
+	"errors"
 	"flag"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/sakuexe/taurudesign/internal/handlers"
@@ -101,6 +106,7 @@ func main() {
 		middleware.Database(db, queries),
 		middleware.Caching,
 		middleware.SecurityHeaders,
+		middleware.Timeout(15 * time.Second),
 	)
 
 	server := http.Server{
@@ -108,9 +114,28 @@ func main() {
 		Handler: stack(router),
 	}
 
-	slog.Info("Server started and thats a fact", "port", port, "time", time.Now().Local())
-	err := server.ListenAndServe()
-	if err != nil {
-		slog.Error("Server failed", "error", err.Error())
+	slog.Info("Server starting frfr no cap 💯", "port", port, "time", time.Now().Local())
+
+	// handle the server and its errors
+	go func() {
+		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+			slog.Error("HTTP server error", "error", err.Error())
+		}
+		slog.Info("Stopped serving of new connections")
+	}()
+
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+	// wait for the signal to be called
+	<-sigChan
+
+	// add a grace time for all the background jobs to finish in before getting forced off
+	shutdownCtx, shutdownRelease := context.WithTimeout(context.Background(), 10 * time.Second)
+	defer shutdownRelease()
+
+	if err := server.Shutdown(shutdownCtx); err != nil {
+		slog.Error("Error shutting down HTTP server", "error", err.Error())
 	}
+
+	slog.Info("Graceful shutdown of the server completed")
 }

@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/sakuexe/taurudesign/internal/auth"
 	"github.com/sakuexe/taurudesign/internal/middleware"
@@ -41,8 +42,8 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	r.ParseForm()
 	formData.Errors = validateLoginFormData(r)
 
-	formData.Username = r.PostFormValue("username")
-	formData.Password = r.PostFormValue("password")
+	formData.Username = strings.TrimSpace(r.PostFormValue("username"))
+	formData.Password = strings.TrimSpace(r.PostFormValue("password"))
 
 	if len(formData.Errors) > 0 {
 		w.WriteHeader(http.StatusUnprocessableEntity)
