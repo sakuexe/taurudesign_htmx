@@ -47,7 +47,6 @@
               # EMAIL_SENDER=email.sender@gmail.com
               export GMAIL_CODE=$(grep "GMAIL_CODE" .env.local | cut -d"=" -f2)
               export EMAIL_SENDER=$(grep "EMAIL_SENDER" .env.local | cut -d"=" -f2)
-              alias prod="git switch prod && git rebase main && git push origin prod && git switch main"
             '';
             # non-secret env variables for development
             DEVELOPMENT = true;
@@ -61,6 +60,12 @@
             GOOSE_DBSTRING = "./db/taurudesign.db";
             GOOSE_MIGRATION_DIR = "./db/migrations";
           };
+        
+        # a quick script for merging the main branch into prod
+        # to run it do `nix run #prod`
+        packages.prod = pkgs.writeShellScriptBin "prod" ''
+          git switch prod && git rebase main && git push origin prod && git switch main
+        '';
       }
     );
 }
