@@ -20,7 +20,7 @@ type WorkThumbnailError struct {
 // HTTP handler for the works page. It handles the base page
 func WorksHandler(w http.ResponseWriter, r *http.Request) {
     layoutData := templates.LayoutData{}
-    layoutData.New("Works", "Töitämme", "Taurudesign Oy")
+	layoutData.New("Töitämme", "Töitämme", "Taurudesign Oy")
     layoutData.ShowCta = true;
 	layoutData.Seo = templates.SeoMetadata{
 		Description: "Tutustu Taurudesignin aiempiin projekteihin! " +
@@ -61,7 +61,7 @@ func WorkThumbnailsHandler(w http.ResponseWriter, r *http.Request) {
     }
 
     if len(workThumbnails) < 1 {
-        component := works.WorkThumbnailsError(204, "Ei aikaisempia töitä tietokannassa", "Vielä...")
+        component := works.WorkThumbnailsPlaceholder()
         component.Render(r.Context(), w)
         return
     }

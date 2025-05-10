@@ -9,7 +9,7 @@ import (
 
 func ServicesHandler(w http.ResponseWriter, r *http.Request) {
 	layoutData := templates.LayoutData{}
-	layoutData.New("Services", "Palvelumme", "Taurudesign Oy")
+	layoutData.New("Palvelut", "Palvelumme", "Taurudesign Oy")
 	layoutData.ShowCta = true
 	layoutData.Seo = templates.SeoMetadata{
 		Description: "Taurudesign tarjoaa asiakkailleen laadukkaita " +

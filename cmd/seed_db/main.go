@@ -212,7 +212,7 @@ func main() {
 
 	queries := database.New(db)
 
-	seedWorks(queries)
-	seedWorkImages(queries)
+	// seedWorks(queries)
+	// seedWorkImages(queries)
 	seedUsers(queries)
 }

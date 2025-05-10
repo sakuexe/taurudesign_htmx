@@ -11,7 +11,7 @@ import (
 
 func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 	layoutData := templates.LayoutData{}
-	layoutData.New("Contact", "Yhteystiedot", "Taurudesign Oy")
+	layoutData.New("Yhteystiedot", "Yhteystiedot", "Taurudesign Oy")
 	layoutData.ShowCta = true
 	layoutData.Seo = templates.SeoMetadata{
 		Description: "Heräsikö kiinnostus? Ota yhteyttä asiantuntevaan " +
