@@ -39,7 +39,6 @@ templ InterestForm(formData *InterestFormData) {
 		hx-swap="outerHTML transition:true"
 		hx-indicator="#interest-form-loader"
 	>
-		<input type="hidden" name="csrftoken" value={ formData.CsrfToken }/>
 		<input type="hidden" name="id" value={ fmt.Sprint(formData.Id) }/>
 		<input type="text" name="honeypot" id="honeypot" class="hidden"/>
 		<label class="">
@@ -48,6 +47,7 @@ templ InterestForm(formData *InterestFormData) {
 				id="email"
 				name="email"
 				placeholder=""
+        required
 				value={ formData.Email }
 			/>
 			<span>Sähköpostisi:</span>

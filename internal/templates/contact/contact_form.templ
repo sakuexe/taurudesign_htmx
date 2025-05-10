@@ -50,6 +50,7 @@ templ Form(formData *ContactFormData) {
 				id="email"
 				name="email"
 				placeholder=""
+        required
 				value={ formData.Email }
 			/>
 			<span>Sähköpostisi:</span>
@@ -60,6 +61,7 @@ templ Form(formData *ContactFormData) {
 				name="message"
 				rows="5"
 				placeholder=""
+        required
 			>{ formData.Message }</textarea>
 			<span>Viestisi:</span>
 		</label>
