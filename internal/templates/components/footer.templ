@@ -2,11 +2,12 @@ package components
 
 import "fmt"
 import "time"
+import "github.com/sakuexe/taurudesign/internal/business"
 
 templ Footer() {
-	<footer class="border-t-2 border-primary-fg">
-		<div class="content py-8">
-			<div class="space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-2 xs:mr-12">
+	<footer class="border-t-2 border-primary-fg max-w-3xl mx-auto">
+		<div class="content py-8 text-center">
+			<div class="space-y-2">
 				<h4 class="text-secondary font-bold text-xl">Materiaalit</h4>
 				<ul>
 					<li>PLA-muovi</li>
@@ -15,24 +16,18 @@ templ Footer() {
 					<li>Muut erikoismateriaalit</li>
 				</ul>
 			</div>
-			<div class="space-y-2 col-start-2 col-span-2 xs:col-span-1 xs:col-start-3">
-				<h4 class="text-secondary font-bold text-xl">Yhteystiedot</h4>
+			<div class="space-y-2">
+				<h4 class="text-secondary font-bold text-xl">Taurudesign Oy</h4>
 				<ul>
-					<li>Osoitteentie 21</li>
-					<li>13430 Hämeenlinna</li>
-					<li>taurudesign@gmail.com</li>
+					<li>{ business.Email }</li>
+					<li>{ business.Address }</li>
+					<li>{ business.Id }</li>
+          <li>
+            <a href="/privacy-policy">Tietosuojaseloste</a>.
+          </li>
 				</ul>
 			</div>
-			<div class="space-y-2 col-start-2 col-span-2">
-				<h4 class="text-secondary font-bold text-xl">Taurudesign</h4>
-				<p>
-					Taurudesign tarjoaa 3D-tulostuspalveluita yrityksille ja yksityisille asiakkaille.
-					Olemme erikoistuneet pienen skaalan 3D tulostukseen muoveilla. Ota yhteyttä meihin
-					ja kysy lisätietoa palveluistamme. Olemme valmiita vastaamaan ja auttamaan sinua,
-					jotta saamme 3D-tulostus projektisi tavoitteet toteutumaan!
-				</p>
-			</div>
-			<div class="space-y-2 col-start-2 col-span-2 text-center opacity-75">
+			<div class="space-y-2 wide">
 				<p>&copy; Taurudesign 2022-{ fmt.Sprint(time.Now().Year()) }</p>
 			</div>
 		</div>
