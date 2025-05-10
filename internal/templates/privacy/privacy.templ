@@ -1,0 +1,163 @@
+package privacy
+
+import "github.com/sakuexe/taurudesign/internal/templates"
+import "github.com/sakuexe/taurudesign/internal/business"
+import "fmt"
+
+templ Index(layoutData *templates.LayoutData) {
+	@templates.Layout(layoutData, nil) {
+		@collectedData()
+		@dataUsage()
+		@yourRights()
+		@businessInformation()
+	}
+}
+
+templ collectedData() {
+	<section class="content">
+		<div
+			class="overflow-clip max-h-[400px] md:contain-size"
+		>
+			<img
+				src="/static/images/3d_printing/3d_printing_2.webp"
+				alt=""
+				class="object-cover object-center w-full h-full"
+			/>
+		</div>
+		<div
+			class="space-y-4"
+		>
+			<div class="heading">
+				<p>Mitä teemme?</p>
+				<h2>Keräämämme tieto</h2>
+			</div>
+			<p>
+				Kun täytät yhteydenotto lomakkeitamme, keräämme seuraavat tiedot:
+			</p>
+			<ul class="list-disc list-inside">
+				<li>Sähköpostiosoitteesi</li>
+				<li>Lomakkeeseen täytetyn viestin sisällön</li>
+				<li>Lähetyksen aikaleiman</li>
+				<li>IP-osoitteen*</li>
+			</ul>
+			<p>
+				* IP-osoite on käytössä vain palvelimen muistissa roskapostien suodattamiseksi,
+				eikä sitä pidetä tallessa tietokannassa tai muissa pysyvissä tallennuspaikoissa. 
+				Tämän avulla varmistamme palvelimen suojaamisen bottien ja cyberhyökkäyksien varalta.
+			</p>
+		</div>
+	</section>
+}
+
+templ dataUsage() {
+	<section class="content">
+		<div
+			class="wide space-y-4"
+		>
+			<div class="heading">
+				<p>Miksi keräämme nämä tiedot?</p>
+				<h2>Tietojen käyttö</h2>
+			</div>
+			<p>
+				Kerättyjä tietoja käytetään yhteydenottoihin vastaamiseen, asiakaspalvelun
+				tarjoamiseen sekä palvelun kehittämisen vuoksi.
+			</p>
+			<p>
+				Nämä tiedot tallennetaan turvallisesti tietokantaamme.
+				Yhteydenotto lomakkeiden tapauksessa lähetämme myös sähköpostitse
+				ilmoituksen yrityksemme sähköpostiin tiimimme käsittelyä varten.
+			</p>
+			<p>
+				Taurudesign <strong class="underline decoration-secondary">EI käytä</strong> tietojasi markkinointiin, 
+				ilman erillistä pyydettyä suostumusta.
+			</p>
+			<h3 class="font-bold text-2xl">Oikeusperuste tietojen käsittelyyn</h3>
+			<p>
+				Täyttämällä lomakkeemme annat suostumuksen annettujen tietojen käyttöön.
+				Tietoja käytetään yhteydenottoa ja yrityksemme palvelun kehittämistä varten.
+				Lomakkeen täyttö ei ole suostumus markkinointiin, vaan se kysytään
+				erikseen jos tarvetta sille on.
+			</p>
+			// TODO: mention how long we keep the data
+		</div>
+	</section>
+}
+
+templ yourRights() {
+	<section class="content">
+		<div
+			class="wide space-y-4"
+		>
+			<div class="heading">
+				<p>Mitä voit tehdä tiedollesi?</p>
+				<h2>Rekisteröidyn oikeudet</h2>
+			</div>
+			<p>
+				Sinulla on oikeus muun muassa:
+			</p>
+			<ul class="list-disc list-inside">
+				<li>
+					Saada meiltä omat tietosi tietokannastamme
+				</li>
+				<li>
+					Pyytää virheellisten tietojen korjaamista
+				</li>
+				<li>
+					Pyytää tietojesi poistamista palveuistamme
+				</li>
+				<li>
+					Tietoturvaloukkauksesta ilmoittaminen
+				</li>
+			</ul>
+			Lue lisää muista oikeuksistasi käyttäjänä ja vastuustamme yriyksenä:
+			<a href="https://europa.eu/youreurope/business/dealing-with-customers/data-protection/data-protection-gdpr/index_fi.htm" target="_blank">
+				Yleinen Tietosuoja-asetus (GDPR) - Your Europe
+			</a>
+		</div>
+	</section>
+}
+
+templ businessInformation() {
+	<section class="content">
+		<div
+			class="space-y-2"
+		>
+			<div class="heading">
+				<p>Kehen olla yhteydessä?</p>
+				<h2>Rekisterinpitäjä</h2>
+			</div>
+			<ul class="space-y-4">
+				<li>
+					<p><i>Yritys:</i></p>
+					<p><strong>Taurudesing Oy</strong></p>
+				</li>
+				<li>
+					<p><i>Osoite:</i></p>
+					<p><strong>{ business.Address }</strong></p>
+				</li>
+				<li>
+					<p><i>Sähköposti:</i></p>
+					<p><strong>{ business.Email }</strong></p>
+				</li>
+				<li>
+					<p><i>Vastuuhenkilö:</i></p>
+					<p><strong>Saku Karttunen</strong></p>
+				</li>
+			</ul>
+			<p>
+				Päivittämme tätä tietosuojaselostetta ajoittain tarpeen mukaan. Jos sinulla on kysyttävää
+				tietosuojasta tai haluat käyttää oikeuksiasi, ota meihin yhteyttä osoitteesta:
+				<a href={ templ.SafeURL(fmt.Sprintf("mailto:%s", business.Email)) }>{ business.Email }</a>
+			</p>
+		</div>
+		<div
+			class="overflow-clip max-h-[400px] md:contain-size"
+		>
+			<img
+				src="/static/images/3d_printing/3d_printing_2.webp"
+				alt=""
+				class="object-cover object-center w-full h-full"
+			/>
+		</div>
+	</section>
+}

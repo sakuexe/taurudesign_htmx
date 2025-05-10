@@ -54,6 +54,7 @@ func main() {
 	router.HandleFunc("GET /services", handlers.ServicesHandler)
 	router.HandleFunc("POST /services", handlers.CalculatorHandler)
 	router.HandleFunc("GET /contact", handlers.ContactHandler)
+	router.HandleFunc("GET /privacy-policy", handlers.PrivacyHandler)
 	// example of using on a single handler
 	// router.Handle("GET /works/{id}", middleware.Logging(http.HandlerFunc(handlers.WorkHandler)))
 
