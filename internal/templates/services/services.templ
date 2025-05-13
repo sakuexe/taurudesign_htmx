@@ -1,60 +1,63 @@
 package services
 
-import (
-	"fmt"
-	"github.com/sakuexe/taurudesign/internal/templates"
-)
-
-type ServiceCardContent struct {
-	ImageSrc string
-	Heading  string
-	BodyText string
-}
-
-type FreelancePoint struct {
-	Emoji string
-	Text  string
-}
-
-type ServicesData struct {
-	ServiceCards    []ServiceCardContent
-	FreelancePoints []FreelancePoint
-}
+import "github.com/sakuexe/taurudesign/internal/templates"
 
 templ servicesHeadContent() {
-  <script src="/static/js/pricecalculator.js" defer></script>
+	<script src="/static/js/pricecalculator.js" defer></script>
+	<link rel="stylesheet" href="/static/css/components/serviceoverview.css"/>
 }
 
-templ Index(layoutData *templates.LayoutData, pageData *ServicesData) {
+templ Index(layoutData *templates.LayoutData) {
 	@templates.Layout(layoutData, servicesHeadContent()) {
-		@about(&pageData.ServiceCards)
+		@overview()
 		@explanation()
 		@serviceCards()
 		@sizeInfo()
-		@freelance(&pageData.FreelancePoints)
+		@freelance()
 	}
 }
 
-templ about(cards *[]ServiceCardContent) {
-	<section class="content">
-		<div
-			class="wide space-y-4 flex flex-col justify-center
-      sm:max-w-2xl sm:mx-auto"
-		>
-			<div
-				class="wide grid grid-cols-1 gap-2
-      sm:max-w-2xl sm:mx-auto sm:grid-cols-2"
-			>
-				for _, card := range *cards {
-					<div
-						class="border-2 border-primary-fg p-6 sm:nth-[-n+2]:-translate-x-12 sm:nth-[n+3]:translate-x-12
-          nth-of-type-[2]:bg-primary-fg nth-of-type-[3]:bg-primary-fg"
-					>
-						<img src={ card.ImageSrc } alt={ fmt.Sprintf("%s -kuvake", card.Heading) }/>
-						<h3 class="text-xl font-bold">{ card.Heading }</h3>
-						<p>{ card.BodyText }</p>
-					</div>
-				}
+templ overview() {
+	<section id="service-overview" class="content">
+		<div class="wide">
+			// printing
+			<div class="service-overview-card">
+				<img src="static/images/placeholder-icon.svg" alt/>
+				<h3 class="text-xl font-bold">Tulostus palvelu</h3>
+				<p>
+					Löytyykö sinulta 3D-malli jonka haluat tulostaa? Meiltä on
+					mahdollista saada tulostukset monella eri materiaalilla helposti ja
+					nopeasti.
+				</p>
+			</div>
+			// modeling
+			<div class="service-overview-card">
+				<img src="static/images/placeholder-icon.svg" alt/>
+				<h3 class="text-xl font-bold">3D-mallinnus</h3>
+				<p>
+					Onko sinulla idea jonka haluat toteuttaa? Et tarvitse aikaisempaa
+					kokemusta 3D-tulostuksesta sillä me autamme toteuttamaan ideasi!
+				</p>
+			</div>
+			// drawing
+			<div class="service-overview-card">
+				<img src="static/images/placeholder-icon.svg" alt/>
+				<h3 class="text-xl font-bold">Piirrustustyöt</h3>
+				<p>
+					Tarvitsetko mallistasi teknisen piiroksen jatkojalostusta varten? 
+					Me pystymme tuottamaan sinulle standardien mukaisen piirroksen, mittojesi tai 
+					mallisi pohjalta.
+				</p>
+			</div>
+			// freelance
+			<div class="service-overview-card">
+				<img src="static/images/placeholder-icon.svg" alt/>
+				<h3 class="text-xl font-bold">Freelance</h3>
+				<p>
+					Tarvitseeko yrityksesi apuja mms. kiireiseen sesonkiin? Etsitkö
+					erityisosaamista osaksi kehityksen prosessia? Ota
+					meihin yhteyttä yritystason palveluistamme!
+				</p>
 			</div>
 		</div>
 	</section>

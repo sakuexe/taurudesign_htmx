@@ -1,6 +1,6 @@
 package services
 
-templ freelance(points *[]FreelancePoint) {
+templ freelance() {
 	<section id="freelance" class="content">
 		<div class="space-y-4">
 			<div class="heading">
@@ -15,8 +15,8 @@ templ freelance(points *[]FreelancePoint) {
 			</p>
 			<p>
 				Yrityspalvelumme sisältävät entistä laajemman asiakastuen projektin
-        alusta, loppuun saakka. Yrityskohtaisiin ominaisuuksiin kuuluu myös
-        laajemmat maksumahdollisuudet.
+				alusta, loppuun saakka. Yrityskohtaisiin ominaisuuksiin kuuluu myös
+				laajemmat maksumahdollisuudet.
 			</p>
 			<a href="/contact" class="secondary-button min-w-40">Ota yhteyttä</a>
 		</div>
@@ -24,15 +24,34 @@ templ freelance(points *[]FreelancePoint) {
 			class="grid grid-cols-9 auto-rows-min gap-2 my-auto
       [&>div]:nth-[odd]:col-start-2"
 		>
-			for _, point := range *points {
-				<div class="col-span-8 flex items-center border-2 border-primary-fg">
-					<div
-						class="grid place-items-center aspect-square px-4 py-2 text-2xl 
-            bg-primary-fg h-full"
-					>{ point.Emoji }</div>
-					<div class="px-4 py-2">{ point.Text }</div>
-				</div>
-			}
+			<div class="col-span-8 flex items-center border-2 border-primary-fg">
+				<div
+					class="grid place-items-center aspect-square px-4 py-2 text-2xl 
+          bg-primary-fg h-full"
+				>🤝</div>
+				<div class="px-4 py-2">Henkilökohtaista apua</div>
+			</div>
+			<div class="col-span-8 flex items-center border-2 border-primary-fg">
+				<div
+					class="grid place-items-center aspect-square px-4 py-2 text-2xl 
+          bg-primary-fg h-full"
+				>✨</div>
+				<div class="px-4 py-2">Helppo tapa prototyypeille</div>
+			</div>
+			<div class="col-span-8 flex items-center border-2 border-primary-fg">
+				<div
+					class="grid place-items-center aspect-square px-4 py-2 text-2xl 
+          bg-primary-fg h-full"
+				>🪙</div>
+				<div class="px-4 py-2">Halvempaa kuin omien laitteiden ja osaajien hankinta</div>
+			</div>
+			<div class="col-span-8 flex items-center border-2 border-primary-fg">
+				<div
+					class="grid place-items-center aspect-square px-4 py-2 text-2xl 
+          bg-primary-fg h-full"
+				>🇫🇮</div>
+				<div class="px-4 py-2">Tuet kotimaista yhteistyötä</div>
+			</div>
 		</div>
 	</section>
 }
