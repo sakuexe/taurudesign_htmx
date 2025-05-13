@@ -4,8 +4,6 @@
   gap: 0.5em;
 
   @media (min-width: 768px) {
-    max-width: 670px;
-    margin-inline: auto;
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -21,21 +19,9 @@
   isolation: isolate;
 }
 
-@media (max-width: 768px) {
-  #service-overview .service-overview-card:nth-of-type(even) {
-    background-color: var(--color-primary-fg);
-  }
-}
-
-@media (min-width: 768px) {
-  /* match every last 2 elements in groups of 3 */
-  #service-overview .service-overview-card:nth-of-type(3n+2),
-  #service-overview .service-overview-card:nth-of-type(3n+3) {
-    background-color: var(--color-primary-fg);
-  }
-}
-
-#service-overview .service-overview-card > img {
+#service-overview .service-overview-card > img,
+#service-overview .service-overview-card > svg {
+  fill: var(--color-secondary);
   position: absolute;
   inset: auto -20px auto auto; /* goes clockwise, top, right, bottom, left */
   width: 160px;
