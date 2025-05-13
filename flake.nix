@@ -62,8 +62,8 @@
           };
         
         # a quick script for merging the main branch into prod
-        # to run it do `nix run #prod`
-        packages.prod = pkgs.writeShellScriptBin "prod" ''
+        # to run it do `nix run #deploy`
+        packages.deploy = pkgs.writeShellScriptBin "prod" ''
           git switch prod && git rebase main && git push origin prod && git switch main
         '';
       }
