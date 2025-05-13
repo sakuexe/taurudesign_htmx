@@ -14,7 +14,7 @@ type StaffCard struct {
 templ staffCards(cards *[]StaffCard) {
 	<div class="wide flex flex-wrap justify-center gap-4">
 		for _, card := range *cards {
-			<div class="border-2 border-primary-fg w-72">
+			<div class="border-2 border-primary-fg w-72 motion-safe:transition-colors hover:border-secondary/50">
 				// card image
 				<div class="overflow-clip relative w-full aspect-square">
 					<img

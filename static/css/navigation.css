@@ -1,12 +1,11 @@
 nav {
-  --background-opacity: 60%;
+  --background-opacity: 80%;
   --background-color: color-mix(in lab, var(--color-primary-bg) var(--background-opacity), transparent);
-  --backdrop-filter: blur(5px) brightness(0.4);
   border-block: 2px solid var(--color-primary-fg);
   position: sticky;
   top: 0.5em;
   background-color: var(--background-color);
-  backdrop-filter: var(--backdrop-filter);
+  backdrop-filter: blur(5px);
   z-index: 50;
 
   @media (min-width: 512px) {
@@ -89,7 +88,6 @@ nav>div>hr {
   left: 0;
   width: 100%;
   background-color: var(--background-color);
-  backdrop-filter: var(--backdrop-filter);
   border-bottom: 2px solid var(--color-primary-fg);
 
   @media (prefers-reduced-motion: no-preference) {
