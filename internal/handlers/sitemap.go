@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/files"
 	"github.com/sakuexe/taurudesign/internal/middleware"
 	database "github.com/sakuexe/taurudesign/internal/queries"
@@ -20,31 +21,31 @@ func SitemapHandler(w http.ResponseWriter, r *http.Request) {
 
 	// static pages
 	sitemapEntries = append(sitemapEntries, seo.SitemapEntry{
-		Url: "https://taurudesign.com",
+		Url: business.WebsiteUrl,
 		Priority: 1.0,
 		ChangeFrequency: seo.ChangesYearly,
 		LastModified: files.GetPageModTime("index"),
 	})
 	sitemapEntries = append(sitemapEntries, seo.SitemapEntry{
-		Url: "https://taurudesign.com/services",
+		Url: business.WebsiteUrl + "/services",
 		Priority: 0.75,
 		ChangeFrequency: seo.ChangesMonthly,
 		LastModified: files.GetPageModTime("services"),
 	})
 	sitemapEntries = append(sitemapEntries, seo.SitemapEntry{
-		Url: "https://taurudesign.com/works/",
+		Url: business.WebsiteUrl + "/works/",
 		Priority: 0.75,
 		ChangeFrequency: seo.ChangesMonthly,
 		LastModified: files.GetPageModTime("works"),
 	})
 	sitemapEntries = append(sitemapEntries, seo.SitemapEntry{
-		Url: "https://taurudesign.com/contact",
+		Url: business.WebsiteUrl + "/contact",
 		Priority: 0.75,
 		ChangeFrequency: seo.ChangesYearly,
 		LastModified: files.GetPageModTime("contact"),
 	})
 	sitemapEntries = append(sitemapEntries, seo.SitemapEntry{
-		Url: "https://taurudesign.com/privacy-policy",
+		Url: business.WebsiteUrl + "/privacy-policy",
 		Priority: 0.25,
 		ChangeFrequency: seo.ChangesYearly,
 		LastModified: files.GetPageModTime("privacy"),
@@ -75,7 +76,7 @@ func getWorksPageEntries(ctx context.Context, queries *database.Queries) []seo.S
 
 	for _, work := range works {
 		workPageEntries = append(workPageEntries, seo.SitemapEntry{
-			Url: fmt.Sprintf("https://taurudesign.com/works/%d", work.WorkID),
+			Url: fmt.Sprintf("%s/works/%d", business.WebsiteUrl, work.WorkID),
 			Priority: 0.5,
 			ChangeFrequency: seo.ChangesMonthly,
 			LastModified: work.UpdatedAt.Time.Local().Format(time.RFC3339),

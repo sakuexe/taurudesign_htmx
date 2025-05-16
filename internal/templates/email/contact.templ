@@ -2,6 +2,7 @@ package email
 
 import "time"
 import "fmt"
+import "github.com/sakuexe/taurudesign/internal/business"
 
 func getCurrentDate() string {
   return fmt.Sprint(time.Now().Local().Format("02.01.2006 15:04"))
@@ -22,7 +23,7 @@ templ ContactEmail(body string) {
 				alt="taurudesign logo"
 				width="100"
 			/>
-			<p>Viesti lähetetty <a href="https://taurudesign.com/contact">taurudesign.com/contact</a> sivuilta.</p>
+			<p>Viesti lähetetty <a href={ business.WebsiteUrl + "/contact"}>{ business.WebsiteUrl }/contact</a> sivuilta.</p>
       <p>{getCurrentDate()}</p>
 		</body>
 	</html>

@@ -27,7 +27,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		},
 		CanIndex: true,
 		CanFollow: true,
-		PageUrl: "https://taurudesign.com",
+		PageUrl: "",
 	}
 
 	pageData := index.IndexData{}

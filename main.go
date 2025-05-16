@@ -92,8 +92,9 @@ func main() {
 		w.Write(robotsFile)
 	})
 
-	// handle 404 errors
+	// handle errors and server health checks
 	router.HandleFunc("/", handlers.NotFoundHandler)
+	router.HandleFunc("GET /check-health", handlers.CheckHealthHandler)
 
 	// database functions
 	db := initializeDatabase()

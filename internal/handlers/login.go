@@ -9,11 +9,11 @@ import (
 
 	"github.com/sakuexe/taurudesign/internal/auth"
 	"github.com/sakuexe/taurudesign/internal/middleware"
-	database "github.com/sakuexe/taurudesign/internal/queries"
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	"github.com/sakuexe/taurudesign/internal/templates/login"
 	"golang.org/x/crypto/bcrypt"
+	database "github.com/sakuexe/taurudesign/internal/queries"
 	_ "modernc.org/sqlite"
 )
 

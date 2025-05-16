@@ -2,6 +2,7 @@ package templates
 
 import "strings"
 import "fmt"
+import "github.com/sakuexe/taurudesign/internal/business"
 
 type SeoMetadata struct {
 	Description string
@@ -45,17 +46,17 @@ templ seoTags(metadata *SeoMetadata) {
 	<meta property="og:type" content="website"/>
 	<meta property="og:locale" content="fi_FI"/>
 	<meta property="og:site_name" content="Taurudesign Oy"/>
-	<meta property="og:url" content={ metadata.PageUrl }/>
+	<meta property="og:url" content={ business.WebsiteUrl + metadata.PageUrl }/>
 	<meta property="og:image" content={ getBannerImage(metadata) }/>
 	<!-- Twitter Meta Tags -->
 	<meta name="twitter:card" content="summary_large_image"/>
 	<meta property="twitter:domain" content="taurudesign.com"/>
-	<meta property="twitter:url" content={ metadata.PageUrl }/>
+	<meta property="twitter:url" content={ business.WebsiteUrl + metadata.PageUrl }/>
 	<meta name="twitter:image" content={ getBannerImage(metadata) }/>
 	<!-- page specific metadata -->
 	<meta name="description" content={ metadata.Description }/>
 	<meta name="og:description" content={ metadata.Description }/>
 	<meta name="keywords" content={ strings.Join(metadata.Keywords, ", ") }/>
 	<meta name="robots" content={ getRobotsContent(metadata) }/>
-	<link rel="canonical" content={ metadata.PageUrl }/>
+	<link rel="canonical" content={ business.WebsiteUrl + metadata.PageUrl }/>
 }

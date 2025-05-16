@@ -1,0 +1,117 @@
+package handlers
+
+import (
+	"log/slog"
+	"net/http"
+	"sync"
+
+	"github.com/sakuexe/taurudesign/internal/business"
+	"github.com/sakuexe/taurudesign/internal/middleware"
+	database "github.com/sakuexe/taurudesign/internal/queries"
+	_ "modernc.org/sqlite"
+)
+
+// check the health of the server and it's dependencies by calling
+// this endpoint.
+func CheckHealthHandler(w http.ResponseWriter, r *http.Request) {
+
+	// check database connection
+	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
+	if !ok {
+		slog.Error("Could not get queries object from http.Request.Context during healthcheck")
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	ok = checkDatabaseEntries(queries, r)
+	if !ok {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	ok = checkEndpoints()
+	if !ok {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	// TODO: add more checks
+
+	w.WriteHeader(http.StatusOK)
+}
+
+// check database
+func checkDatabaseEntries(queries *database.Queries, r *http.Request) bool {
+	// check that users are found
+	_, err := queries.GetUsers(r.Context())
+	if err != nil {
+		slog.Error("could not fetch users from the database during healthcheck", "error", err.Error())
+		return false
+	}
+
+	// check that works are found
+	_, err = queries.GetWorks(r.Context())
+	if err != nil {
+		slog.Error("could not fetch works from the database during healthcheck", "error", err.Error())
+		return false
+	}
+
+	// check that contact submissions are found
+	_, err = queries.GetContactSubmissions(r.Context())
+	if err != nil {
+		slog.Error("could not fetch contact form submissions from the database during healthcheck", "error", err.Error())
+		return false
+	}
+
+	return true
+}
+
+func checkEndpoints() bool {
+	endpointsToCheck := []string{
+		"/",
+		"/services",
+		"/works",
+		"/contact",
+		"/privacy-policy",
+		"/sitemap.xml",
+		"/robots.txt",
+	}
+
+	failedChannel := make(chan string, len(endpointsToCheck))
+	var wg sync.WaitGroup
+
+	for _, endpoint := range endpointsToCheck {
+		wg.Add(1)
+		// do the checking in parallel
+		go func(endp string) {
+			defer wg.Done()
+			url := business.WebsiteUrl + endpoint
+			res, err := http.Get(url)
+
+			if err != nil {
+				slog.Error("could not get a response from endpoint", "error", err.Error(), "url", url)
+				failedChannel <- url
+			}
+			if res.StatusCode != http.StatusOK {
+				slog.Error("got non 200 reponse from URL", "url", url)
+				failedChannel <- url
+			}
+
+			if res != nil {
+				res.Body.Close()
+			}
+		}(endpoint)
+	}
+
+	wg.Wait()
+	close(failedChannel)
+
+	// if we need to get the failed urls, use this
+	// failedUrls := []string{}
+	// for url := range failedChannel {
+	// 	failedUrls = append(failedUrls, url)
+	// }
+	// fmt.Println("finished", failedUrls)
+
+	return len(failedChannel) == 0
+}

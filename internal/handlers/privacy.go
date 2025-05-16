@@ -36,7 +36,7 @@ func PrivacyHandler(w http.ResponseWriter, r *http.Request) {
 		},
 		CanIndex: true,
 		CanFollow: true,
-		PageUrl: "https://taurudesign.com/privacy-policy",
+		PageUrl: "/privacy-policy",
 	}
 
 	component := privacy.Index(&layoutData)

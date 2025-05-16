@@ -90,7 +90,7 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 		},
 		CanIndex:  true,
 		CanFollow: true,
-		PageUrl:   fmt.Sprintf("https://taurudesign.com/works/%d", priorWork.WorkID),
+		PageUrl:   fmt.Sprintf("/works/%d", priorWork.WorkID),
 	}
 
 	pageData := workpage.WorkPageData{
