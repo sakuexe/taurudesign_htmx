@@ -66,6 +66,9 @@
         packages.deploy = pkgs.writeShellScriptBin "prod" ''
           git switch prod && git rebase main && git push origin prod && git switch main
         '';
+        packages.default = pkgs.writeShellScriptBin "air" ''
+          air
+        '';
       }
     );
 }

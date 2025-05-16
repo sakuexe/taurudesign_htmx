@@ -43,6 +43,12 @@ func SitemapHandler(w http.ResponseWriter, r *http.Request) {
 		ChangeFrequency: seo.ChangesYearly,
 		LastModified: files.GetPageModTime("contact"),
 	})
+	sitemapEntries = append(sitemapEntries, seo.SitemapEntry{
+		Url: "https://taurudesign.com/privacy-policy",
+		Priority: 0.25,
+		ChangeFrequency: seo.ChangesYearly,
+		LastModified: files.GetPageModTime("privacy"),
+	})
 
 	// add the dynamic pages
     queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
