@@ -1,6 +1,6 @@
 -- +goose Up
 -- +goose StatementBegin
-CREATE TABLE Work (
+CREATE TABLE work (
   work_id INTEGER PRIMARY KEY AUTOINCREMENT,
   name VARCHAR(255) NOT NULL,
   description TEXT NOT NULL,
@@ -16,17 +16,16 @@ CREATE TABLE Work (
 -- Trigger to update `updatedAt` on row updates
 -- this is because sqlite does not include built in triggers for these
 CREATE TRIGGER trg_work_updated_at
-AFTER UPDATE ON Work
+AFTER UPDATE ON work
 FOR EACH ROW
 BEGIN
-  UPDATE Work SET updated_at = CURRENT_TIMESTAMP WHERE work_id = OLD.work_id;
+  UPDATE work SET updated_at = CURRENT_TIMESTAMP WHERE work_id = OLD.work_id;
 END;
 
-CREATE TABLE WorkImage (
+CREATE TABLE work_image (
   work_image_Id INTEGER PRIMARY KEY AUTOINCREMENT,
   work_id INTEGER NOT NULL,
   image_url VARCHAR NOT NULL,
-  CONSTRAINT FK_workId FOREIGN KEY (work_id)
   FOREIGN KEY (work_id) REFERENCES work(work_id) ON DELETE CASCADE
 );
 -- +goose StatementEnd

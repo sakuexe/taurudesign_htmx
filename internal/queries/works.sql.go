@@ -11,7 +11,7 @@ import (
 )
 
 const addWork = `-- name: AddWork :exec
-INSERT INTO Work(name, description, material, size, price, model_url, model_color) 
+INSERT INTO work(name, description, material, size, price, model_url, model_color) 
 VALUES (?, ?, ?, ?, ?, ?, ?)
 `
 
@@ -39,7 +39,7 @@ func (q *Queries) AddWork(ctx context.Context, arg AddWorkParams) error {
 }
 
 const addWorkImage = `-- name: AddWorkImage :exec
-INSERT INTO WorkImage(work_id, image_url)
+INSERT INTO work_image(work_id, image_url)
 VALUES (?, ?)
 `
 
@@ -54,7 +54,7 @@ func (q *Queries) AddWorkImage(ctx context.Context, arg AddWorkImageParams) erro
 }
 
 const countWorks = `-- name: CountWorks :one
-SELECT count(*) FROM Work
+SELECT count(*) FROM work
 `
 
 func (q *Queries) CountWorks(ctx context.Context) (int64, error) {
@@ -69,11 +69,11 @@ SELECT
   work.work_id, 
   work.name, 
   COALESCE(img.image_url, '') AS image
-FROM Work work
-LEFT JOIN WorkImage img ON img.work_id = work.work_id
+FROM work work
+LEFT JOIN work_image img ON img.work_id = work.work_id
 AND img.work_image_id = (
   SELECT MIN(work_image_id)
-  FROM WorkImage
+  FROM work_image
   WHERE work_id = work.work_id
 )
 WHERE work.work_id != ? -- do not include the current work
@@ -118,8 +118,8 @@ func (q *Queries) GetAdditionalWorkThumbnails(ctx context.Context, arg GetAdditi
 
 const getAllWorkImages = `-- name: GetAllWorkImages :many
 SELECT img.image_url
-FROM Work work
-INNER JOIN WorkImage img ON work.work_id = img.work_id
+FROM work work
+INNER JOIN work_image img ON work.work_id = img.work_id
 `
 
 func (q *Queries) GetAllWorkImages(ctx context.Context) ([]string, error) {
@@ -146,7 +146,7 @@ func (q *Queries) GetAllWorkImages(ctx context.Context) ([]string, error) {
 }
 
 const getWork = `-- name: GetWork :one
-SELECT work_id, name, description, material, size, price, model_url, model_color, created_at, updated_at FROM Work
+SELECT work_id, name, description, material, size, price, model_url, model_color, created_at, updated_at FROM work
 WHERE work_id = ? LIMIT 1
 `
 
@@ -170,8 +170,8 @@ func (q *Queries) GetWork(ctx context.Context, workID int64) (Work, error) {
 
 const getWorkImages = `-- name: GetWorkImages :many
 SELECT img.image_url
-FROM Work work
-INNER JOIN WorkImage img ON work.work_id = img.work_id
+FROM work work
+INNER JOIN work_image img ON work.work_id = img.work_id
 WHERE work.work_id = ?
 `
 
@@ -203,11 +203,11 @@ SELECT
   work.work_id, 
   work.name, 
   COALESCE(img.image_url, '') AS image
-FROM Work work
-LEFT JOIN WorkImage img ON img.work_id = work.work_id
+FROM work work
+LEFT JOIN work_image img ON img.work_id = work.work_id
 AND img.work_image_id = (
   SELECT MIN(work_image_id)
-  FROM WorkImage
+  FROM work_image
   WHERE work_id = work.work_id
 )
 LIMIT ?
@@ -244,7 +244,7 @@ func (q *Queries) GetWorkThumbnails(ctx context.Context, limit int64) ([]GetWork
 }
 
 const getWorks = `-- name: GetWorks :many
-SELECT work_id, name, description, material, size, price, model_url, model_color, created_at, updated_at FROM Work
+SELECT work_id, name, description, material, size, price, model_url, model_color, created_at, updated_at FROM work
 `
 
 func (q *Queries) GetWorks(ctx context.Context) ([]Work, error) {

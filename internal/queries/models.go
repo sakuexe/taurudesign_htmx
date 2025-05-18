@@ -12,7 +12,7 @@ type ContactSubmission struct {
 	SubmissionID int64
 	Email        string
 	Message      string
-	Handled      sql.NullBool
+	Handled      bool
 	CreatedAt    sql.NullTime
 }
 

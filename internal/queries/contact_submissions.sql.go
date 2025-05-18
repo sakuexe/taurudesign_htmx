@@ -10,7 +10,7 @@ import (
 )
 
 const addContactSubmission = `-- name: AddContactSubmission :exec
-INSERT INTO ContactSubmission(email, message) 
+INSERT INTO contact_submission(email, message) 
 VALUES (?, ?)
 `
 
@@ -25,7 +25,7 @@ func (q *Queries) AddContactSubmission(ctx context.Context, arg AddContactSubmis
 }
 
 const countContactSubmissions = `-- name: CountContactSubmissions :one
-SELECT count(*) FROM ContactSubmission
+SELECT count(*) FROM contact_submission
 `
 
 func (q *Queries) CountContactSubmissions(ctx context.Context) (int64, error) {
@@ -36,7 +36,7 @@ func (q *Queries) CountContactSubmissions(ctx context.Context) (int64, error) {
 }
 
 const getContactSubmission = `-- name: GetContactSubmission :one
-SELECT submission_id, email, message, handled, created_at FROM ContactSubmission
+SELECT submission_id, email, message, handled, created_at FROM contact_submission
 WHERE submission_id = ? LIMIT 1
 `
 
@@ -54,7 +54,7 @@ func (q *Queries) GetContactSubmission(ctx context.Context, submissionID int64) 
 }
 
 const getContactSubmissions = `-- name: GetContactSubmissions :many
-SELECT submission_id, email, message, handled, created_at FROM ContactSubmission
+SELECT submission_id, email, message, handled, created_at FROM contact_submission
 `
 
 func (q *Queries) GetContactSubmissions(ctx context.Context) ([]ContactSubmission, error) {

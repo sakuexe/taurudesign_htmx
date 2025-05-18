@@ -54,7 +54,7 @@ func WorkThumbnailsHandler(w http.ResponseWriter, r *http.Request) {
 
     workThumbnails, err := queries.GetWorkThumbnails(r.Context(), 8)
     if err != nil {
-        slog.Error("error fetching work thumbnails", "error", err)
+        slog.Error("error fetching work thumbnails", "error", err.Error())
         component := works.WorkThumbnailsError(500, "Virhe aikaisempia töitä haettaessa", "Töiden haku tietokannasta epäonnistui")
         component.Render(r.Context(), w)
         return

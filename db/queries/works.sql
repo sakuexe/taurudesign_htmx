@@ -1,25 +1,25 @@
 -- name: GetWorks :many
-SELECT * FROM Work;
+SELECT * FROM work;
 
 -- name: CountWorks :one
-SELECT count(*) FROM Work;
+SELECT count(*) FROM work;
 
 -- name: GetWork :one
-SELECT * FROM Work
+SELECT * FROM work
 WHERE work_id = ? LIMIT 1;
 
 -- name: AddWork :exec
-INSERT INTO Work(name, description, material, size, price, model_url, model_color) 
+INSERT INTO work(name, description, material, size, price, model_url, model_color) 
 VALUES (?, ?, ?, ?, ?, ?, ?);
 
 -- name: AddWorkImage :exec
-INSERT INTO WorkImage(work_id, image_url)
+INSERT INTO work_image(work_id, image_url)
 VALUES (?, ?);
 
 -- name: GetWorkImages :many
 SELECT img.image_url
-FROM Work work
-INNER JOIN WorkImage img ON work.work_id = img.work_id
+FROM work work
+INNER JOIN work_image img ON work.work_id = img.work_id
 WHERE work.work_id = ?;
 
 -- name: GetWorkThumbnails :many
@@ -27,12 +27,12 @@ SELECT
   work.work_id, 
   work.name, 
   COALESCE(img.image_url, '') AS image
-FROM Work work
-LEFT JOIN WorkImage img ON img.work_id = work.work_id
+FROM work work
+LEFT JOIN work_image img ON img.work_id = work.work_id
 -- get the first work image that has the same work_id
 AND img.work_image_id = (
   SELECT MIN(work_image_id)
-  FROM WorkImage
+  FROM work_image
   WHERE work_id = work.work_id
 )
 LIMIT ?;
@@ -42,12 +42,12 @@ SELECT
   work.work_id, 
   work.name, 
   COALESCE(img.image_url, '') AS image
-FROM Work work
-LEFT JOIN WorkImage img ON img.work_id = work.work_id
+FROM work work
+LEFT JOIN work_image img ON img.work_id = work.work_id
 -- get the first work image that has the same work_id
 AND img.work_image_id = (
   SELECT MIN(work_image_id)
-  FROM WorkImage
+  FROM work_image
   WHERE work_id = work.work_id
 )
 WHERE work.work_id != ? -- do not include the current work
@@ -56,5 +56,5 @@ LIMIT ?;
 
 -- name: GetAllWorkImages :many
 SELECT img.image_url
-FROM Work work
-INNER JOIN WorkImage img ON work.work_id = img.work_id;
+FROM work work
+INNER JOIN work_image img ON work.work_id = img.work_id;

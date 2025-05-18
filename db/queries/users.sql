@@ -1,22 +1,22 @@
 -- name: GetUsers :many
-SELECT * FROM User;
+SELECT * FROM user;
 
 -- name: GetUser :one
-SELECT * FROM User
+SELECT * FROM user
 WHERE username = ? LIMIT 1;
 
 -- name: AddUser :exec
-INSERT INTO User(username, password, is_admin) 
+INSERT INTO user(username, password, is_admin) 
 VALUES (?, ?, ?);
 
 -- name: UpdateUserPassword :exec
-UPDATE User
+UPDATE user
 SET password = ?
 WHERE user_id = ?
 RETURNING *;
 
 -- name: UpdateAdminPermission :exec
-UPDATE User
+UPDATE user
 SET is_admin = ?
 WHERE user_id = ?
 RETURNING *;

@@ -10,7 +10,7 @@ import (
 )
 
 const addUser = `-- name: AddUser :exec
-INSERT INTO User(username, password, is_admin) 
+INSERT INTO user(username, password, is_admin) 
 VALUES (?, ?, ?)
 `
 
@@ -26,7 +26,7 @@ func (q *Queries) AddUser(ctx context.Context, arg AddUserParams) error {
 }
 
 const getUser = `-- name: GetUser :one
-SELECT user_id, username, password, is_admin, created_at, updated_at FROM User
+SELECT user_id, username, password, is_admin, created_at, updated_at FROM user
 WHERE username = ? LIMIT 1
 `
 
@@ -45,7 +45,7 @@ func (q *Queries) GetUser(ctx context.Context, username string) (User, error) {
 }
 
 const getUsers = `-- name: GetUsers :many
-SELECT user_id, username, password, is_admin, created_at, updated_at FROM User
+SELECT user_id, username, password, is_admin, created_at, updated_at FROM user
 `
 
 func (q *Queries) GetUsers(ctx context.Context) ([]User, error) {
@@ -79,7 +79,7 @@ func (q *Queries) GetUsers(ctx context.Context) ([]User, error) {
 }
 
 const updateAdminPermission = `-- name: UpdateAdminPermission :exec
-UPDATE User
+UPDATE user
 SET is_admin = ?
 WHERE user_id = ?
 RETURNING user_id, username, password, is_admin, created_at, updated_at
@@ -96,7 +96,7 @@ func (q *Queries) UpdateAdminPermission(ctx context.Context, arg UpdateAdminPerm
 }
 
 const updateUserPassword = `-- name: UpdateUserPassword :exec
-UPDATE User
+UPDATE user
 SET password = ?
 WHERE user_id = ?
 RETURNING user_id, username, password, is_admin, created_at, updated_at

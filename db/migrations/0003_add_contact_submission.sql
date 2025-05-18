@@ -1,5 +1,5 @@
 -- +goose Up
-CREATE TABLE ContactSubmission (
+CREATE TABLE contact_submission (
   submission_id INTEGER PRIMARY KEY AUTOINCREMENT,
   email VARCHAR(255) NOT NULL,
   message TEXT NOT NULL,
@@ -8,4 +8,4 @@ CREATE TABLE ContactSubmission (
 );
 
 -- +goose Down
-DROP TABLE ContactSubmission;
+DROP TABLE contact_submission;
