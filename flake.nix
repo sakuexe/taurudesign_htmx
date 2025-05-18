@@ -71,12 +71,16 @@
         # a quick script for merging the main branch into prod
         # to run it do `nix run #deploy`
         packages.deploy = pkgs.writeShellScriptBin "prod" ''
-          git switch prod && git rebase main && git push origin prod && git switch main
+          ${pkgs.git}/bin/git switch prod
+          ${pkgs.git}/bin/git rebase main
+          ${pkgs.git}/bin/git push origin prod
+          ${pkgs.git}/bin/git switch main
         '';
+
         # security checks
-        packages.check = pkgs.writeShellScriptBin "check" ''
-          ${pkgs.staticcheck}/bin/staticcheck . ./internal/...
-          ${pkgs.gosec}/bin/staticcheck . ./internal/...
+        packages.security = pkgs.writeShellScriptBin "security" ''
+          ${pkgs.go-tools}/bin/staticcheck . ./internal/...
+          ${pkgs.gosec}/bin/gosec . ./internal/...
         '';
       }
     );

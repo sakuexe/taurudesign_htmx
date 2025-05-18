@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"database/sql"
-	"embed"
 	"errors"
 	"flag"
 	"fmt"
@@ -14,17 +13,14 @@ import (
 	"syscall"
 	"time"
 
+	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/handlers"
 	"github.com/sakuexe/taurudesign/internal/logging"
 	"github.com/sakuexe/taurudesign/internal/middleware"
-	database "github.com/sakuexe/taurudesign/db/generated"
 	_ "modernc.org/sqlite"
 )
 
-// embed the static files into memory of the compiled program
-//
-//go:embed static
-var staticDirectory embed.FS
+var staticDirectory *os.Root
 
 func initializeDatabase() *sql.DB {
 	dbPath := "db/taurudesign.db"
@@ -45,9 +41,9 @@ func main() {
 	logging.SetupLogger()
 
 	router := http.NewServeMux()
-	fs := http.FileServerFS(staticDirectory)
 
-	router.Handle("GET /static/", fs)
+	fs := http.FileServer(http.Dir("static"))
+	router.Handle("GET /static/", http.StripPrefix("/static/", fs))
 
 	// basic routes
 	router.HandleFunc("GET /{$}", handlers.IndexHandler)
@@ -83,20 +79,7 @@ func main() {
 
 	// seo specific handlers
 	router.HandleFunc("GET /sitemap.xml", handlers.SitemapHandler)
-	router.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
-
-		robotsFile, err := staticDirectory.ReadFile("static/robots.txt")
-		if err != nil {
-			slog.Error("could not get the robots.txt file from embedded static folder", "error", err.Error())
-		}
-
-		w.Header().Set("Content-Type", "text/plain")
-		_, err = w.Write(robotsFile)
-		if err != nil {
-			slog.Error("could not write robots file for the response", "error", err.Error())
-			w.WriteHeader(http.StatusInternalServerError)
-		}
-	})
+	router.HandleFunc("GET /robots.txt", handlers.RobotsTxtHandler)
 
 	// handle errors and server health checks
 	router.HandleFunc("/", handlers.NotFoundHandler)
