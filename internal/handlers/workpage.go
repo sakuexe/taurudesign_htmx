@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strconv"
 
+	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/middleware"
-	database "github.com/sakuexe/taurudesign/internal/queries"
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	workpage "github.com/sakuexe/taurudesign/internal/templates/work_page"

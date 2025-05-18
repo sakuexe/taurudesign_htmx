@@ -33,7 +33,7 @@ func SetCsrfToken(w *http.ResponseWriter) error {
 	csrfToken, err := GenerateCsrfToken()
 	if err != nil {
 		slog.Error("Could not create csrf token for work page", "error", err)
-		return errors.New("Could not &&&*generate csrf token")
+		return errors.New("could not generate csrf token")
 	}
 
 	// set the csrf token as the user's cookie

@@ -17,7 +17,7 @@ import (
 	"github.com/sakuexe/taurudesign/internal/handlers"
 	"github.com/sakuexe/taurudesign/internal/logging"
 	"github.com/sakuexe/taurudesign/internal/middleware"
-	database "github.com/sakuexe/taurudesign/internal/queries"
+	database "github.com/sakuexe/taurudesign/db/generated"
 	_ "modernc.org/sqlite"
 )
 
@@ -84,12 +84,18 @@ func main() {
 	// seo specific handlers
 	router.HandleFunc("GET /sitemap.xml", handlers.SitemapHandler)
 	router.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
+
 		robotsFile, err := staticDirectory.ReadFile("static/robots.txt")
 		if err != nil {
 			slog.Error("could not get the robots.txt file from embedded static folder", "error", err.Error())
 		}
+
 		w.Header().Set("Content-Type", "text/plain")
-		w.Write(robotsFile)
+		_, err = w.Write(robotsFile)
+		if err != nil {
+			slog.Error("could not write robots file for the response", "error", err.Error())
+			w.WriteHeader(http.StatusInternalServerError)
+		}
 	})
 
 	// handle errors and server health checks
@@ -114,6 +120,7 @@ func main() {
 	server := http.Server{
 		Addr:    fmt.Sprintf("0.0.0.0:%d", port),
 		Handler: stack(router),
+		ReadHeaderTimeout: time.Minute * 1,
 	}
 
 	slog.Info("Server starting frfr no cap 💯", "port", port, "time", time.Now().Local())

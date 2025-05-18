@@ -106,5 +106,5 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 	}
 
 	component := contact.Index(&layoutData, &pageData)
-	component.Render(request.Context(), writer)
+	err = component.Render(request.Context(), writer)
 }

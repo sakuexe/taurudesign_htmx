@@ -1,3 +1,4 @@
+// includes the handlers for the Taurudesign website
 package handlers
 
 import (
@@ -7,12 +8,12 @@ import (
 
 	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/middleware"
-	database "github.com/sakuexe/taurudesign/internal/queries"
+	database "github.com/sakuexe/taurudesign/db/generated"
 	_ "modernc.org/sqlite"
 )
 
-// check the health of the server and it's dependencies by calling
-// this endpoint.
+// CheckHealthHandler is a hanlder for checking the server and its dependencies
+// from a single endpoint
 func CheckHealthHandler(w http.ResponseWriter, r *http.Request) {
 
 	// check database connection
@@ -92,13 +93,10 @@ func checkEndpoints() bool {
 				slog.Error("could not get a response from endpoint", "error", err.Error(), "url", url)
 				failedChannel <- url
 			}
-			if res.StatusCode != http.StatusOK {
+
+			if res != nil && res.StatusCode != http.StatusOK {
 				slog.Error("got non 200 reponse from URL", "url", url)
 				failedChannel <- url
-			}
-
-			if res != nil {
-				res.Body.Close()
 			}
 		}(endpoint)
 	}

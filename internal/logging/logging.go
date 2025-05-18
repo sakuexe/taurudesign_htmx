@@ -67,7 +67,7 @@ func createLogFile() (*os.File, error) {
 	}
 
 	if logDirInfo != nil && !logDirInfo.IsDir() {
-		return nil, errors.New("Logs directory is not a directory")
+		return nil, errors.New("logs directory is not a directory")
 	}
 
 	// give all of the replicas their own log files

@@ -19,7 +19,7 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 	calculator, err := ParseCalculatorData(r)
 	if err != nil {
 		slog.Error("Error while parsing calculator data", "error", err.Error())
-		http.Error(w, "Bad request: Arvoa ei voitu laskea", 422)
+		http.Error(w, "Bad request: Arvoa ei voitu laskea", http.StatusUnprocessableEntity)
 		return
 	}
 
@@ -72,7 +72,7 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 func ParseCalculatorData(r *http.Request) (calculatorInputs, error) {
 	inputs := calculatorInputs{}
 	if !validateCalculatorData(r) {
-		return inputs, errors.New("Calculator data was invalid")
+		return inputs, errors.New("calculator data was invalid")
 	}
 
 	inputs.alvIncluded = r.PostFormValue("alv-included") != ""
@@ -85,7 +85,7 @@ func ParseCalculatorData(r *http.Request) (calculatorInputs, error) {
 		}
 	}
 	if inputs.material.Name == "" {
-		return calculatorInputs{}, errors.New(fmt.Sprintf("could not get material %s", wantedMaterial))
+		return calculatorInputs{}, fmt.Errorf("could not get material %s", wantedMaterial)
 	}
 
 	return inputs, nil

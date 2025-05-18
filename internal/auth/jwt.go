@@ -1,3 +1,5 @@
+// Package for all authentication related functionalities.
+// It currently includes working with JWT tokens
 package auth
 
 import (

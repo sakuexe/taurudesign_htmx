@@ -13,7 +13,7 @@ import (
 	"github.com/sakuexe/taurudesign/internal/templates"
 	"github.com/sakuexe/taurudesign/internal/templates/login"
 	"golang.org/x/crypto/bcrypt"
-	database "github.com/sakuexe/taurudesign/internal/queries"
+	database "github.com/sakuexe/taurudesign/db/generated"
 	_ "modernc.org/sqlite"
 )
 
@@ -87,8 +87,8 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	stringId := strconv.Itoa(int(currentUser.UserID))
-	token, err := auth.GenerateJWT(stringId, currentUser.IsAdmin)
+	stringID := strconv.Itoa(int(currentUser.UserID))
+	token, err := auth.GenerateJWT(stringID, currentUser.IsAdmin)
 	if err != nil {
 		slog.Error("Error while generating JWT token", "error", err.Error())
 		formData.Errors = append(formData.Errors, "Could not generate an authentication token")

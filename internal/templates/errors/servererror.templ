@@ -1,0 +1,45 @@
+package errors
+
+import (
+	"fmt"
+	"github.com/sakuexe/taurudesign/internal/templates/components"
+	"net/http"
+)
+
+const statusCode = http.StatusInternalServerError
+
+templ ServerError() {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ fmt.Sprint(statusCode) } | Taurudesign Oy</title>
+			<meta property="og:title" content={ fmt.Sprintf("%d | Taurudesign Oy", statusCode) }/>
+      <meta name="robots" content="noindex,nofollow"/>
+			<!-- favicon -->
+			<link rel="icon" type="image/svg+xml" href="/static/favicon.svg"/>
+			<link rel="icon" type="image/x-icon" href="/static/favicon.ico"/>
+			<!-- global css -->
+			<link href="/static/css/tailwind.css" rel="stylesheet"/>
+			<!-- error page css -->
+			<link href="/static/css/errorpage.css" rel="stylesheet"/>
+			<!-- javascript -->
+			<script src="/static/js/navigation.js" defer></script>
+		</head>
+		<body id="error-page">
+			<heading>
+				@components.Navigation()
+			</heading>
+			<main>
+				<div>
+					<div class="error-message">
+						<h1>{fmt.Sprint(statusCode)}</h1>
+						<p>Palvelimella kävi ongelma... Ilmoita tästä meille jos ongelma jatkuu</p>
+					</div>
+					<a href="/">Palaa etusivulle</a>
+				</div>
+			</main>
+		</body>
+	</html>
+}

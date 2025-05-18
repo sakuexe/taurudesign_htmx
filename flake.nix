@@ -36,10 +36,16 @@
               air # hot reload of the go server
               templ # templating engine
               tailwindcss_4 # css framework
+
+              # db related
               # https://search.nixos.org/packages?channel=24.11&show=css-html-js-minify&from=0&size=50&sort=relevance&type=packages&query=minify+css
               pkgs-stable.sqlc # typesafe sql generator
               goose # go database migrations
+
+              # go static checking tools
               go-tools # staticcheck
+              govulncheck # vulnerability checking
+              gosec # security checker
             ];
             shellHook = ''
               # to make the email sending work locally the `.env.local` file 
@@ -66,6 +72,11 @@
         # to run it do `nix run #deploy`
         packages.deploy = pkgs.writeShellScriptBin "prod" ''
           git switch prod && git rebase main && git push origin prod && git switch main
+        '';
+        # security checks
+        packages.check = pkgs.writeShellScriptBin "check" ''
+          ${pkgs.staticcheck}/bin/staticcheck . ./internal/...
+          ${pkgs.gosec}/bin/staticcheck . ./internal/...
         '';
       }
     );

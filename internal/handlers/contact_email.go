@@ -1,13 +1,12 @@
 package handlers
 
 import (
-	"fmt"
 	"log/slog"
 	"net/http"
 
 	"github.com/sakuexe/taurudesign/internal/email"
 	"github.com/sakuexe/taurudesign/internal/middleware"
-	database "github.com/sakuexe/taurudesign/internal/queries"
+	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/templates/contact"
 	_ "modernc.org/sqlite"
 )
@@ -49,7 +48,7 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	emailError := email.SendEmail(
-		fmt.Sprintf("Yhteydenotto taurudesign.com nettisivuilta"),
+		"Yhteydenotto taurudesign.com nettisivuilta",
 		formData.Message,
 	)
 	if emailError != nil {

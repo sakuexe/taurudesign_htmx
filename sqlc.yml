@@ -6,4 +6,4 @@ sql:
     gen:
       go:
         package: "database"
-        out: "internal/queries"
+        out: "./db/generated"

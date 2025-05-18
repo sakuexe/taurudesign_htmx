@@ -3,8 +3,8 @@ package middleware
 import (
 	"context"
 	"database/sql"
+	database "github.com/sakuexe/taurudesign/db/generated"
 	"net/http"
-	database "github.com/sakuexe/taurudesign/internal/queries"
 )
 
 type ContextKey string
@@ -13,8 +13,8 @@ const DbContextKey ContextKey = "middleware.database"
 const QueriesContextKey ContextKey = "middleware.database.queries"
 
 func Database(db *sql.DB, queries *database.Queries) Middleware {
-  // add another layer of closure, so that we can pass custom parameters
-  // to the middleware in the middleware.Stack function
+	// add another layer of closure, so that we can pass custom parameters
+	// to the middleware in the middleware.Stack function
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			// create a new context value based on the original request

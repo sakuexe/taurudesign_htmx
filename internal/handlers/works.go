@@ -6,7 +6,7 @@ import (
     "time"
 
     "github.com/sakuexe/taurudesign/internal/middleware"
-    database "github.com/sakuexe/taurudesign/internal/queries"
+	database "github.com/sakuexe/taurudesign/db/generated"
     "github.com/sakuexe/taurudesign/internal/templates"
     "github.com/sakuexe/taurudesign/internal/templates/works"
 )

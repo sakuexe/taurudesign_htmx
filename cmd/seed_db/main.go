@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"math/rand/v2"
 
-	database "github.com/sakuexe/taurudesign/internal/queries"
+	database "github.com/sakuexe/taurudesign/db/generated"
 	"golang.org/x/crypto/bcrypt"
 	_ "modernc.org/sqlite"
 )
