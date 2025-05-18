@@ -54,6 +54,7 @@
               # EMAIL_SENDER=email.sender@gmail.com
               export GMAIL_CODE=$(grep "GMAIL_CODE" .env.local | cut -d"=" -f2)
               export EMAIL_SENDER=$(grep "EMAIL_SENDER" .env.local | cut -d"=" -f2)
+              export EMAIL_RECIEVERS=$(grep "EMAIL_RECIEVERS" .env.local | cut -d"=" -f2)
             '';
             # non-secret env variables for development
             DEVELOPMENT = true;

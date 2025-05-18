@@ -14,8 +14,8 @@ to make some functionality work smoother.
 ## Running locally
 
 If you want the email sending to work, you need to add a `.env.local` file.
-In this file there should only be two values on their own rows. `GMAIL_CODE` and
-`EMAIL_SENDER`.
+In this file there should the following values on their own rows. The `EMAIL_RECIEVERS`
+value is a space seperated list of emails that should recieve the mails.
 
 Example of this file:
 
@@ -23,7 +23,10 @@ Example of this file:
 # cat .env.gmail (notice that there should not be quotes)
 GMAIL_CODE=aa bb cc dd
 EMAIL_SENDER=email.address@gmail.com
+EMAIL_RECIEVERS=example@email.com another@email.com
 ```
+
+Take a look at the [.env.example](./.env.example) for an example file.
 
 ## Setup the database
 
