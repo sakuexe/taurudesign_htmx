@@ -2,8 +2,8 @@
 -- +goose StatementBegin
 CREATE TABLE User (
   user_id INTEGER PRIMARY KEY AUTOINCREMENT,
-  username VARCHAR NOT NULL UNIQUE,
-  password VARCHAR NOT NULL,
+  username VARCHAR(255) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
   is_admin BOOLEAN DEFAULT false NOT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -11,7 +11,7 @@ CREATE TABLE User (
 
 -- Trigger to update `updatedAt` on row updates
 -- this is because sqlite does not include built in triggers for these
-CREATE TRIGGER update_User_updated_at
+CREATE TRIGGER trg_user_updated_at
 AFTER UPDATE ON User
 FOR EACH ROW
 BEGIN
@@ -21,4 +21,7 @@ END;
 -- +goose StatementEnd
 
 -- +goose Down
+-- +goose StatementBegin
 DROP TABLE User;
+DROP TRIGGER trg_user_updated_at;
+-- +goose StatementEnd
