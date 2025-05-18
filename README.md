@@ -25,6 +25,13 @@ GMAIL_CODE=aa bb cc dd
 EMAIL_SENDER=email.address@gmail.com
 ```
 
+## Setup the database
+
+```bash
+nix develop -c zsh
+sqlite3 db/taurudesign.db 'PRAGMA journal_mode=WAL;' && goose up
+```
+
 ## Log querying
 
 Here are some useful log gueries done with jq
