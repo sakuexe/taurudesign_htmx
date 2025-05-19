@@ -20,8 +20,6 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-var staticDirectory *os.Root
-
 func initializeDatabase() *sql.DB {
 	dbPath := "db/taurudesign.db"
 	db, err := sql.Open("sqlite", dbPath)
@@ -103,7 +101,7 @@ func main() {
 	server := http.Server{
 		Addr:    fmt.Sprintf("0.0.0.0:%d", port),
 		Handler: stack(router),
-		ReadHeaderTimeout: time.Minute * 1,
+		ReadHeaderTimeout: 30 * time.Second,
 	}
 
 	slog.Info("Server starting frfr no cap 💯", "port", port, "time", time.Now().Local())

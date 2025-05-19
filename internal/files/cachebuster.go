@@ -3,6 +3,7 @@ package files
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -53,6 +54,10 @@ func VersionedUrl(filepath string) string {
 }
 
 func fileHash(path string) (string, error) {
+	if (StaticDirectory == nil) {
+		return "", errors.New("static folder is not set")
+	}
+
 	path = strings.TrimPrefix(path, "/static/")
 
 	file, err := StaticDirectory.Open(path)
