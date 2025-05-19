@@ -87,7 +87,7 @@ func checkEndpoints() bool {
 		go func(endp string) {
 			defer wg.Done()
 			url := business.WebsiteUrl + endpoint
-			res, err := http.Get(url)
+			res, err := http.Get(url) // #nosec G107
 
 			if err != nil {
 				slog.Error("could not get a response from endpoint", "error", err.Error(), "url", url)

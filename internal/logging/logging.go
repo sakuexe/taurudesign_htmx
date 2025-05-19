@@ -61,7 +61,7 @@ func createLogFile() (*os.File, error) {
 	if err != nil {
 		slog.Info("No log directory was found, creating it", "path", LogDirectory)
 		// user and group has full permissions, others none
-		err := os.Mkdir(LogDirectory, 0770); if err != nil {
+		err := os.Mkdir(LogDirectory, 0750); if err != nil {
 			return nil, err
 		}
 	}
@@ -78,7 +78,7 @@ func createLogFile() (*os.File, error) {
 
 	logPath := path.Join(LogDirectory, fmt.Sprintf("%s.json", hostname))
 
-	logFile, err := os.Create(logPath)
+	logFile, err := os.Create(logPath) // #nosec G304
 	if err != nil {
 		return nil, err
 	}
