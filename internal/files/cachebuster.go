@@ -8,53 +8,68 @@ import (
 	"io"
 	"log/slog"
 	"strings"
+	"sync"
 	"time"
 )
 
 var (
 	cacheExpiry = time.Hour * 8
-	hashCache   = map[string]HashCacheEntry{}
+	hashCache   = NewHashCache()
 )
 
-type HashCacheEntry struct {
-	Filepath   string
-	Hash       string
-	// this is here in case I place a file without
-	// rebuilding the program...
-	ValidUntil time.Time
+type HashCache struct {
+	Cache map[string]string
+	Mutex *sync.RWMutex
 }
 
-func (e HashCacheEntry) CheckExpiry() bool {
-	if e.ValidUntil.Unix() > time.Now().Unix() {
-		return true
-	}
-	// remove element from the cache after check
-	defer delete(hashCache, e.Filepath)
+func (c HashCache) Get(filepath string) (string, bool) {
+	// only lock the reads for the duration of the get
+	c.Mutex.RLock()
+	defer c.Mutex.RUnlock()
 
-	return false
+	cacheHit, ok := c.Cache[filepath]
+	return cacheHit, ok
+}
+
+func (c HashCache) Set(filepath string) string {
+	// lock the reads and writes for the duration of the set
+	c.Mutex.Lock()
+	defer c.Mutex.Unlock()
+
+	hash, err := hashFile(filepath)
+	if err != nil {
+		slog.Error("could not generate file hash", "error", err.Error(), "filepath", filepath)
+		return "hasherror"
+	}
+
+	c.Cache[filepath] = hash
+	return hash
+}
+
+func NewHashCache() *HashCache {
+	newCache := HashCache{}
+	newCache.Cache = make(map[string]string)
+	newCache.Mutex = &sync.RWMutex{}
+	return &newCache
 }
 
 // Returns the url with a version query parameter
 // based on the file contents. This can then be used
 // as a cache buster when files change
-func VersionedUrl(filepath string) string {
-	cachedHash, isInCache := hashCache[filepath]
-	if isInCache && cachedHash.CheckExpiry() {
-		return fmt.Sprintf("%s?v=%s", filepath, cachedHash.Hash[:12])
-	}
-
-	hash, err := fileHash(filepath)
-	if err != nil {
-		return filepath
+func AppendVersion(filepath string) string {
+	// check the cache for the file hash
+	cachedHash, isInCache := hashCache.Get(filepath)
+	if isInCache {
+		return fmt.Sprintf("%s?v=%s", filepath, cachedHash)
 	}
 
 	// store in cache
-	hashCache[filepath] = HashCacheEntry{filepath, hash, time.Now().Add(cacheExpiry)}
-	return fmt.Sprintf("%s?v=%s", filepath, hash[:12])
+	hash := hashCache.Set(filepath)
+	return fmt.Sprintf("%s?v=%s", filepath, hash)
 }
 
-func fileHash(path string) (string, error) {
-	if (StaticDirectory == nil) {
+func hashFile(path string) (string, error) {
+	if StaticDirectory == nil {
 		return "", errors.New("static folder is not set")
 	}
 
