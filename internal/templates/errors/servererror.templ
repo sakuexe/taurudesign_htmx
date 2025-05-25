@@ -2,13 +2,13 @@ package errors
 
 import (
 	"fmt"
+	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/templates/components"
-	"net/http"
 )
 
-const statusCode = http.StatusInternalServerError
+var adminContact = templ.SafeURL(fmt.Sprintf("mailto:%s", business.Email))
 
-templ ServerError() {
+templ ServerError(statusCode int) {
 	<!DOCTYPE html>
 	<html lang="en">
 		<head>
@@ -16,7 +16,7 @@ templ ServerError() {
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>{ fmt.Sprint(statusCode) } | Taurudesign Oy</title>
 			<meta property="og:title" content={ fmt.Sprintf("%d | Taurudesign Oy", statusCode) }/>
-      <meta name="robots" content="noindex,nofollow"/>
+			<meta name="robots" content="noindex,nofollow"/>
 			<!-- favicon -->
 			<link rel="icon" type="image/svg+xml" href="/static/favicon.svg"/>
 			<link rel="icon" type="image/x-icon" href="/static/favicon.ico"/>
@@ -34,10 +34,11 @@ templ ServerError() {
 			<main>
 				<div>
 					<div class="error-message">
-						<h1>{fmt.Sprint(statusCode)}</h1>
-						<p>Palvelimella kävi ongelma... Ilmoita tästä meille jos ongelma jatkuu</p>
+						<h1>{ fmt.Sprint(statusCode) }</h1>
+						<p>Palvelimella kävi ongelma...</p>
+						<p>Ilmoita tästä meille jos ongelma jatkuu <a href={ adminContact }>{ business.Email }</a></p>
 					</div>
-					<a href="/">Palaa etusivulle</a>
+					<a href="/" class="secondary-button">Palaa etusivulle</a>
 				</div>
 			</main>
 		</body>

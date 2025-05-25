@@ -93,6 +93,7 @@ func main() {
 	stack := middleware.CreateStack(
 		middleware.Timeout,
 		middleware.Logging,
+		middleware.GracefulRecover,
 		middleware.Database(db, queries),
 		middleware.Caching,
 		middleware.SecurityHeaders,
