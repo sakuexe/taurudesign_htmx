@@ -91,11 +91,11 @@ func main() {
 
 	// middlewares to use in all routes
 	stack := middleware.CreateStack(
+		middleware.Timeout,
 		middleware.Logging,
 		middleware.Database(db, queries),
 		middleware.Caching,
 		middleware.SecurityHeaders,
-		middleware.Timeout(15 * time.Second),
 	)
 
 	server := http.Server{
