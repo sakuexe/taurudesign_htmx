@@ -52,7 +52,6 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		},
 	}
 
-	panic("something fucked up")
 	component := index.Index(&layoutData, &pageData)
 	component.Render(r.Context(), w)
 }
