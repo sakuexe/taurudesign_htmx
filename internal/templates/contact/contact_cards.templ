@@ -1,49 +1,57 @@
 package contact
 
-type ContactLink struct {
-	Text string
-	Link string
-}
+import (
+  "fmt"
+  "github.com/sakuexe/taurudesign/internal/business"
+)
 
-type ContactCard struct {
-	ImageSrc    string
-	Title       string
-	ContactInfo []ContactLink
-}
-
-templ cards(cards *[]ContactCard) {
-	<section class="content">
-		<div class="wide flex flex-wrap justify-center gap-2">
-			for _, card := range *cards {
-				<div
-					class="px-6 py-8 border-2 border-primary-fg w-full max-w-96 relative overflow-clip
-          motion-safe:transition-colors hover:border-secondary/50"
-				>
-					<h3 class="font-bold text-2xl">{ card.Title }</h3>
-					for _, link := range card.ContactInfo {
-						<a
-							href={ templ.SafeURL(link.Link) }
-							target="_blank"
-							class="block text-lg"
-						>{ link.Text }</a>
-					}
-					<img
-						src={ card.ImageSrc }
-						alt=""
-						width="200"
-						height="200"
-						loading="lazy"
-						decoding="async"
-						class="absolute inset-0 m-auto translate-x-1/3 rotate-6 
-            -z-1 opacity-40"
-					/>
-					<!-- background gradient -->
-					<div
-						class="absolute top-0 left-0 w-full h-full -z-1
-            bg-gradient-to-t from-primary-bg to-transparent"
-					></div>
-				</div>
-			}
+templ cards() {
+	<section id="contact-cards" class="content">
+		<div class="wide">
+			<div class="contact-card">
+				<h3>Sähköposti</h3>
+				<a
+					href={ templ.SafeURL(fmt.Sprintf("mailto:%s", business.Email)) }
+					target="_blank"
+				>{ business.Email }</a>
+				<img
+					src="/static/images/icons/email.svg"
+					alt=""
+					width="200"
+					height="200"
+					loading="lazy"
+					decoding="async"
+				/>
+			</div>
+			<div class="contact-card">
+				<h3>Y-tunnus</h3>
+				<p>{ business.Id }</p>
+				<img
+					src="/static/images/icons/id.svg"
+					alt=""
+					width="200"
+					height="200"
+					loading="lazy"
+					decoding="async"
+				/>
+			</div>
+			<div class="contact-card">
+				<h3>Sosiaalinen media</h3>
+        for _, link := range business.SocialMedias {
+          <a
+            href={ templ.SafeURL(link.Link) }
+            target="_blank"
+          >{link.Label}: { link.Tag }</a>
+        }
+				<img
+					src="/static/images/icons/id.svg"
+					alt=""
+					width="200"
+					height="200"
+					loading="lazy"
+					decoding="async"
+				/>
+			</div>
 		</div>
 	</section>
 }

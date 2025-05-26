@@ -30,6 +30,5 @@ FROM scratch AS deployment
 WORKDIR /root/
 
 COPY --from=builder /go/src/taurudesign/bin/website .
-COPY --from=builder /go/src/taurudesign/bin/website-arm .
 
 ENTRYPOINT ["./website", "--port", "80"]

@@ -3,18 +3,18 @@ package contact
 import "github.com/sakuexe/taurudesign/internal/templates"
 
 type ContactData struct {
-	ContactCards []ContactCard
 	StaffCards   []StaffCard
 }
 
 templ contactHeadContent() {
 	<link href="/static/css/forms.css" rel="stylesheet"/>
+	<link href="/static/css/components/contact_cards.css" rel="stylesheet"/>
 }
 
 templ Index(layoutData *templates.LayoutData, pageData *ContactData) {
 	@templates.Layout(layoutData, contactHeadContent()) {
 		@about()
-		@cards(&pageData.ContactCards)
+		@cards()
 		@staff(&pageData.StaffCards)
 		@contactForm()
 	}

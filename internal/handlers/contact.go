@@ -30,43 +30,6 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 	}
 
 	pageData := contact.ContactData{}
-	pageData.ContactCards = []contact.ContactCard{
-		{
-			Title:    "Sähköposti",
-			ImageSrc: "/static/images/icons/email.svg",
-			ContactInfo: []contact.ContactLink{
-				{
-					Text: "taurudesign@gmail.com",
-					Link: "",
-				},
-			},
-		},
-		{
-			Title:    "Y-tunnus",
-			ImageSrc: "/static/images/icons/id.svg",
-			ContactInfo: []contact.ContactLink{
-				{
-					Text: "3296219-1",
-					Link: "",
-				},
-			},
-		},
-		{
-			Title:    "Sosiaalinen media",
-			ImageSrc: "/static/images/icons/instagram.svg",
-			ContactInfo: []contact.ContactLink{
-				{
-					Text: "Instagram: @taurudesign",
-					Link: "https://www.instagram.com/taurudesign/",
-				},
-				{
-					Text: "Facebook: Taurudesign",
-					Link: "https://www.facebook.com/taurudesign",
-				},
-			},
-		},
-	}
-
 	pageData.StaffCards = []contact.StaffCard{
 		{
 			Name:     "Jere Tauru",
