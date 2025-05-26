@@ -13,6 +13,14 @@ const (
 )
 
 var SocialMedias = []SocialMediaLink{
-	{"Linkedin", "https://www.linkedin.com/company/taurudesign", "@Taurudesign"},
-	{"Instagram", "https://www.instagram.com/taurudesign/", "@taurudesign"},
+	{
+		"Linkedin",
+		"https://www.linkedin.com/company/taurudesign",
+		"company/taurudesign",
+	},
+	{
+		"Instagram",
+		"https://www.instagram.com/taurudesign/",
+		"@taurudesign",
+	},
 }
