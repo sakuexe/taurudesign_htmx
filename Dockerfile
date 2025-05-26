@@ -17,7 +17,7 @@ RUN nix develop -c templ generate
 
 # build tailwind
 COPY ./static/css/ ./static/css
-RUN nix develop -c tailwindcss -i static/css/site.css -o static/css/tailwind.css
+RUN nix develop -c tailwindcss -i static/css/site.css -o static/css/tailwind.css --minify
 
 COPY . .
 
