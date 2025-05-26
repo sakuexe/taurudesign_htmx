@@ -18,7 +18,7 @@ const (
 
 var ServicePrices = map[ServiceType]ServicePrice{
 	Design:   {1699, 0},
-	Printing: {2599, 2199},
+	Printing: {2599, 0},
 	Modeling: {3999, 0},
 }
 
