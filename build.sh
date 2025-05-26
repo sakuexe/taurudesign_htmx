@@ -11,9 +11,3 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
 go build \
   -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=$TEMPLATE_MOD_TIME'" \
   -o ./bin/website .
-
-# build the arm version
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
-go build \
-  -ldflags "-w -s -X 'github.com/sakuexe/taurudesign/internal/files.RawModTimesList=${TEMPLATE_MOD_TIME}'" \
-  -o ./bin/website-arm .
