@@ -21,6 +21,8 @@ RUN nix develop -c tailwindcss -i static/css/site.css -o static/css/tailwind.css
 
 COPY . .
 
+RUN ls -laF /etc/ssl/certs/ && sleep 10
+
 # build the project
 RUN nix develop -c ./build.sh
 
@@ -30,5 +32,8 @@ FROM scratch AS deployment
 WORKDIR /root/
 
 COPY --from=builder /go/src/taurudesign/bin/website .
+COPY --from=builder /etc/ssl/certs/ca-bundle.crt /etc/ssl/certs/ca-certificates.crt
+
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 
 ENTRYPOINT ["./website", "--port", "80"]
