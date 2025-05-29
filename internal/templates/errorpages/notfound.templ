@@ -2,7 +2,7 @@ package errorpages
 
 import "github.com/sakuexe/taurudesign/internal/templates/components"
 
-templ NotFound() {
+templ NotFound(errorMessage string) {
 	<!DOCTYPE html>
 	<html lang="en">
 		<head>
@@ -28,7 +28,7 @@ templ NotFound() {
         <div>
           <div class="error-message">
             <h1>404</h1>
-            <p>Sivua ei löytynyt</p>
+            <p>{ errorMessage }</p>
           </div>
           <a href="/">Palaa etusivulle</a>
         </div>

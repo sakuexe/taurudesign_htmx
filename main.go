@@ -80,9 +80,13 @@ func main() {
 	router.HandleFunc("GET /sitemap.xml", httperrors.ErrorHandler(handlers.SitemapHandler))
 	router.HandleFunc("GET /robots.txt", httperrors.ErrorHandler(handlers.RobotsTxtHandler))
 
-	// handle errors and server health checks
-	router.HandleFunc("/", handlers.NotFoundHandler)
+	// server health checks from a single endpoint
 	router.HandleFunc("GET /check-health", handlers.CheckHealthHandler)
+
+	// handle general 404 pages
+	router.HandleFunc("/", httperrors.ErrorHandler(func(w http.ResponseWriter, r *http.Request) error {
+		return httperrors.NewHttpError(http.StatusNotFound, "", "", nil)
+	}))
 
 	// database functions
 	db := initializeDatabase()

@@ -18,9 +18,8 @@ func GracefulRecover(next http.Handler) http.Handler {
 			}
 
 			statusCode := http.StatusInternalServerError
-			slog.Error("encountered a server panic", "error", formatPanic(rec))
+			slog.Error("encountered a server panic", "error", formatPanic(rec), "path", r.URL.Path)
 
-			w.WriteHeader(statusCode)
 			component := errorpages.ServerError(statusCode, httperrors.DefaultServerErrorMessage)
 
 			if err := component.Render(r.Context(), w); err != nil {
