@@ -3,13 +3,14 @@ package handlers
 import (
 	"net/http"
 
+	"github.com/sakuexe/taurudesign/internal/httperrors"
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	"github.com/sakuexe/taurudesign/internal/templates/components"
 	"github.com/sakuexe/taurudesign/internal/templates/contact"
 )
 
-func ContactHandler(writer http.ResponseWriter, request *http.Request) {
+func ContactHandler(writer http.ResponseWriter, request *http.Request) error {
 	layoutData := templates.LayoutData{}
 	layoutData.New("Yhteystiedot", "Yhteystiedot", "Taurudesign Oy")
 	layoutData.ShowCta = false
@@ -64,10 +65,9 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) {
 
 	err := security.SetCsrfToken(&writer)
 	if err != nil {
-		http.Error(writer, err.Error(), http.StatusInternalServerError)
-		return
+		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "", nil)
 	}
 
 	component := contact.Index(&layoutData, &pageData)
-	err = component.Render(request.Context(), writer)
+	return component.Render(request.Context(), writer)
 }

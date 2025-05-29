@@ -11,7 +11,7 @@ import (
 	"github.com/sakuexe/taurudesign/internal/templates/privacy"
 )
 
-func PrivacyHandler(w http.ResponseWriter, r *http.Request) {
+func PrivacyHandler(w http.ResponseWriter, r *http.Request) error {
 	layoutData := templates.LayoutData{}
 	layoutData.Title = "Tietosuojaseloste"
 	layoutData.HeroText.Header = "Tietosuojaseloste"
@@ -40,5 +40,5 @@ func PrivacyHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	component := privacy.Index(&layoutData)
-	component.Render(r.Context(), w)
+	return component.Render(r.Context(), w)
 }

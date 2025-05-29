@@ -1,31 +1,30 @@
 package handlers
 
 import (
-	"fmt"
 	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
 
+	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/auth"
+	"github.com/sakuexe/taurudesign/internal/httperrors"
 	"github.com/sakuexe/taurudesign/internal/middleware"
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	"github.com/sakuexe/taurudesign/internal/templates/login"
 	"golang.org/x/crypto/bcrypt"
-	database "github.com/sakuexe/taurudesign/db/generated"
 	_ "modernc.org/sqlite"
 )
 
-func LoginPageHandler(w http.ResponseWriter, r *http.Request) {
+func LoginPageHandler(w http.ResponseWriter, r *http.Request) error {
 	layoutData := templates.LayoutData{}
 	layoutData.New("Login", "Hallintapaneeli", "Kirjaudu sisään")
 	errorMessage := ""
 
 	err := security.SetCsrfToken(&w)
 	if err != nil {
-		http.Error(w, err.Error(), 500)
-		return
+		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "", nil)
 	}
 
 	if r.URL.Query().Get("error") == "internalservererror" {
@@ -33,10 +32,10 @@ func LoginPageHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	component := login.Login(&layoutData, errorMessage)
-	component.Render(r.Context(), w)
+	return component.Render(r.Context(), w)
 }
 
-func LoginHandler(w http.ResponseWriter, r *http.Request) {
+func LoginHandler(w http.ResponseWriter, r *http.Request) error {
 	formData := login.LoginFormData{}
 
 	r.ParseForm()
@@ -46,10 +45,8 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	formData.Password = strings.TrimSpace(r.PostFormValue("password"))
 
 	if len(formData.Errors) > 0 {
-		w.WriteHeader(http.StatusUnprocessableEntity)
 		component := login.LoginForm(&formData)
-		component.Render(r.Context(), w)
-		return
+		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "", "", component)
 	}
 
 	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
@@ -57,20 +54,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		slog.Error("Could not get queries object from http.Request.Context")
 		formData.Errors = append(formData.Errors, "Internal server error while prepairing database query")
 		component := login.LoginForm(&formData)
-		component.Render(r.Context(), w)
-		return
+		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "", "", component)
 	}
 
 	slog.Info("Login request recieved", "email", formData.Username, "password", formData.Password)
 
 	currentUser, err := queries.GetUser(r.Context(), formData.Username)
 	if err != nil {
-		slog.Warn(fmt.Sprintf("Could not fetch user '%s' from database", formData.Username), "error", err, "reason", "username")
+		slog.Warn("Could not fetch user from database", "error", err.Error(), "username", formData.Username)
 		formData.Errors = append(formData.Errors, "Username/password is invalid")
 		component := login.LoginForm(&formData)
-		w.WriteHeader(http.StatusUnauthorized)
-		component.Render(r.Context(), w)
-		return
+		return httperrors.NewHttpError(http.StatusUnauthorized, "", "", component)
 	}
 
 	passwordMatchError := bcrypt.CompareHashAndPassword([]byte(currentUser.Password), []byte(formData.Password))
@@ -82,20 +76,15 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			"password", formData.Password)
 		formData.Errors = append(formData.Errors, "Username/password is invalid")
 		component := login.LoginForm(&formData)
-		w.WriteHeader(http.StatusUnauthorized)
-		component.Render(r.Context(), w)
-		return
+		return httperrors.NewHttpError(http.StatusUnauthorized, "", "", component)
 	}
 
 	stringID := strconv.Itoa(int(currentUser.UserID))
 	token, err := auth.GenerateJWT(stringID, currentUser.IsAdmin)
 	if err != nil {
-		slog.Error("Error while generating JWT token", "error", err.Error())
 		formData.Errors = append(formData.Errors, "Could not generate an authentication token")
 		component := login.LoginForm(&formData)
-		w.WriteHeader(http.StatusInternalServerError)
-		component.Render(r.Context(), w)
-		return
+		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "", component)
 	}
 
 	auth.SetJWT(&w, token)
@@ -111,6 +100,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("HX-Redirect", redirect) // make htmx do a full page redirect
 	http.Redirect(w, r, redirect, http.StatusNoContent)
+	return nil
 }
 
 // validates if the given post request has the required fields (for contact form)

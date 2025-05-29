@@ -4,33 +4,29 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
-	"time"
 
+	"github.com/sakuexe/taurudesign/internal/httperrors"
 	workpage "github.com/sakuexe/taurudesign/internal/templates/work_page"
 )
 
-func PriorWorkEmailHandler(w http.ResponseWriter, r *http.Request) {
+func PriorWorkEmailHandler(w http.ResponseWriter, r *http.Request) error {
 	formData := workpage.InterestFormData{}
 	r.ParseForm()
 
-  // get all the form values, so that the user does not lose any
-  // input data between requests
+	// get all the form values, so that the user does not lose any
+	// input data between requests
 	formData.Id, formData.Errors = validateWorkEmailForm(r)
 	formData.CsrfToken = r.PostFormValue("csrftoken")
 	formData.Email = r.PostFormValue("email")
 
-  // early return if errors are found
+	// early return if errors are found
 	if len(formData.Errors) > 0 {
-		w.WriteHeader(422)
 		component := workpage.InterestForm(&formData)
-		component.Render(r.Context(), w)
-		return
+		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "", "", component)
 	}
 
-  time.Sleep(3 * time.Second)
-
 	component := workpage.SuccessForm()
-	component.Render(r.Context(), w)
+	return component.Render(r.Context(), w)
 }
 
 // validates if the given post request has the required fields (for contact form)

@@ -4,14 +4,15 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/sakuexe/taurudesign/internal/email"
-	"github.com/sakuexe/taurudesign/internal/middleware"
 	database "github.com/sakuexe/taurudesign/db/generated"
+	"github.com/sakuexe/taurudesign/internal/email"
+	"github.com/sakuexe/taurudesign/internal/httperrors"
+	"github.com/sakuexe/taurudesign/internal/middleware"
 	"github.com/sakuexe/taurudesign/internal/templates/contact"
 	_ "modernc.org/sqlite"
 )
 
-func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
+func ContactEmailHandler(w http.ResponseWriter, r *http.Request) error {
 	formData := contact.ContactFormData{}
 
 	r.ParseForm()
@@ -21,10 +22,8 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
 	formData.Message = r.PostFormValue("message")
 
 	if len(formData.Errors) > 0 {
-		w.WriteHeader(422)
 		component := contact.Form(&formData)
-		component.Render(r.Context(), w)
-		return
+		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "", "", component)
 	}
 
 	slog.Info("Contact form request recieved", "email", formData.Email, "message", formData.Message)
@@ -33,8 +32,7 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		formData.Errors = append(formData.Errors, "Could not get a connection to the database")
 		component := contact.Form(&formData)
-		component.Render(r.Context(), w)
-		return
+		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "", "", component)
 	}
 
 	dbError := queries.AddContactSubmission(r.Context(), database.AddContactSubmissionParams{
@@ -44,7 +42,7 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
 
 	// log the errors if they happen, but do not stop
 	if dbError != nil {
-		slog.Error("error saving form submission to database", "error", dbError)
+		slog.Error("error saving form submission to database", "error", dbError.Error())
 	}
 
 	emailError := email.SendEmail(
@@ -52,7 +50,7 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
 		formData.Message,
 	)
 	if emailError != nil {
-		slog.Error("error sending email", "error", emailError)
+		slog.Error("error sending email", "error", emailError.Error())
 	}
 
 	// if the submission could not be saved AND the email failed,
@@ -60,12 +58,11 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) {
 	if emailError != nil && dbError != nil {
 		formData.Errors = append(formData.Errors, "Ei voitu lähettää yhteydenottoa, kokeile uudestaan.")
 		component := contact.Form(&formData)
-		component.Render(r.Context(), w)
-		return
+		return httperrors.NewHttpError(http.StatusServiceUnavailable, "", "", component)
 	}
 
 	component := contact.FormSuccess()
-	component.Render(r.Context(), w)
+	return component.Render(r.Context(), w)
 }
 
 // validates if the given post request has the required fields (for contact form)

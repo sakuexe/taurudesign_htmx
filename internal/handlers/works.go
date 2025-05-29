@@ -1,14 +1,14 @@
 package handlers
 
 import (
-    "log/slog"
-    "net/http"
-    "time"
+	"fmt"
+	"net/http"
 
-    "github.com/sakuexe/taurudesign/internal/middleware"
 	database "github.com/sakuexe/taurudesign/db/generated"
-    "github.com/sakuexe/taurudesign/internal/templates"
-    "github.com/sakuexe/taurudesign/internal/templates/works"
+	"github.com/sakuexe/taurudesign/internal/httperrors"
+	"github.com/sakuexe/taurudesign/internal/middleware"
+	"github.com/sakuexe/taurudesign/internal/templates"
+	"github.com/sakuexe/taurudesign/internal/templates/works"
 )
 
 type WorkThumbnailError struct {
@@ -18,7 +18,7 @@ type WorkThumbnailError struct {
 }
 
 // HTTP handler for the works page. It handles the base page
-func WorksHandler(w http.ResponseWriter, r *http.Request) {
+func WorksHandler(w http.ResponseWriter, r *http.Request) error {
     layoutData := templates.LayoutData{}
 	layoutData.New("Töitämme", "Töitämme", "Taurudesign Oy")
     layoutData.ShowCta = true;
@@ -40,35 +40,29 @@ func WorksHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
     component := works.Index(&layoutData)
-    component.Render(r.Context(), w)
+    return component.Render(r.Context(), w)
 }
 
-func WorkThumbnailsHandler(w http.ResponseWriter, r *http.Request) {
+func WorkThumbnailsHandler(w http.ResponseWriter, r *http.Request) error {
     queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
     if !ok {
-        slog.Error("Could not get queries object from http.Request.Context")
-        component := works.WorkThumbnailsError(500, "Virhe aikaisempia töitä haettaessa", "Tietokantaan ei saatu yhteyttä")
-        component.Render(r.Context(), w)
-        return
+        component := works.WorkThumbnailsError(http.StatusServiceUnavailable, "Virhe aikaisempia töitä haettaessa", "Tietokantaan ei saatu yhteyttä")
+		return httperrors.NewHttpError(http.StatusServiceUnavailable, "Could not get queries object from http.Request.Context", "", component)
     }
 
     workThumbnails, err := queries.GetWorkThumbnails(r.Context(), 8)
     if err != nil {
-        slog.Error("error fetching work thumbnails", "error", err.Error())
-        component := works.WorkThumbnailsError(500, "Virhe aikaisempia töitä haettaessa", "Töiden haku tietokannasta epäonnistui")
-        component.Render(r.Context(), w)
-        return
+        component := works.WorkThumbnailsError(http.StatusServiceUnavailable, "Virhe aikaisempia töitä haettaessa", "Töiden haku tietokannasta epäonnistui")
+		errMessage := fmt.Sprintf("error fetching work thumbnails: %s", err.Error())
+		return httperrors.NewHttpError(http.StatusServiceUnavailable, errMessage, "", component)
     }
 
     if len(workThumbnails) < 1 {
         component := works.WorkThumbnailsPlaceholder()
         component.Render(r.Context(), w)
-        return
+        return nil
     }
 
-    // simulate slow response times
-    time.Sleep(3 * time.Second)
-
     component := works.WorkThumbnails(&workThumbnails)
-    component.Render(r.Context(), w)
+    return component.Render(r.Context(), w)
 }

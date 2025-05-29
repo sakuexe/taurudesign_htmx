@@ -8,10 +8,11 @@ import (
 	"testing"
 
 	"github.com/sakuexe/taurudesign/internal/handlers"
+	"github.com/sakuexe/taurudesign/internal/httperrors"
 )
 
 func TestEmptyLogin(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(handlers.LoginHandler))
+	server := httptest.NewServer(http.HandlerFunc(httperrors.ErrorHandler(handlers.LoginHandler)))
 	defer server.Close()
 
 	body := &bytes.Buffer{}

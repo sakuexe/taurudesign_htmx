@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	database "github.com/sakuexe/taurudesign/db/generated"
+	"github.com/sakuexe/taurudesign/internal/httperrors"
 	"github.com/sakuexe/taurudesign/internal/middleware"
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
@@ -36,7 +37,7 @@ func createDescriptionPreview(description string) string {
 }
 
 // HTTP handler for a specific work. Chosen by the path url named 'id'
-func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
+func WorkPageHandler(w http.ResponseWriter, r *http.Request) error {
 	layoutData := templates.LayoutData{}
 	layoutData.New("Work", "Töitämme", "Taurudesign Oy")
 	layoutData.ShowCta = true
@@ -45,20 +46,19 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 
 	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
 	if !ok {
-		slog.Error("Could not get queries object from http.Request.Context")
-		http.Error(w, "Error with the database connection", 500)
-		return
+		return httperrors.NewHttpError(http.StatusInternalServerError, "Could not get queries object from http.Request.Context", "Tietokantaan ei saatu yhteyttä", nil)
 	}
 
 	priorWork, err := queries.GetWork(r.Context(), id)
 	if err != nil {
-		NotFoundHandler(w, r)
-		return
+		errMessage := fmt.Sprintf("Error fetching prior works: %s", err.Error())
+		return httperrors.NewHttpError(http.StatusNotFound, errMessage, "Etsimääsi työtä ei ole olemassa", nil)
 	}
 
 	workImages, err := queries.GetWorkImages(r.Context(), id)
 	if err != nil {
-		slog.Error("Error fetching work images", "error", err)
+		errMessage := fmt.Sprintf("Error fetching work images: %s", err.Error())
+		return httperrors.NewHttpError(http.StatusNotFound, errMessage, "Etsimääsi työtä ei ole olemassa", nil)
 	}
 
 	work := workpage.PriorWork{
@@ -75,7 +75,7 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 
 	err = security.SetCsrfToken(&w)
 	if err != nil {
-		http.Error(w, err.Error(), 500)
+		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "", nil)
 	}
 
 	layoutData.Title = priorWork.Name
@@ -101,18 +101,16 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	component := workpage.Index(&layoutData, &pageData)
-	component.Render(r.Context(), w)
+	return component.Render(r.Context(), w)
 }
 
-func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) {
+func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) error {
 	id := getId(r)
 
 	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
 	if !ok {
-		slog.Error("Could not get queries object from http.Request.Context")
-		component := works.WorkThumbnailsError(500, "Virhe aikaisempia töitä haettaessa", "Tietokantaan ei saatu yhteyttä")
-		component.Render(r.Context(), w)
-		return
+        component := works.WorkThumbnailsError(http.StatusServiceUnavailable, "Virhe aikaisempia töitä haettaessa", "Tietokantaan ei saatu yhteyttä")
+		return httperrors.NewHttpError(http.StatusServiceUnavailable, "Could not get queries object from http.Request.Context", "", component)
 	}
 
 	params := database.GetAdditionalWorkThumbnailsParams{
@@ -122,21 +120,16 @@ func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) {
 
 	workThumbnails, err := queries.GetAdditionalWorkThumbnails(r.Context(), params)
 	if err != nil {
-		slog.Error("error fetching work thumbnails", "error", err)
-		component := works.WorkThumbnailsError(500, "Virhe aikaisempia töitä haettaessa", "Töiden haku tietokannasta epäonnistui")
-		component.Render(r.Context(), w)
-		return
+		errMessage := fmt.Sprintf("error fetching work thumbnails: %s", err.Error())
+		component := works.WorkThumbnailsError(http.StatusServiceUnavailable, "Virhe aikaisempia töitä haettaessa", "Töiden haku tietokannasta epäonnistui")
+		return httperrors.NewHttpError(http.StatusServiceUnavailable, errMessage, "", component)
 	}
 
 	if len(workThumbnails) < 1 {
-		component := works.WorkThumbnailsError(204, "Ei muita töitä tietokannassa", "Vielä...")
-		component.Render(r.Context(), w)
-		return
+		component := works.WorkThumbnailsError(http.StatusNoContent, "Ei muita töitä tietokannassa", "Vielä...")
+		return component.Render(r.Context(), w)
 	}
 
-	// simulate slow response times
-	// time.Sleep(3 * time.Second)
-
 	component := workpage.AdditionalWorks(&workThumbnails)
-	component.Render(r.Context(), w)
+	return component.Render(r.Context(), w)
 }

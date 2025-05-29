@@ -7,11 +7,11 @@ import (
 	"github.com/sakuexe/taurudesign/internal/templates/dashboard"
 )
 
-func DashboardHandler(w http.ResponseWriter, r *http.Request) {
+func DashboardHandler(w http.ResponseWriter, r *http.Request) error {
     layoutData := templates.LayoutData{}
     layoutData.New("Homepage", "Hallintapaneeli", "taurudesign.com")
     layoutData.ShowCta = true
 
     component := dashboard.Index(&layoutData)
-    component.Render(r.Context(), w)
+    return component.Render(r.Context(), w)
 }

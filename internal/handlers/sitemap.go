@@ -7,16 +7,17 @@ import (
 	"net/http"
 	"time"
 
+	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/files"
+	"github.com/sakuexe/taurudesign/internal/httperrors"
 	"github.com/sakuexe/taurudesign/internal/middleware"
-	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/templates/seo"
 )
 
 var TemplateModTime string // injected at build
 
-func SitemapHandler(w http.ResponseWriter, r *http.Request) {
+func SitemapHandler(w http.ResponseWriter, r *http.Request) error {
 	sitemapEntries := []seo.SitemapEntry{}
 
 	// static pages
@@ -54,7 +55,7 @@ func SitemapHandler(w http.ResponseWriter, r *http.Request) {
 	// add the dynamic pages
     queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
 	if (!ok) {
-		slog.Error("Could not get db queries from context")
+		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "Could not get db queries from context", "", nil)
 	}
 	worksEntries := getWorksPageEntries(r.Context(), queries)
 	sitemapEntries = append(sitemapEntries, worksEntries...)
@@ -62,7 +63,7 @@ func SitemapHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/xml")
 
     component := seo.Sitemap(&sitemapEntries)
-    component.Render(r.Context(), w)
+    return component.Render(r.Context(), w)
 }
 
 // returns a sitemap entry slice filled with works pages entries

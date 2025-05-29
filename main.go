@@ -15,9 +15,9 @@ import (
 
 	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/handlers"
+	"github.com/sakuexe/taurudesign/internal/httperrors"
 	"github.com/sakuexe/taurudesign/internal/logging"
 	"github.com/sakuexe/taurudesign/internal/middleware"
-	"github.com/sakuexe/taurudesign/internal/httperrors"
 	_ "modernc.org/sqlite"
 )
 
@@ -47,37 +47,37 @@ func main() {
 	// basic routes
 	router.HandleFunc("GET /{$}", httperrors.ErrorHandler(handlers.IndexHandler))
 	router.HandleFunc("GET /services", httperrors.ErrorHandler(handlers.ServicesHandler))
-	router.HandleFunc("POST /services", handlers.CalculatorHandler)
-	router.HandleFunc("GET /contact", handlers.ContactHandler)
-	router.HandleFunc("GET /privacy-policy", handlers.PrivacyHandler)
+	router.HandleFunc("POST /services", httperrors.ErrorHandler(handlers.CalculatorHandler))
+	router.HandleFunc("GET /contact", httperrors.ErrorHandler(handlers.ContactHandler))
+	router.HandleFunc("GET /privacy-policy", httperrors.ErrorHandler(handlers.PrivacyHandler))
 	// example of using on a single handler
 	// router.Handle("GET /works/{id}", middleware.Logging(http.HandlerFunc(handlers.WorkHandler)))
 
 	// routes related to prior works
 	worksRouter := http.NewServeMux()
-	worksRouter.HandleFunc("GET /", handlers.WorksHandler)
-	worksRouter.HandleFunc("GET /thumbnails", handlers.WorkThumbnailsHandler)
-	worksRouter.HandleFunc("GET /additional/{id}", handlers.AdditionalWorksHandler)
-	worksRouter.HandleFunc("GET /{id}", handlers.WorkPageHandler)
+	worksRouter.HandleFunc("GET /", httperrors.ErrorHandler(handlers.WorksHandler))
+	worksRouter.HandleFunc("GET /thumbnails", httperrors.ErrorHandler(handlers.WorkThumbnailsHandler))
+	worksRouter.HandleFunc("GET /additional/{id}", httperrors.ErrorHandler(handlers.AdditionalWorksHandler))
+	worksRouter.HandleFunc("GET /{id}", httperrors.ErrorHandler(handlers.WorkPageHandler))
 	router.Handle("/works/", http.StripPrefix("/works", worksRouter))
 
 	// routes for email sending (that need csrf tokens but no auth)
 	emailRouter := http.NewServeMux()
-	emailRouter.HandleFunc("POST /contact", handlers.ContactEmailHandler)
-	emailRouter.HandleFunc("POST /work", handlers.PriorWorkEmailHandler)
+	emailRouter.HandleFunc("POST /contact", httperrors.ErrorHandler(handlers.ContactEmailHandler))
+	emailRouter.HandleFunc("POST /work", httperrors.ErrorHandler(handlers.PriorWorkEmailHandler))
 	router.Handle("/email/", http.StripPrefix("/email", middleware.Csrf(emailRouter)))
 
 	// routes for authenticating the user
-	router.HandleFunc("GET /login", handlers.LoginPageHandler)
-	router.Handle("POST /login", middleware.Csrf(http.HandlerFunc(handlers.LoginHandler)))
+	router.HandleFunc("GET /login", httperrors.ErrorHandler(handlers.LoginPageHandler))
+	router.Handle("POST /login", middleware.Csrf(http.HandlerFunc(httperrors.ErrorHandler(handlers.LoginHandler))))
 
 	// routes for the dashboard
 	dashboardRouter := http.NewServeMux()
-	dashboardRouter.HandleFunc("GET /", handlers.DashboardHandler)
+	dashboardRouter.HandleFunc("GET /", httperrors.ErrorHandler(handlers.DashboardHandler))
 	router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
 
 	// seo specific handlers
-	router.HandleFunc("GET /sitemap.xml", handlers.SitemapHandler)
+	router.HandleFunc("GET /sitemap.xml", httperrors.ErrorHandler(handlers.SitemapHandler))
 	router.HandleFunc("GET /robots.txt", httperrors.ErrorHandler(handlers.RobotsTxtHandler))
 
 	// handle errors and server health checks
@@ -101,8 +101,8 @@ func main() {
 	)
 
 	server := http.Server{
-		Addr:    fmt.Sprintf("0.0.0.0:%d", port),
-		Handler: stack(router),
+		Addr:              fmt.Sprintf("0.0.0.0:%d", port),
+		Handler:           stack(router),
 		ReadHeaderTimeout: 30 * time.Second,
 	}
 
@@ -122,7 +122,7 @@ func main() {
 	<-sigChan
 
 	// add a grace time for all the background jobs to finish in before getting forced off
-	shutdownCtx, shutdownRelease := context.WithTimeout(context.Background(), 10 * time.Second)
+	shutdownCtx, shutdownRelease := context.WithTimeout(context.Background(), 10*time.Second)
 	defer shutdownRelease()
 
 	if err := server.Shutdown(shutdownCtx); err != nil {

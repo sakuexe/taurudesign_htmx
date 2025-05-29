@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/sakuexe/taurudesign/internal/business"
+	"github.com/sakuexe/taurudesign/internal/httperrors"
 	"github.com/sakuexe/taurudesign/internal/templates/services"
 )
 
@@ -15,12 +16,11 @@ type calculatorInputs struct {
 	material     business.Material
 }
 
-func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
+func CalculatorHandler(w http.ResponseWriter, r *http.Request) error {
 	calculator, err := ParseCalculatorData(r)
 	if err != nil {
 		slog.Error("Error while parsing calculator data", "error", err.Error())
-		http.Error(w, "Bad request: Arvoa ei voitu laskea", http.StatusUnprocessableEntity)
-		return
+		return httperrors.NewHttpError(http.StatusUnprocessableEntity, err.Error(), "Arvoa ei voitu laskea", nil)
 	}
 
 	designPrice := business.ServicePrices[business.Design]
@@ -66,7 +66,7 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	component := services.PricingCards(&pageData)
-	component.Render(r.Context(), w)
+	return component.Render(r.Context(), w)
 }
 
 func ParseCalculatorData(r *http.Request) (calculatorInputs, error) {

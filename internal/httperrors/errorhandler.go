@@ -50,7 +50,7 @@ func ErrorHandler(h func(w http.ResponseWriter, r *http.Request) error) http.Han
 
 		// error is not a http error
 		if !errors.As(err, &httpErr) {
-			slog.Error("Handler returned error", "error", err.Error(), "status", http.StatusInternalServerError)
+			slog.Error("Handler returned error", "error", err.Error(), "status", http.StatusInternalServerError, "path", r.URL.Path)
 
 			// the default the status code is 500
 			w.WriteHeader(http.StatusInternalServerError)
@@ -64,12 +64,15 @@ func ErrorHandler(h func(w http.ResponseWriter, r *http.Request) error) http.Han
 			return
 		}
 
+		// only log errors where there is a message to be logged
+		if httpErr.TechnicalMessage != "" {
+			slog.Error("error from handler", "err", err.Error(), "status", httpErr.StatusCode, "path", r.URL.Path)
+		}
 		if httpErr.Component == nil {
 			httpErr.Component = errorpages.ServerError(httpErr.StatusCode, httpErr.FriendlyMessage)
 		}
 
 		w.WriteHeader(httpErr.StatusCode)
-		slog.Error("error from handler", "err", err.Error(), "status", httpErr.StatusCode, "path", r.URL.Path)
 
 		err = httpErr.Component.Render(r.Context(), w)
 		if err != nil {

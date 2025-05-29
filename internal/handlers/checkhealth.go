@@ -15,7 +15,6 @@ import (
 // CheckHealthHandler is a hanlder for checking the server and its dependencies
 // from a single endpoint
 func CheckHealthHandler(w http.ResponseWriter, r *http.Request) {
-
 	// check database connection
 	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
 	if !ok {
