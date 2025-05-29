@@ -92,7 +92,10 @@ func ParseCalculatorData(r *http.Request) (calculatorInputs, error) {
 }
 
 func validateCalculatorData(r *http.Request) bool {
-	r.ParseForm()
+	err := r.ParseForm(); if err != nil {
+		slog.Error("could not parse calculator form data", "error", err.Error())
+		return false
+	}
 
 	// the honeypots for the bots
 	if (r.PostFormValue("honeypot") != "") {

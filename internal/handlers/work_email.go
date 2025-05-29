@@ -11,7 +11,11 @@ import (
 
 func PriorWorkEmailHandler(w http.ResponseWriter, r *http.Request) error {
 	formData := workpage.InterestFormData{}
-	r.ParseForm()
+	err := r.ParseForm(); if err != nil {
+		formData.Errors = append(formData.Errors, "Lomaketta ei voitu prosessoida")
+		component := workpage.InterestForm(&formData)
+		return httperrors.NewHttpError(http.StatusBadRequest, err.Error(), "", component)
+	}
 
 	// get all the form values, so that the user does not lose any
 	// input data between requests

@@ -13,21 +13,32 @@ import (
 )
 
 var (
-	cacheExpiry = time.Hour * 8
-	hashCache   = NewHashCache()
+	hashCache       = NewHashCache()
+	cacheExpiration = time.Minute * 30
 )
 
+type HashEntry struct {
+	Hash   string
+	Expiry time.Time
+}
+
 type HashCache struct {
-	Cache map[string]string
+	Cache map[string]HashEntry
 	Mutex *sync.RWMutex
 }
 
-func (c HashCache) Get(filepath string) (string, bool) {
+func (c HashCache) Get(filepath string) (HashEntry, bool) {
 	// only lock the reads for the duration of the get
 	c.Mutex.RLock()
 	defer c.Mutex.RUnlock()
 
 	cacheHit, ok := c.Cache[filepath]
+
+	if ok && cacheHit.Expiry.UTC().Unix() < time.Now().UTC().Unix() {
+		delete(c.Cache, filepath)
+		return HashEntry{}, false
+	}
+
 	return cacheHit, ok
 }
 
@@ -42,13 +53,13 @@ func (c HashCache) Set(filepath string) string {
 		return "hasherror"
 	}
 
-	c.Cache[filepath] = hash
+	c.Cache[filepath] = HashEntry{hash, time.Now().Add(cacheExpiration)}
 	return hash
 }
 
 func NewHashCache() *HashCache {
 	newCache := HashCache{}
-	newCache.Cache = make(map[string]string)
+	newCache.Cache = make(map[string]HashEntry)
 	newCache.Mutex = &sync.RWMutex{}
 	return &newCache
 }

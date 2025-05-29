@@ -59,8 +59,7 @@ func WorkThumbnailsHandler(w http.ResponseWriter, r *http.Request) error {
 
     if len(workThumbnails) < 1 {
         component := works.WorkThumbnailsPlaceholder()
-        component.Render(r.Context(), w)
-        return nil
+		return component.Render(r.Context(), w)
     }
 
     component := works.WorkThumbnails(&workThumbnails)

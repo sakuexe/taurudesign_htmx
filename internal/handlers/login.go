@@ -38,7 +38,6 @@ func LoginPageHandler(w http.ResponseWriter, r *http.Request) error {
 func LoginHandler(w http.ResponseWriter, r *http.Request) error {
 	formData := login.LoginFormData{}
 
-	r.ParseForm()
 	formData.Errors = validateLoginFormData(r)
 
 	formData.Username = strings.TrimSpace(r.PostFormValue("username"))
@@ -107,6 +106,11 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) error {
 // if it does not returns a list of errors if found
 func validateLoginFormData(r *http.Request) []string {
 	var errors []string = nil
+
+	err := r.ParseForm(); if err != nil {
+		slog.Error("could not parse login form data", "error", err.Error())
+		errors = append(errors, "kirjautumispyyntöä ei voitu prosessoida")
+	}
 
 	// check for honeypot
 	// (it will only be filled by bots and bad actors, because it is hidden)

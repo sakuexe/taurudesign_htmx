@@ -15,7 +15,6 @@ import (
 func ContactEmailHandler(w http.ResponseWriter, r *http.Request) error {
 	formData := contact.ContactFormData{}
 
-	r.ParseForm()
 	formData.Errors = validateFormData(r)
 
 	formData.Email = r.PostFormValue("email")
@@ -69,6 +68,11 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) error {
 // if it does not returns a list of errors if found
 func validateFormData(r *http.Request) []string {
 	var errors []string = nil
+
+	err := r.ParseForm(); if err != nil {
+		slog.Error("could not parse contact email's form data", "error", err.Error())
+		errors = append(errors, "yhteydenottolomakkeen tietoja ei voitu prosessoida")
+	}
 
 	// check for honeypot
 	// (it will only be filled by bots and bad actors, because it is hidden)
