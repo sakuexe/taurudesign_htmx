@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"errors"
 	"net/http"
 
 	"github.com/sakuexe/taurudesign/internal/templates"
@@ -30,8 +29,6 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) error {
 		CanFollow: true,
 		PageUrl: "",
 	}
-
-	return errors.New("something went fucky wucky")
 
 	pageData := index.IndexData{}
 	pageData.BenefitCards = []index.BenefitCard{
