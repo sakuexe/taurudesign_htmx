@@ -8,7 +8,7 @@ import (
 
 var adminContact = templ.SafeURL(fmt.Sprintf("mailto:%s", business.Email))
 
-templ ServerError(statusCode int) {
+templ ServerError(statusCode int, errorMessage string) {
 	<!DOCTYPE html>
 	<html lang="en">
 		<head>
@@ -35,7 +35,7 @@ templ ServerError(statusCode int) {
 				<div>
 					<div class="error-message">
 						<h1>{ fmt.Sprint(statusCode) }</h1>
-						<p>Palvelimella kävi ongelma...</p>
+						<p>{ errorMessage }</p>
 						<p>Ilmoita tästä meille jos ongelma jatkuu <a href={ adminContact }>{ business.Email }</a></p>
 					</div>
 					<a href="/" class="secondary-button">Palaa etusivulle</a>

@@ -78,7 +78,7 @@ func main() {
 
 	// seo specific handlers
 	router.HandleFunc("GET /sitemap.xml", handlers.SitemapHandler)
-	router.HandleFunc("GET /robots.txt", handlers.RobotsTxtHandler)
+	router.HandleFunc("GET /robots.txt", httperrors.ErrorHandler(handlers.RobotsTxtHandler))
 
 	// handle errors and server health checks
 	router.HandleFunc("/", handlers.NotFoundHandler)

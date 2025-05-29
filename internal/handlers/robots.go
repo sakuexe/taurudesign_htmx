@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"fmt"
-	"log/slog"
 	"net/http"
 
 	"github.com/sakuexe/taurudesign/internal/business"
@@ -25,7 +24,7 @@ var blockedEndpoints = []string{
 }
 
 // handles the generation and serving of the robots.txt file
-func RobotsTxtHandler(w http.ResponseWriter, r *http.Request) {
+func RobotsTxtHandler(w http.ResponseWriter, r *http.Request) error {
 	robotsTxt := renderBlacklist()
 	robotsTxt += renderBlockedEndpoints()
 
@@ -36,10 +35,10 @@ func RobotsTxtHandler(w http.ResponseWriter, r *http.Request) {
 	_, err := w.Write([]byte(robotsTxt))
 
 	if err != nil {
-		slog.Error("could not write robots.txt response", "error", err.Error())
-		RenderServerError(w, r)
-		return
+		return err
 	}
+
+	return nil
 }
 
 // render the bot blacklist into a valid robots.txt format

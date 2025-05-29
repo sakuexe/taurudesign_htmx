@@ -17,14 +17,3 @@ func NotFoundHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 }
-
-func RenderServerError(w http.ResponseWriter, r *http.Request) {
-    w.WriteHeader(http.StatusInternalServerError)
-
-	component := errorpages.ServerError(http.StatusInternalServerError)
-	err := component.Render(r.Context(), w)
-	if err != nil {
-		slog.Error("could not render server error page", "error", err.Error())
-		return
-	}
-}

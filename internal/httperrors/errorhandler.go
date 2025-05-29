@@ -10,22 +10,30 @@ import (
 )
 
 type HttpError struct {
-	StatusCode int
-	Message    string
-	Component  templ.Component
+	StatusCode       int
+	TechnicalMessage string // message for logging
+	FriendlyMessage  string // message for the user
+	Component        templ.Component
 }
 
 func (e *HttpError) Error() string {
-	return e.Message
+	return e.TechnicalMessage
 }
 
-func NewHttpError(statusCode int, message string, component templ.Component) *HttpError {
+func NewHttpError(statusCode int, message string, friendlyMessage string, component templ.Component,) *HttpError {
+	if friendlyMessage == "" {
+		friendlyMessage = DefaultServerErrorMessage
+	}
+
 	return &HttpError{
-		StatusCode: statusCode,
-		Message: message,
-		Component: component,
+		StatusCode:       statusCode,
+		TechnicalMessage: message,
+		FriendlyMessage:  friendlyMessage,
+		Component:        component,
 	}
 }
+
+const DefaultServerErrorMessage = "Palvelimella tapahtui virhe..."
 
 // converts a handler that returns an error into a normal handlerfunc
 // that can be passed to a route
@@ -48,21 +56,23 @@ func ErrorHandler(h func(w http.ResponseWriter, r *http.Request) error) http.Han
 			w.WriteHeader(http.StatusInternalServerError)
 
 			// render the server error page
-			component := errorpages.ServerError(httpErr.StatusCode)
-			err = component.Render(r.Context(), w); if err != nil {
+			component := errorpages.ServerError(httpErr.StatusCode, DefaultServerErrorMessage)
+			err = component.Render(r.Context(), w)
+			if err != nil {
 				slog.Error("could not render the component", "err", err.Error(), "component", "ServerError")
 			}
 			return
 		}
 
 		if httpErr.Component == nil {
-			httpErr.Component = errorpages.ServerError(httpErr.StatusCode)
+			httpErr.Component = errorpages.ServerError(httpErr.StatusCode, httpErr.FriendlyMessage)
 		}
 
 		w.WriteHeader(httpErr.StatusCode)
 		slog.Error("error from handler", "err", err.Error(), "status", httpErr.StatusCode, "path", r.URL.Path)
 
-		err = httpErr.Component.Render(r.Context(), w); if err != nil {
+		err = httpErr.Component.Render(r.Context(), w)
+		if err != nil {
 			slog.Error("could not render the component", "err", err.Error(), "component", httpErr.Component)
 		}
 	}
