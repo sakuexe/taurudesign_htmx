@@ -68,7 +68,7 @@
             GOOSE_DBSTRING = "./db/taurudesign.db";
             GOOSE_MIGRATION_DIR = "./db/migrations";
           };
-        
+
         # a quick script for merging the main branch into prod
         # to run it do `nix run #deploy`
         packages.deploy = pkgs.writeShellScriptBin "prod" ''
