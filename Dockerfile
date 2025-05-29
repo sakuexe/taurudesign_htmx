@@ -21,6 +21,9 @@ RUN nix develop -c tailwindcss -i static/css/site.css -o static/css/tailwind.css
 
 COPY . .
 
+# Run tests
+RUN nix run .#test
+
 # build the project
 RUN nix develop -c ./build.sh
 

@@ -79,12 +79,26 @@
           ${pkgs.git}/bin/git switch main
         '';
 
-        # security checks
-        packages.security = pkgs.writeShellScriptBin "security" ''
-          set -e # exit on errors
-          ${pkgs.go-tools}/bin/staticcheck . ./internal/...
-          ${pkgs.gosec}/bin/gosec -terse . ./internal/...
-        '';
+        # testings
+        packages.test = pkgs.writeShellApplication {
+            name = "test";
+            runtimeInputs = [ pkgs.go pkgs.go-tools pkgs.gosec ];
+            text = ''
+              set -e # exit on errors
+
+              export GMAIL_CODE="dummycode"
+              export EMAIL_SENDER="dummy@example.com"
+              export EMAIL_RECIEVERS="test@example.com"
+              export ALLOWED_ORIGINS="http://localhost:8080 http://localhost:8080"
+
+              # run security tests
+              staticcheck . ./internal/...
+              gosec -terse . ./internal/...
+              # run my own tests
+              readarray -t TEST_DIRS < <(find . -type f -name '*_test.go' -exec dirname {} \; | sort -u)
+              go test -v "''${TEST_DIRS[@]}"
+            '';
+        };
       }
     );
 }
