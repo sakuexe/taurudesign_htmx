@@ -7,7 +7,7 @@ import (
 	"github.com/sakuexe/taurudesign/internal/templates/index"
 )
 
-func IndexHandler(w http.ResponseWriter, r *http.Request) {
+func IndexHandler(w http.ResponseWriter, r *http.Request) error {
 	layoutData := templates.LayoutData{}
 	layoutData.Title = "Kotisivu"
 	layoutData.ShowCta = true
@@ -53,5 +53,5 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	component := index.Index(&layoutData, &pageData)
-	component.Render(r.Context(), w)
+	return component.Render(r.Context(), w)
 }

@@ -7,7 +7,7 @@ import (
 	"github.com/sakuexe/taurudesign/internal/templates/services"
 )
 
-func ServicesHandler(w http.ResponseWriter, r *http.Request) {
+func ServicesHandler(w http.ResponseWriter, r *http.Request) error {
 	layoutData := templates.LayoutData{}
 	layoutData.New("Palvelut", "Palvelumme", "Taurudesign Oy")
 	layoutData.ShowCta = true
@@ -31,5 +31,5 @@ func ServicesHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	component := services.Index(&layoutData)
-	component.Render(r.Context(), w)
+	return component.Render(r.Context(), w)
 }

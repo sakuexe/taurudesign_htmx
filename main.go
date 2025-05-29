@@ -17,6 +17,7 @@ import (
 	"github.com/sakuexe/taurudesign/internal/handlers"
 	"github.com/sakuexe/taurudesign/internal/logging"
 	"github.com/sakuexe/taurudesign/internal/middleware"
+	"github.com/sakuexe/taurudesign/internal/httperrors"
 	_ "modernc.org/sqlite"
 )
 
@@ -44,8 +45,8 @@ func main() {
 	router.Handle("GET /static/", http.StripPrefix("/static/", fs))
 
 	// basic routes
-	router.HandleFunc("GET /{$}", handlers.IndexHandler)
-	router.HandleFunc("GET /services", handlers.ServicesHandler)
+	router.HandleFunc("GET /{$}", httperrors.ErrorHandler(handlers.IndexHandler))
+	router.HandleFunc("GET /services", httperrors.ErrorHandler(handlers.ServicesHandler))
 	router.HandleFunc("POST /services", handlers.CalculatorHandler)
 	router.HandleFunc("GET /contact", handlers.ContactHandler)
 	router.HandleFunc("GET /privacy-policy", handlers.PrivacyHandler)

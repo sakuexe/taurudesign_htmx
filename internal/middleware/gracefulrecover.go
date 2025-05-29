@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/sakuexe/taurudesign/internal/templates/errors"
+	"github.com/sakuexe/taurudesign/internal/templates/errorpages"
 )
 
 func GracefulRecover(next http.Handler) http.Handler {
@@ -20,7 +20,7 @@ func GracefulRecover(next http.Handler) http.Handler {
 			slog.Error("encountered a server panic", "error", formatPanic(rec))
 
 			w.WriteHeader(statusCode)
-			component := errors.ServerError(statusCode)
+			component := errorpages.ServerError(statusCode)
 
 			if err := component.Render(r.Context(), w); err != nil {
 				slog.Error("could not render server error page", "error", err.Error())
