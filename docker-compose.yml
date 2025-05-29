@@ -1,12 +1,113 @@
 services:
   taurudesign:
-    restart: always
-    build: .
-    entrypoint: ./website --port 8080
+    image: ghcr.io/sakuexe/taurudesign:prod
+    labels:
+      - "traefik.enable=true"
+      # https and domain resolver - uncomment these if you want to host this project
+      - "traefik.http.routers.taurudesign.rule=Host(`taurudesign.com`) && PathPrefix(`/`)"
+      # default route
+      # - "traefik.http.routers.taurudesign.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.taurudesign.middlewares=default-ratelimit"
+      - "traefik.http.routers.taurudesign.entrypoints=websecure"
+      - "traefik.http.routers.taurudesign.tls.certresolver=myresolver"
+      # default rate limit
+      - "traefik.http.middlewares.default-ratelimit.ratelimit.average=100"
+      - "traefik.http.middlewares.default-ratelimit.ratelimit.period=1m"
+      - "traefik.http.middlewares.default-ratelimit.ratelimit.burst=200"
+      - "traefik.http.middlewares.default-ratelimit.ratelimit.sourcecriterion.ipstrategy.depth=1"
+      # stricter rate limit
+      - "traefik.http.middlewares.login-ratelimit.ratelimit.average=5"
+      - "traefik.http.middlewares.login-ratelimit.ratelimit.period=1m"
+      - "traefik.http.middlewares.login-ratelimit.ratelimit.burst=5"
+      - "traefik.http.middlewares.login-ratelimit.ratelimit.sourcecriterion.ipstrategy.depth=1"
+      # apply stricter rate limit
+      - "traefik.http.routers.login.rule=Host(`taurudesign.com`) && PathPrefix(`/login`)"
+      - "traefik.http.routers.login.entrypoints=websecure"
+      - "traefik.http.routers.login.tls.certresolver=myresolver"
+      - "traefik.http.routers.login.middlewares=login-ratelimit"
+      # enable watchtower
+      - "com.centurylinklabs.watchtower.enable=true"
+    restart: unless-stopped
+    # user: root
+    entrypoint: ./website --port 80
     env_file:
       - .env
+    volumes:
+      - type: bind
+        source: ./logs
+        target: /root/logs
+        read_only: false
+      - type: bind
+        source: ./db
+        target: /root/db
+        read_only: false
+      - type: bind
+        source: ./static
+        target: /root/static
+        read_only: true
     ports:
+      - "80"
+      - "443"
+    deploy:
+      replicas: 3
+
+  traefik:
+    container_name: traefik
+    image: traefik:v3.4
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      # TLS (https)
+      - "--certificatesresolvers.myresolver.acme.httpchallenge=true"
+      - "--certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.myresolver.acme.email=saku.karttunen@gmail.com"
+      - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
+      # http redirection (handled by cloudflare)
+      # - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      # - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      # - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
+      # logs
+      - "--log.level=INFO"
+    ports:
+      # host:container
+      - "80:80"
+      - "443:443"
+      # Web UI
       - "8080:8080"
     volumes:
-      - ./logs:/root/logs
-      - ./db:/root/db
+      # allow Traefik to listen for docker events
+      - /var/run/docker.sock:/var/run/docker.sock
+      # persist the ssl certificate
+      - letsencrypt:/letsencrypt
+      # SSL certs
+      # - ./origin_certificate:/certs/origin:ro
+    restart: always
+
+  watchtower:
+    container_name: watchtower
+    # watchtower checks for new pushes to the portfolio image
+    # and then pulls them automatically
+    # https://containrrr.dev/watchtower
+    image: containrrr/watchtower
+    command:
+      # https://containrrr.dev/watchtower/arguments
+      - "--label-enable"
+      - "--interval"
+      - "60"
+      # incrementally update the containers, instead of all at once
+      - "--rolling-restart"
+      - "--cleanup"
+      - "--log-level"
+      - "warn"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /home/sakuk/.docker/config.json:/config.json:ro
+    # use the host's github proxies, so that ipv6 works with github
+    # otherwise watchtower cannot connect to gchr.io
+    network_mode: "host"
+
+volumes:
+  letsencrypt:
