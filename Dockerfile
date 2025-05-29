@@ -21,8 +21,6 @@ RUN nix develop -c tailwindcss -i static/css/site.css -o static/css/tailwind.css
 
 COPY . .
 
-RUN ls -laF /etc/ssl/certs/ && sleep 10
-
 # build the project
 RUN nix develop -c ./build.sh
 
