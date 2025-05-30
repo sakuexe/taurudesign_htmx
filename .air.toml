@@ -9,7 +9,7 @@ tmp_dir = "tmp"
     && tailwindcss -i assets/static/css/site.css -o assets/static/css/tailwind.css \
     && ./build.sh"""
   delay = 1000
-  exclude_dir = ["assets", "tmp", "vendor", "node_modules", "logs"]
+  exclude_dir = ["tmp", "vendor", "node_modules", "logs"]
   exclude_file = []
   exclude_regex = [".*_templ.go"]
   exclude_unchanged = false

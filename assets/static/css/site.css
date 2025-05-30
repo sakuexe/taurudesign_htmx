@@ -44,6 +44,7 @@
 
 html {
   scroll-padding-top: 4em;
+  color-scheme: dark;
 
   @media (prefers-reduced-motion: no-preference) {
     scroll-behavior: smooth;
@@ -126,7 +127,7 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
 
 .heading h2 {
   font-size: 2em;
-  font-weight: 800;
+  font-weight: bold;
 }
 
 .heading p {
