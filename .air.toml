@@ -6,7 +6,7 @@ tmp_dir = "tmp"
   # remember to generate templ BEFORE building and serving
   cmd = """
     templ generate \
-    && tailwindcss -i static/css/site.css -o static/css/tailwind.css \
+    && tailwindcss -i assets/static/css/site.css -o assets/static/css/tailwind.css \
     && ./build.sh"""
   delay = 1000
   exclude_dir = ["assets", "tmp", "vendor", "node_modules", "logs"]

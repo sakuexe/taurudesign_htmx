@@ -3,13 +3,16 @@ package files
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"strings"
+
+	// "strings"
 	"sync"
 	"time"
+
+	"github.com/sakuexe/taurudesign/assets"
 )
 
 var (
@@ -80,15 +83,10 @@ func AppendVersion(filepath string) string {
 }
 
 func hashFile(path string) (string, error) {
-	if StaticDirectory == nil {
-		return "", errors.New("static folder is not set")
-	}
+	path = strings.TrimPrefix(path, "/")
 
-	path = strings.TrimPrefix(path, "/static/")
-
-	file, err := StaticDirectory.Open(path)
+	file, err := assets.StaticDir.Open(path)
 	if err != nil {
-		slog.Error("could not open file from the static folder", "error", err.Error(), "file", path)
 		return "", err
 	}
 	defer file.Close()

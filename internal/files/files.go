@@ -7,18 +7,6 @@ import (
 	"path/filepath"
 )
 
-var StaticDirectory *os.Root
-
-func init() {
-	staticDir, err := os.OpenRoot("static")
-	if err != nil {
-		slog.Error("could not open static directory as root", "error", err.Error())
-		StaticDirectory = nil
-		return
-	}
-	StaticDirectory = staticDir
-}
-
 // Checks if the file with given url exists
 //
 // url should be from the perspective of the root

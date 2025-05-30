@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/sakuexe/taurudesign/assets"
 	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/handlers"
 	"github.com/sakuexe/taurudesign/internal/httperrors"
@@ -41,8 +42,8 @@ func main() {
 
 	router := http.NewServeMux()
 
-	fs := http.FileServer(http.Dir("static"))
-	router.Handle("GET /static/", http.StripPrefix("/static/", fs))
+	fs := http.FileServerFS(assets.StaticDir)
+	router.Handle("GET /static/", fs)
 
 	// basic routes
 	router.HandleFunc("GET /{$}", httperrors.ErrorHandler(handlers.IndexHandler))
