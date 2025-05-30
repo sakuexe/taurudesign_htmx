@@ -7,26 +7,17 @@ import (
 	"io"
 	"log/slog"
 	"strings"
-
-	// "strings"
 	"sync"
-	"time"
 
 	"github.com/sakuexe/taurudesign/assets"
 )
 
 var (
-	hashCache       = NewHashCache()
-	cacheExpiration = time.Minute * 30
+	hashCache = NewHashCache()
 )
 
-type HashEntry struct {
-	Hash   string
-	Expiry time.Time
-}
-
 type HashCache struct {
-	Cache map[string]HashEntry
+	Cache map[string]string
 	Mutex *sync.RWMutex
 }
 
@@ -37,12 +28,7 @@ func (c HashCache) Get(filepath string) (string, bool) {
 
 	cacheHit, ok := c.Cache[filepath]
 
-	if ok && cacheHit.Expiry.UTC().Unix() < time.Now().UTC().Unix() {
-		delete(c.Cache, filepath)
-		return "", false
-	}
-
-	return cacheHit.Hash, ok
+	return cacheHit, ok
 }
 
 func (c HashCache) Set(filepath string) string {
@@ -56,13 +42,13 @@ func (c HashCache) Set(filepath string) string {
 		return "hasherror"
 	}
 
-	c.Cache[filepath] = HashEntry{hash, time.Now().Add(cacheExpiration)}
+	c.Cache[filepath] = hash
 	return hash
 }
 
 func NewHashCache() *HashCache {
 	newCache := HashCache{}
-	newCache.Cache = make(map[string]HashEntry)
+	newCache.Cache = make(map[string]string)
 	newCache.Mutex = &sync.RWMutex{}
 	return &newCache
 }
