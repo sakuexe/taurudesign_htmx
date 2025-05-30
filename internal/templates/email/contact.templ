@@ -24,7 +24,7 @@ templ ContactEmail(body, clientEmail string) {
 							<tr>
 								<td align="center" style="padding: 30px 0;">
 									<img
-										src="https://taurudesign.com/icons/td-white-outline.png"
+										src={ fmt.Sprintf("%s/static/images/td-white-outline.png", business.WebsiteUrl) }
 										alt="taurudesign logo"
 										width="100"
 										style="display: block;"
