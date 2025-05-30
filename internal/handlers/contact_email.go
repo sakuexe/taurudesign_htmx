@@ -47,6 +47,7 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) error {
 	emailError := email.SendEmail(
 		"Yhteydenotto taurudesign.com nettisivuilta",
 		formData.Message,
+		formData.Email,
 	)
 	if emailError != nil {
 		slog.Error("error sending email", "error", emailError.Error())

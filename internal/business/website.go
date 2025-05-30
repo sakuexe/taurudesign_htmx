@@ -1,3 +1,5 @@
 package business
 
-const WebsiteUrl = "https://taurudesign.com"
+const (
+	WebsiteUrl = "https://taurudesign.com"
+)

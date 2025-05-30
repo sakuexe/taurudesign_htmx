@@ -5,26 +5,77 @@ import "fmt"
 import "github.com/sakuexe/taurudesign/internal/business"
 
 func getCurrentDate() string {
-  return fmt.Sprint(time.Now().Local().Format("02.01.2006 15:04"))
+	return fmt.Sprint(time.Now().Local().Format("02.01.2006 15:04"))
 }
 
-templ ContactEmail(body string) {
+templ ContactEmail(body, clientEmail string) {
 	<!DOCTYPE html>
 	<html lang="fi">
-		<head></head>
-		<body>
-			<main>
-				<h1>Yhteydenotto taurudesign.com -sivuilta</h1>
-				<p>{ body }</p>
-			</main>
-			<hr/>
-			<img
-				src="https://taurudesign.com/icons/black.png"
-				alt="taurudesign logo"
-				width="100"
-			/>
-			<p>Viesti lähetetty <a href={ business.WebsiteUrl + "/contact"}>{ business.WebsiteUrl }/contact</a> sivuilta.</p>
-      <p>{getCurrentDate()}</p>
+		<head>
+			<meta charset="UTF-8"/>
+			<title>Taurudesign Email</title>
+		</head>
+		<body style="margin: 0; padding: 0; font-family: Arial, sans-serif;">
+			<table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+				<tr>
+					<td align="center" style="padding: 20px;">
+						<table role="presentation" cellpadding="0" cellspacing="0" style="background-color: #171717; border-radius: 8px; border: 2px solid #3F3F46; overflow: hidden;">
+							<!-- Logo -->
+							<tr>
+								<td align="center" style="padding: 30px 0;">
+									<img
+										src="https://taurudesign.com/icons/td-white-outline.png"
+										alt="taurudesign logo"
+										width="100"
+										style="display: block;"
+									/>
+								</td>
+							</tr>
+							<!-- Header -->
+							<tr>
+								<td align="center" style="padding: 0 30px 20px; font-size: 32px; font-weight: bold; color: #f7f7f7;">
+									Yhteydenotto Taurudesign kotisivuilta
+								</td>
+							</tr>
+							<!-- Divider -->
+							<tr>
+								<td style="padding: 0 30px;">
+									<hr style="border: none; border-top: 1px solid #3F3F46; margin: 0 0 20px;"/>
+								</td>
+							</tr>
+							<!-- Body Text -->
+							<tr>
+								<td align="center" style="padding: 0 30px 20px; font-size: 16px; color: #DEDEDE;">
+									{ body }
+								</td>
+							</tr>
+							<!-- Client Email -->
+							<tr>
+								<td align="center" style="padding: 0 30px 20px; font-size: 16px; color: #DEDEDE;">
+									<strong>Lähettäjän email osoite:</strong> { clientEmail }
+								</td>
+							</tr>
+							<!-- CTA Button -->
+							<tr>
+								<td align="center" style="padding: 20px 30px;">
+									<a
+										href={ templ.SafeURL(fmt.Sprintf("mailto:%s", clientEmail)) }
+										style="background-color: #d32f2f; color: #ffffff; padding: 12px 24px; text-decoration: none; font-size: 16px; border-radius: 4px; display: inline-block;"
+									>
+										Vastaa lähettäjälle
+									</a>
+								</td>
+							</tr>
+							<!-- Timestamp -->
+							<tr>
+								<td align="center" style="padding: 20px 30px; font-size: 12px; color: #AAAAAA;">
+									Lähetetty: { getCurrentDate() } { business.WebsiteUrl }/contact sivuilta.
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
 		</body>
 	</html>
 }

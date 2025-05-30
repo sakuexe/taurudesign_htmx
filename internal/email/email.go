@@ -40,14 +40,14 @@ func init() {
 	}
 }
 
-func createEmailBody(body string) string {
+func createEmailBody(body, clientEmail string) string {
 	buf := new(bytes.Buffer)
-	_ = email.ContactEmail(body).Render(context.Background(), buf)
+	_ = email.ContactEmail(body, clientEmail).Render(context.Background(), buf)
 
 	return buf.String()
 }
 
-func SendEmail(subjectMsg, body string) error {
+func SendEmail(subjectMsg, body, clientEmail string) error {
 	// email sending related information
 	recievers := strings.Split(emailRecievers, " ")
 
@@ -57,7 +57,7 @@ func SendEmail(subjectMsg, body string) error {
 	// email content information
 	mime := "MIME-version: 1.0;\nContent-Type: text/html; charset=\"UTF-8\";\n\n"
 	subject := fmt.Sprintf("Subject: %s\n", subjectWithTimestamp)
-	msg := []byte(subject + mime + createEmailBody(body))
+	msg := []byte(subject + mime + createEmailBody(body, clientEmail))
 
 	err := smtp.SendMail(
 		"smtp.gmail.com:587", // email sending address
@@ -70,6 +70,6 @@ func SendEmail(subjectMsg, body string) error {
 		return err
 	}
 
-	slog.Info("Email sent succesfully", "body", body)
+	slog.Info("Email sent succesfully", "body", body, "sender", clientEmail)
 	return nil
 }
