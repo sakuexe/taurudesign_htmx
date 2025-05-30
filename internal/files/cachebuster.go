@@ -27,7 +27,7 @@ type HashCache struct {
 	Mutex *sync.RWMutex
 }
 
-func (c HashCache) Get(filepath string) (HashEntry, bool) {
+func (c HashCache) Get(filepath string) (string, bool) {
 	// only lock the reads for the duration of the get
 	c.Mutex.RLock()
 	defer c.Mutex.RUnlock()
@@ -36,10 +36,10 @@ func (c HashCache) Get(filepath string) (HashEntry, bool) {
 
 	if ok && cacheHit.Expiry.UTC().Unix() < time.Now().UTC().Unix() {
 		delete(c.Cache, filepath)
-		return HashEntry{}, false
+		return "", false
 	}
 
-	return cacheHit, ok
+	return cacheHit.Hash, ok
 }
 
 func (c HashCache) Set(filepath string) string {
@@ -69,13 +69,13 @@ func NewHashCache() *HashCache {
 // as a cache buster when files change
 func AppendVersion(filepath string) string {
 	// check the cache for the file hash
-	cachedHash, isInCache := hashCache.Get(filepath)
+	hash, isInCache := hashCache.Get(filepath)
 	if isInCache {
-		return fmt.Sprintf("%s?v=%s", filepath, cachedHash)
+		return fmt.Sprintf("%s?v=%s", filepath, hash)
 	}
 
 	// store in cache
-	hash := hashCache.Set(filepath)
+	hash = hashCache.Set(filepath)
 	return fmt.Sprintf("%s?v=%s", filepath, hash)
 }
 
