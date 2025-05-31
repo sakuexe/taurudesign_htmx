@@ -18,8 +18,14 @@ import (
 )
 
 func main() {
+	if err := setupJSONLogger(); err != nil {
+		slog.Error("failed to set up logger", "error", err.Error())
+		return
+	}
+
 	healthCheckUrl := fmt.Sprintf("%s/%s", business.WebsiteUrl, "check-health")
-	_, isDev := os.LookupEnv("DEVELOPMENT"); if isDev {
+	_, isDev := os.LookupEnv("DEVELOPMENT")
+	if isDev {
 		healthCheckUrl = fmt.Sprintf("%s/%s", "http://localhost:8080", "check-health")
 	}
 	resp, err := http.Get(healthCheckUrl)
@@ -35,12 +41,16 @@ func main() {
 	}
 
 	failedUrls := resp.Header.Get(handlers.FailedUrlsHeader)
-	slog.Info("Health check completed", "status", resp.Status, "urls", failedUrls)
+	slog.Warn("Health check completed with errors",
+		"status", resp.Status,
+		"failedUrls", failedUrls,
+	)
 
 	err = sendNotificationEmail(&emailTemplates.HealthCheckBody{
-		Heading: "Ongelma Taurudesign sivustolla",
+		Heading:    "Ongelma Taurudesign sivustolla",
 		FailedUrls: strings.Split(failedUrls, ","),
 	})
+
 	if err != nil {
 		slog.Error("Notification email could not be sent", "error", err.Error())
 		return

@@ -80,17 +80,13 @@
         packages.healthcheck = pkgs.writeShellScriptBin "healthcheck" ''
           set -e # exit on errors
 
-          echo $EMAIL_SENDER
-          echo $EMAIL_RECIEVERS
-          echo $GMAIL_CODE
-
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
           go build \
             -ldflags "-w -s
               -X 'github.com/sakuexe/taurudesign/internal/email.EmailSender=$EMAIL_SENDER'
               -X 'github.com/sakuexe/taurudesign/internal/email.PassCode=$GMAIL_CODE'
               -X 'github.com/sakuexe/taurudesign/internal/email.EmailRecievers=$EMAIL_RECIEVERS'" \
-            -o ./tmp/healthcheck ./cmd/healthcheck/main.go
+            -o ./tmp/healthcheck ./cmd/healthcheck
         '';
 
         # testings
