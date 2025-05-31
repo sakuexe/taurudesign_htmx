@@ -34,7 +34,7 @@
 }
 
 #hero h1>.highlight {
-  color: var(--color-secondary);
+  color: var(--color-secondary-text);
 }
 
 #hero h1>.nowrap {

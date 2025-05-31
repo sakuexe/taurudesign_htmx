@@ -63,6 +63,6 @@ ul.property-list > li > svg.included {
 
 ul.property-list > li > svg.not-included {
   fill: var(--color-secondary);
-  stroke: var(--color-secondary);
+  stroke: var(--color-secondary-text);
 }
 

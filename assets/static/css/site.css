@@ -39,7 +39,8 @@
   --color-secondary-900: var(--color-red-900);
   --color-secondary-950: var(--color-red-950);
   /*main colors*/
-  --color-secondary: var(--color-secondary-600);
+  --color-secondary: var(--color-secondary-700);
+  --color-secondary-text: var(--color-secondary-500);
 }
 
 html {
@@ -70,7 +71,7 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button) {
   color: currentColor;
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--color-secondary);
+  text-decoration-color: var(--color-secondary-text);
   text-underline-offset: 0.2em;
 
   @media (prefers-reduced-motion: no-preference) {
@@ -79,7 +80,7 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button) {
 }
 
 a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
-  color: var(--color-secondary);
+  color: var(--color-secondary-text);
   text-underline-offset: 0.3em;
 }
 
@@ -131,7 +132,7 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
 }
 
 .heading p {
-  color: var(--color-secondary);
+  color: var(--color-secondary-text);
   font-size: 1.2em;
 }
 
@@ -166,7 +167,7 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
 
 .primary-button:hover,
 .primary-button:focus-visible {
-  color: var(--color-secondary);
+  color: var(--color-secondary-text);
   background-color: transparent;
 }
 

@@ -104,6 +104,12 @@ nav>div>hr {
   }
 }
 
+/* fixes the accessibility problem of aria-hidden="true" having clickable children */
+nav .nav-content[aria-hidden="true"] a {
+  pointer-events: none;
+  visibility: hidden;
+}
+
 .nav-content[aria-hidden="false"] {
   grid-template-rows: 1fr;
 }
@@ -128,7 +134,7 @@ nav>div>hr {
 .nav-content>ul>li a {
   color: currentColor;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--color-secondary);
+  text-decoration-color: var(--color-secondary-text);
   text-underline-offset: 0.2em;
   padding-block: 1em;
   width: 100%;
