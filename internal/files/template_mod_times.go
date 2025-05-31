@@ -3,18 +3,22 @@ package files
 import (
 	"log/slog"
 	"strings"
+	"sync"
 	"time"
 )
 
 var (
-	RawModTimesList string // gets injected at build time
-	templateModTimes map[string]string = make(map[string]string)
+	RawModTimesList  string            // gets injected at build time
+	templateModTimes map[string]string
+	lazyLoadOnce     sync.Once
 )
 
 func GetPageModTime(pageName string) string {
-	if len(templateModTimes) == 0 {
-		parseModTimesList()
-	}
+	// lazy load the mod times once during initial request.
+	// using sync.Once, the single write to the map is thread safe.
+	// so no race conditions even during multiple initial calls!
+	lazyLoadOnce.Do(parseModTimesList)
+
 	timeString, ok := templateModTimes[pageName]
 	if !ok {
 		slog.Error("could not fetch mod time for template directory", "templateDir", pageName, "map", templateModTimes)
@@ -24,6 +28,8 @@ func GetPageModTime(pageName string) string {
 }
 
 func parseModTimesList() {
+	templateModTimes = make(map[string]string)
+
 	for line := range strings.Lines(RawModTimesList) {
 		elements := strings.Split(line, " ")
 		if len(elements) == 0 {
@@ -43,5 +49,5 @@ func parseModTimesList() {
 		}
 
 		templateModTimes[strings.TrimSpace(elements[1])] = parsedTime.Local().Format(time.RFC3339)
-	 }
+	}
 }

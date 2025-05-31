@@ -23,6 +23,8 @@ type HashCache struct {
 
 func (c HashCache) Get(filepath string) (string, bool) {
 	// only lock the reads for the duration of the get
+	// we need locks because the map is updated more than once,
+	// so that there are no overlapping writes (bad!)
 	c.Mutex.RLock()
 	defer c.Mutex.RUnlock()
 
