@@ -106,8 +106,10 @@ nav>div>hr {
 
 /* fixes the accessibility problem of aria-hidden="true" having clickable children */
 nav .nav-content[aria-hidden="true"] a {
-  pointer-events: none;
-  visibility: hidden;
+  @media (width < 512px) {
+    pointer-events: none;
+    visibility: hidden;
+  }
 }
 
 .nav-content[aria-hidden="false"] {
