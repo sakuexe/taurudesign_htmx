@@ -73,7 +73,11 @@
           ${pkgs.git}/bin/git switch main
         '';
 
-        packages.checkhealth = pkgs.writeShellScriptBin "checkhealth" ''
+        # build the healthcheck program that can be easily used
+        # to check the health of the page and send an email if it fails.
+        # the credentials are already baked in so that I don't need to include
+        # another .env file on the server of the checker
+        packages.healthcheck = pkgs.writeShellScriptBin "healthcheck" ''
           set -e # exit on errors
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
           go build \

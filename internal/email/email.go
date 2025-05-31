@@ -14,30 +14,38 @@ import (
 )
 
 var (
-	EmailRecievers string = os.Getenv("EMAIL_RECIEVERS")
-	EmailSender    string = os.Getenv("EMAIL_SENDER")
-	PassCode       string = os.Getenv("GMAIL_CODE")
+	EmailRecievers string
+	EmailSender    string
+	PassCode       string
 )
 
 // makes sure that when the program starts the needed env variables are set
 func init() {
 	isInvalid := false
 
-	if EmailSender == "" {
+	emailSender := strings.TrimSpace(os.Getenv("EMAIL_SENDER"))
+	emailRecievers := strings.TrimSpace(os.Getenv("EMAIL_RECIEVERS"))
+	passCode := strings.TrimSpace(os.Getenv("GMAIL_CODE"))
+
+	if EmailSender == "" && emailSender == "" {
 		slog.Error("EMAIL_SENDER environment variable is not set!!!!!")
 		isInvalid = true
 	}
-	if PassCode == "" {
-		slog.Error("GMAIL_CODE environment variable is not set!!!!!")
+	if EmailRecievers == "" && emailRecievers == "" {
+		slog.Error("EMAIL_RECIEVERS environment variable is not set!!!!!")
 		isInvalid = true
 	}
-	if EmailRecievers == "" {
-		slog.Error("EMAIL_RECIEVERS environment variable is not set!!!!!")
+	if PassCode == "" && passCode == "" {
+		slog.Error("GMAIL_CODE environment variable is not set!!!!!")
 		isInvalid = true
 	}
 	if isInvalid {
 		panic("email settings were not valid, quitting...")
 	}
+
+	EmailRecievers = emailRecievers
+	EmailSender = emailSender
+	PassCode = passCode
 }
 
 func createEmailBody(body, clientEmail string) string {
