@@ -3,8 +3,7 @@
   description = "Development flake for Go and Templ with hot reloading";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-24.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
     utils.url = "github:numtide/flake-utils";
   };
 
@@ -12,7 +11,6 @@
     {
       self,
       nixpkgs,
-      nixpkgs-stable,
       utils,
     }:
     utils.lib.eachDefaultSystem (
@@ -21,9 +19,6 @@
         pkgs = import nixpkgs {
           inherit system;
           # config.allowUnfree = true; # enable the use of proprietary packages
-        };
-        pkgs-stable = import nixpkgs-stable {
-          inherit system;
         };
       in
       {
@@ -38,8 +33,7 @@
               tailwindcss_4 # css framework
 
               # db related
-              # https://search.nixos.org/packages?channel=24.11&show=css-html-js-minify&from=0&size=50&sort=relevance&type=packages&query=minify+css
-              pkgs-stable.sqlc # typesafe sql generator
+              sqlc # typesafe sql generator
               goose # go database migrations
 
               # go static checking tools
