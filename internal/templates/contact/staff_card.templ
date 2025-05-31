@@ -1,7 +1,9 @@
 package contact
 
 import (
+	"fmt"
 	"github.com/sakuexe/taurudesign/internal/templates/components"
+	"strings"
 )
 
 type StaffCard struct {
@@ -41,7 +43,12 @@ templ staffCards(cards *[]StaffCard) {
 				// card footer
 				<div class="flex flex-wrap gap-2 px-6 py-4">
 					for linkIcon, linkValue := range card.Links {
-						<a href={ templ.SafeURL(linkValue) } target="_blank" class="flex items-center group">
+						<a
+							href={ templ.SafeURL(linkValue) }
+							target="_blank"
+							class="flex items-center group"
+							aria-label={ fmt.Sprintf("%sn %s -linkki", strings.Split(card.Name, " ")[0], linkIcon) }
+						>
 							@components.Icons(linkIcon, "w-7 fill-secondary motion-safe:transition-opacity group-hover:opacity-50")
 						</a>
 					}
