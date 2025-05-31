@@ -4,13 +4,16 @@ package handlers
 import (
 	"log/slog"
 	"net/http"
+	"strings"
 	"sync"
 
-	"github.com/sakuexe/taurudesign/internal/business"
-	"github.com/sakuexe/taurudesign/internal/middleware"
+	// "github.com/sakuexe/taurudesign/internal/business"
 	database "github.com/sakuexe/taurudesign/db/generated"
+	"github.com/sakuexe/taurudesign/internal/middleware"
 	_ "modernc.org/sqlite"
 )
+
+const FailedUrlsHeader = "TD-Failed-Urls"
 
 // CheckHealthHandler is a hanlder for checking the server and its dependencies
 // from a single endpoint
@@ -29,14 +32,14 @@ func CheckHealthHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ok = checkEndpoints()
-	if !ok {
+	failedUrls := checkEndpoints()
+	if failedUrls != "" {
+		w.Header().Add(FailedUrlsHeader, failedUrls)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 
 	// TODO: add more checks
-
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -66,7 +69,7 @@ func checkDatabaseEntries(queries *database.Queries, r *http.Request) bool {
 	return true
 }
 
-func checkEndpoints() bool {
+func checkEndpoints() string {
 	endpointsToCheck := []string{
 		"/",
 		"/services",
@@ -85,7 +88,8 @@ func checkEndpoints() bool {
 		// do the checking in parallel
 		go func(endp string) {
 			defer wg.Done()
-			url := business.WebsiteUrl + endpoint
+			// url := business.WebsiteUrl + endpoint
+			url := "http://localhost:8080" + endpoint
 			res, err := http.Get(url) // #nosec G107
 
 			if err != nil {
@@ -104,11 +108,14 @@ func checkEndpoints() bool {
 	close(failedChannel)
 
 	// if we need to get the failed urls, use this
-	// failedUrls := []string{}
-	// for url := range failedChannel {
-	// 	failedUrls = append(failedUrls, url)
-	// }
-	// fmt.Println("finished", failedUrls)
+	failedUrls := []string{}
+	for url := range failedChannel {
+		failedUrls = append(failedUrls, url)
+	}
 
-	return len(failedChannel) == 0
+	if (len(failedUrls) == 0) {
+		return ""
+	}
+
+	return strings.Join(failedUrls, ", ")
 }

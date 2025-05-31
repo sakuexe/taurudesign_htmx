@@ -14,24 +14,24 @@ import (
 )
 
 var (
-	emailRecievers = os.Getenv("EMAIL_RECIEVERS")
-	emailSender    = os.Getenv("EMAIL_SENDER")
-	passCode       = os.Getenv("GMAIL_CODE")
+	EmailRecievers = os.Getenv("EMAIL_RECIEVERS")
+	EmailSender    = os.Getenv("EMAIL_SENDER")
+	PassCode       = os.Getenv("GMAIL_CODE")
 )
 
 // makes sure that when the program starts the needed env variables are set
 func init() {
 	isInvalid := false
 
-	if emailSender == "" {
+	if EmailSender == "" {
 		slog.Error("EMAIL_SENDER environment variable is not set!!!!!")
 		isInvalid = true;
 	}
-	if passCode == "" {
+	if PassCode == "" {
 		slog.Error("GMAIL_CODE environment variable is not set!!!!!")
 		isInvalid = true;
 	}
-	if emailRecievers == "" {
+	if EmailRecievers == "" {
 		slog.Error("EMAIL_RECIEVERS environment variable is not set!!!!!")
 		isInvalid = true;
 	}
@@ -49,7 +49,7 @@ func createEmailBody(body, clientEmail string) string {
 
 func SendEmail(subjectMsg, body, clientEmail string) error {
 	// email sending related information
-	recievers := strings.Split(emailRecievers, " ")
+	recievers := strings.Split(EmailRecievers, " ")
 
 	timestamp := time.Now().Local().Format("02.01.2006 15:04")
 	subjectWithTimestamp := fmt.Sprintf("%s - %s", subjectMsg, timestamp)
@@ -61,8 +61,8 @@ func SendEmail(subjectMsg, body, clientEmail string) error {
 
 	err := smtp.SendMail(
 		"smtp.gmail.com:587", // email sending address
-		smtp.PlainAuth("", emailSender, passCode, "smtp.gmail.com"), // auth
-		emailSender, recievers, // from -> to
+		smtp.PlainAuth("", EmailSender, PassCode, "smtp.gmail.com"), // auth
+		EmailSender, recievers, // from -> to
 		msg, // actual body of the message
 	)
 

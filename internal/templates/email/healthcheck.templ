@@ -1,0 +1,75 @@
+package email
+
+import (
+	"fmt"
+	"github.com/sakuexe/taurudesign/internal/business"
+)
+
+type HealthCheckBody struct {
+	FailedUrls []string
+	Heading    string
+}
+
+templ HealthCheck(body *HealthCheckBody) {
+	<!DOCTYPE html>
+	<html lang="fi">
+		<head>
+			<meta charset="UTF-8"/>
+			<title>Taurudesign Email</title>
+		</head>
+		<body style="margin: 0; padding: 0; font-family: Arial, sans-serif;">
+			<table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+				<tr>
+					<td align="center" style="padding: 20px;">
+						<table role="presentation" cellpadding="0" cellspacing="0" style="background-color: #171717; border-radius: 8px; border: 2px solid #3F3F46; overflow: hidden;">
+							<!-- Logo -->
+							<tr>
+								<td align="center" style="padding: 30px 0;">
+									<img
+										src={ fmt.Sprintf("%s/static/images/td-white-outline.png", business.WebsiteUrl) }
+										alt="taurudesign logo"
+										width="100"
+										style="display: block;"
+									/>
+								</td>
+							</tr>
+							<!-- Header -->
+							<tr>
+								<td align="center" style="padding: 0 30px 20px; font-size: 32px; font-weight: bold; color: #f7f7f7;">
+									{ body.Heading }
+								</td>
+							</tr>
+							<!-- Divider -->
+							<tr>
+								<td style="padding: 0 30px;">
+									<hr style="border: none; border-top: 1px solid #3F3F46; margin: 0 0 20px;"/>
+								</td>
+							</tr>
+							<!-- Body Text -->
+							<tr>
+								<td align="center" style="padding: 0 30px 20px; font-size: 16px; color: #DEDEDE;">
+									<p><strong>Seuraavilta sivuilta löytyi ongelma:</strong></p>
+									for _, url := range body.FailedUrls {
+										<p>{ url }</p>
+									}
+								</td>
+							</tr>
+							<!-- Divider -->
+							<tr>
+								<td style="padding: 0 30px;">
+									<hr style="border: none; border-top: 1px solid #3F3F46; margin: 0 0 20px;"/>
+								</td>
+							</tr>
+							<!-- Timestamp -->
+							<tr>
+								<td align="center" style="padding: 20px 30px; font-size: 12px; color: #AAAAAA;">
+									Tarkistettu: { GetCurrentDate() } { business.WebsiteUrl }.
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+		</body>
+	</html>
+}

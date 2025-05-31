@@ -1,10 +1,12 @@
 package email
 
-import "time"
-import "fmt"
-import "github.com/sakuexe/taurudesign/internal/business"
+import (
+  "time"
+  "fmt"
+  "github.com/sakuexe/taurudesign/internal/business"
+)
 
-func getCurrentDate() string {
+func GetCurrentDate() string {
 	return fmt.Sprint(time.Now().Local().Format("02.01.2006 15:04"))
 }
 
@@ -69,7 +71,7 @@ templ ContactEmail(body, clientEmail string) {
 							<!-- Timestamp -->
 							<tr>
 								<td align="center" style="padding: 20px 30px; font-size: 12px; color: #AAAAAA;">
-									Lähetetty: { getCurrentDate() } { business.WebsiteUrl }/contact sivuilta.
+									Lähetetty: { GetCurrentDate() } { business.WebsiteUrl }/contact sivuilta.
 								</td>
 							</tr>
 						</table>
