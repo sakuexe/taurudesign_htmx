@@ -26,7 +26,7 @@ form > label:focus-within > textarea {
 
 /* default state */
 form > label > span {
-  --vertical-offset: 0.6em;
+  --vertical-offset: 0.5em;
   position: absolute;
   top: var(--vertical-offset);
   left: 0.25em;
@@ -42,13 +42,15 @@ form > label > span {
 /* when some text has been input */
 form > label > input:not(:placeholder-shown) ~ span,
 form > label > textarea:not(:placeholder-shown) ~ span {
-  top: calc(var(--vertical-offset) * -1);
+  top: calc(var(--vertical-offset) * -2);
+  pointer-events: none;
+  user-select: none;
 }
 
 /* when no text is yet input, but the field is in focus */
 form > label > input:focus ~ span,
 form > label > textarea:focus ~ span {
-  top: calc(var(--vertical-offset) * -1);
+  top: calc(var(--vertical-offset) * -2);
 }
 
 /* inputs */
@@ -66,6 +68,13 @@ form > label > textarea {
   @media (prefers-reduced-motion: no-preference) {
     transition: outline 0.15s var(--ease-in-out);
   }
+}
+
+/* remove the autofill background color*/
+form > label > input:is(:-webkit-autofill, :autofill),
+form > label > textarea:is(:-webkit-autofill, :autofill) {
+  background-color: transparent !important;
+  -webkit-box-shadow: 0 0 0 50px var(--color-primary-bg) inset;
 }
 
 /* buttons */
