@@ -4,11 +4,13 @@ package handlers
 import (
 	"log/slog"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 
 	// "github.com/sakuexe/taurudesign/internal/business"
 	database "github.com/sakuexe/taurudesign/db/generated"
+	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/middleware"
 	_ "modernc.org/sqlite"
 )
@@ -80,6 +82,11 @@ func checkEndpoints() string {
 		"/robots.txt",
 	}
 
+	baseUrl := business.WebsiteUrl
+	_, isDev := os.LookupEnv("DEVELOPMENT"); if isDev {
+		baseUrl = "http://localhost:8080"
+	}
+
 	failedChannel := make(chan string, len(endpointsToCheck))
 	var wg sync.WaitGroup
 
@@ -88,8 +95,7 @@ func checkEndpoints() string {
 		// do the checking in parallel
 		go func(endp string) {
 			defer wg.Done()
-			// url := business.WebsiteUrl + endpoint
-			url := "http://localhost:8080" + endpoint
+			url := baseUrl + endpoint
 			res, err := http.Get(url) // #nosec G107
 
 			if err != nil {

@@ -73,6 +73,17 @@
           ${pkgs.git}/bin/git switch main
         '';
 
+        packages.checkhealth = pkgs.writeShellScriptBin "checkhealth" ''
+          set -e # exit on errors
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+          go build \
+            -ldflags "-w -s \
+              -X 'github.com/sakuexe/taurudesign/internal/email.EmailSender=$EMAIL_SENDER' \
+              -X 'github.com/sakuexe/taurudesign/internal/email.PassCode=$GMAIL_CODE' \
+              -X 'github.com/sakuexe/taurudesign/internal/email.EmailRecievers=$EMAIL_RECIEVERS'" \
+            -o ./bin/healthcheck ./cmd/healthcheck/main.go
+        '';
+
         # testings
         packages.test = pkgs.writeShellApplication {
             name = "test";
