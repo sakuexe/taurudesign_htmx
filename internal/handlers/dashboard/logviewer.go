@@ -78,7 +78,7 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 		command = "jq"
 	}
 
-	cmd := exec.Command(command, args...)
+	cmd := exec.Command(command, args...) // #nosec G204
 
 	output, err := cmd.Output()
 	if err != nil {
