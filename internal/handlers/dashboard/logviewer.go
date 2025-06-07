@@ -1,0 +1,106 @@
+package dashboard
+
+import (
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os/exec"
+	"path/filepath"
+	"time"
+
+	"github.com/sakuexe/taurudesign/internal/business"
+	"github.com/sakuexe/taurudesign/internal/templates/dashboard"
+)
+
+type LogLevel string
+
+const (
+	LogDebug LogLevel = "DEBUG"
+	LogInfo  LogLevel = "INFO"
+	LogWarn  LogLevel = "WARN"
+	LogError LogLevel = "ERROR"
+)
+
+type LogFilters struct {
+	Level LogLevel
+	RawQuery string
+}
+
+func LogViewer(w http.ResponseWriter, r *http.Request) error {
+	entries := dashboard.LogEntries{}
+
+	err := r.ParseForm(); if err != nil {
+		entries.ErrorMessage = err.Error()
+		component := dashboard.LogViewer(entries)
+		return component.Render(r.Context(), w)
+	}
+
+	filters := LogFilters{
+		Level: LogLevel(r.FormValue("level")),
+		RawQuery: r.FormValue("raw-query"),
+	}
+
+	fmt.Println(filters)
+
+	logs, err := readLogs(&filters)
+	if err != nil {
+		entries.ErrorMessage = err.Error()
+		component := dashboard.LogViewer(entries)
+		return component.Render(r.Context(), w)
+	}
+
+	entries.Logs = logs
+	component := dashboard.LogViewer(entries)
+	return component.Render(r.Context(), w)
+}
+
+func readLogs(filters *LogFilters) ([]map[string]any, error) {
+	files, err := filepath.Glob("logs/*.json")
+	if err != nil {
+		slog.Error("could not get glob of files", "error", err.Error(), "glob", "logs/*.json")
+		return nil, err
+	}
+
+	args := append([]string{"-s", "sort_by(.time)"}, files...)
+	
+	if filters.Level != "" {
+		args = append([]string{
+			"-s",
+			fmt.Sprintf("sort_by(.time) | map(select(.level == \"%s\"))", filters.Level)},
+			files...
+		)
+	}
+
+	cmd := exec.Command("jq", args...)
+
+	output, err := cmd.Output()
+	if err != nil {
+		slog.Error("could not run command", "error", err.Error(), "command", fmt.Sprintf("jq %v", args))
+		return nil, err
+	}
+
+	var logOutput []map[string]any
+	err = json.Unmarshal(output, &logOutput)
+	if err != nil {
+		slog.Error("could not parse logs json", "error", err.Error())
+		return nil, err
+	}
+
+	// make the time more human readable
+	for _, log := range logOutput {
+		timeString, ok := log["time"].(string)
+		if !ok {
+			slog.Error("log does not have time attribute", "log", log)
+			continue
+		}
+		logTime, err := time.Parse(time.RFC3339Nano, timeString)
+		if err != nil {
+			slog.Error("could not parse log's time", "error", err.Error(), "time", timeString)
+			continue
+		}
+		log["time"] = logTime.Local().Format(business.TimeFormat)
+	}
+
+	return logOutput, nil
+}

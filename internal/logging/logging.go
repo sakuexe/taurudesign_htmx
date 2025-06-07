@@ -3,6 +3,7 @@ package logging
 import (
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"path"
@@ -29,9 +30,20 @@ func SetupLogger() {
 
 // returns a logger for development usage
 func setDevLogger() *slog.Logger {
-	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
+	logFile, err := createLogFile()
+	if err != nil {
+		slog.Error("Error creating log file, using stdin instead",
+			"error", err.Error(),
+			"path", "logs")
+		panic("Could not create a development logging file...")
+	}
+
+	multiWriter := io.MultiWriter(os.Stdout, logFile)
+
+	logger := slog.New(slog.NewJSONHandler(multiWriter, &slog.HandlerOptions{
 		Level: slog.LevelDebug,
 	}))
+
 	return logger
 }
 

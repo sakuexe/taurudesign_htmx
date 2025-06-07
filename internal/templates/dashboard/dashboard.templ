@@ -3,7 +3,7 @@ package dashboard
 import "github.com/sakuexe/taurudesign/internal/templates"
 
 templ dashboardHeadContent() {
-  <link rel="stylesheet" href="/static/something">
+  // <link rel="stylesheet" href="/static/something">
 }
 
 templ Index(layoutData *templates.LayoutData) {
@@ -13,5 +13,6 @@ templ Index(layoutData *templates.LayoutData) {
         <h1>Dashboard</h1>
 			</div>
 		</section>
+    @logs()
 	}
 }

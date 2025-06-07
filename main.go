@@ -16,6 +16,7 @@ import (
 	"github.com/sakuexe/taurudesign/assets"
 	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/handlers"
+	dashboard "github.com/sakuexe/taurudesign/internal/handlers/dashboard"
 	"github.com/sakuexe/taurudesign/internal/httperrors"
 	"github.com/sakuexe/taurudesign/internal/logging"
 	"github.com/sakuexe/taurudesign/internal/middleware"
@@ -74,7 +75,8 @@ func main() {
 
 	// routes for the dashboard
 	dashboardRouter := http.NewServeMux()
-	dashboardRouter.HandleFunc("GET /", httperrors.ErrorHandler(handlers.DashboardHandler))
+	dashboardRouter.HandleFunc("GET /", httperrors.ErrorHandler(dashboard.DashboardHandler))
+	dashboardRouter.HandleFunc("GET /logviewer", httperrors.ErrorHandler(dashboard.LogViewer))
 	router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
 
 	// seo specific handlers
