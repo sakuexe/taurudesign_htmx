@@ -68,6 +68,7 @@
         # to run it do `nix run #deploy`
         packages.deploy = pkgs.writeShellScriptBin "prod" ''
           set -e # exit on errors
+          nix run .#test
           ${pkgs.git}/bin/git switch prod
           ${pkgs.git}/bin/git rebase main
           ${pkgs.git}/bin/git push origin prod

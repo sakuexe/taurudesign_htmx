@@ -46,8 +46,6 @@ func LogViewer(w http.ResponseWriter, r *http.Request) error {
 		filters.Level = LogInfo
 	}
 
-	fmt.Println(filters)
-
 	logs, err := readLogs(&filters)
 	if err != nil {
 		entries.ErrorMessage = err.Error()
@@ -106,10 +104,6 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 		return nil, err
 	}
 
-	if len(logOutput) == 0 {
-		return nil, fmt.Errorf("No logs were found with current filters")
-	}
-
 	// make the time more human readable
 	for _, log := range logOutput {
 		timeString, ok := log["time"].(string)
@@ -122,7 +116,7 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 			slog.Error("could not parse log's time", "error", err.Error(), "time", timeString)
 			continue
 		}
-		log["time"] = logTime.Local().Format(business.TimeFormat)
+		log["time"] = logTime.UTC().Local().Format(business.TimeFormat)
 	}
 
 	return logOutput, nil

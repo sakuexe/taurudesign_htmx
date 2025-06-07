@@ -58,6 +58,7 @@ func getLogPreview(log map[string]any) string {
 
 templ LogViewer(entries LogEntries) {
 	<div id="log-results">
+    <p>{ fmt.Sprint(len(entries.Logs)) } lokia löytyi</p>
 		if entries.ErrorMessage != "" {
 			<div class="error">
 				<p>Could not fetch logs:</p>
