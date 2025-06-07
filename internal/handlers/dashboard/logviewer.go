@@ -75,7 +75,7 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 
 	command := "/jq"
 	_, isDevMode := os.LookupEnv("DEVELOPMENT"); if isDevMode {
-		command = "jq"
+		command = "/jq"
 	}
 
 	cmd := exec.Command(command, args...) // #nosec G204

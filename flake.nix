@@ -31,7 +31,7 @@
               air # hot reload of the go server
               templ # templating engine
               tailwindcss_4 # css framework
-              jq # json query tool - for logging
+              pkgsStatic.jq # json query tool - for logging
 
               # db related
               sqlc # typesafe sql generator
