@@ -56,7 +56,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) error {
 		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "", "", component)
 	}
 
-	slog.Info("Login request recieved", "email", formData.Username, "password", formData.Password)
+	slog.Debug("Login request recieved", "username", formData.Username, "password", strings.Repeat("*", len(formData.Password)))
 
 	currentUser, err := queries.GetUser(r.Context(), formData.Username)
 	if err != nil {
