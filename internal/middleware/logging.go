@@ -31,7 +31,7 @@ func Logging(next http.Handler) http.Handler {
 		}
 
 		// log failed on non 200 and 300 codes
-		if strings.HasPrefix(strconv.Itoa(wrapped.statusCode), "2") && strings.HasPrefix(strconv.Itoa(wrapped.statusCode), "3") {
+		if !strings.HasPrefix(strconv.Itoa(wrapped.statusCode), "2") && !strings.HasPrefix(strconv.Itoa(wrapped.statusCode), "3") {
 			slog.Warn(
 				fmt.Sprintf("❌ Request failed for %s", r.URL.Path),
 				"path", r.URL.Path,

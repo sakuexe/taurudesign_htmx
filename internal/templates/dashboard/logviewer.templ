@@ -13,10 +13,10 @@ templ logs() {
 			<h2>Lokikirjat</h2>
 			<form
 				hx-get="/dashboard/logviewer"
-				hx-trigger="load,change"
+				hx-trigger="load,change,submit"
 				hx-target="#log-results"
 				hx-swap="outerHTML"
-        class="space-y-4"
+				class="space-y-4"
 			>
 				<div class="form-group">
 					<label for="level" class="grid gap-2">Taso</label>
@@ -30,35 +30,53 @@ templ logs() {
 						<option value="ERROR">Error</option>
 					</select>
 				</div>
-        // loading skeleton
-        <div id="log-results">
-          Loading
-        </div>
+				<div class="form-group">
+					<label for="query">
+						Vapaa kysely 
+						<a
+							href="https://www.hackingnote.com/en/cheatsheets/jq/"
+							target="_blank"
+						>&#9432;</a>
+					</label>
+					<input
+						type="text"
+						id="query"
+						name="query"
+						placeholder={ "has(\"status\") and .status != 200" }
+						class="w-full px-4 py-2 border-2 border-primary-fg outline-0 focus-within:border-secondary"
+					/>
+				</div>
+				// loading skeleton
+				<div id="log-results">
+					Loading
+				</div>
 			</form>
 		</div>
 	</section>
 }
 
 func getLogPreview(log map[string]any) string {
-  return fmt.Sprintf("[%v] %v - %v", log["level"], log["time"], log["msg"])
+	return fmt.Sprintf("[%v] %v - %v", log["level"], log["time"], log["msg"])
 }
 
 templ LogViewer(entries LogEntries) {
 	<div id="log-results" class="space-y-2 max-h-64 overflow-y-scroll">
 		if entries.ErrorMessage != "" {
-			<p>Error occured while fetching logs:</p>
-			<p>{ entries.ErrorMessage }</p>
+			<div class="error">
+				<p>Could not fetch logs:</p>
+				<p><strong>Error: { entries.ErrorMessage }</strong></p>
+			</div>
 		} else {
 			for _, log := range entries.Logs {
-        <details class="border-2 border-b-0 border-primary-fg">
-          <summary class="px-4 py-2 border-b-2 border-primary-fg">{getLogPreview(log)}</summary>
+				<details class="border-2 border-b-0 border-primary-fg">
+					<summary class="px-4 py-2 border-b-2 border-primary-fg">{ getLogPreview(log) }</summary>
 					for key, value := range log {
 						<div class="px-4 py-2 border-b-2 border-primary-fg">
-              <p class="italic opacity-75">{key}</p>
+							<p class="italic opacity-75">{ key }</p>
 							<p>{ fmt.Sprint(value) }</p>
 						</div>
 					}
-        </details>
+				</details>
 			}
 		}
 	</div>

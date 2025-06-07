@@ -39,7 +39,7 @@ func LogViewer(w http.ResponseWriter, r *http.Request) error {
 
 	filters := LogFilters{
 		Level: LogLevel(r.FormValue("level")),
-		RawQuery: r.FormValue("raw-query"),
+		RawQuery: r.FormValue("query"),
 	}
 
 	if filters.Level == "" {
@@ -72,6 +72,14 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 	args := []string{
 		"-s",
 		fmt.Sprintf("sort_by(.time) | reverse | map(select(.level == \"%s\"))", filters.Level),
+	}
+
+	// in the future if we need more freedom, we can make this base query more open
+	if filters.RawQuery != "" {
+		args = []string{
+			"-s",
+			fmt.Sprintf("sort_by(.time) | reverse | map(select(%s))", filters.RawQuery),
+		}
 	}
 
 	// add the files that should be queried
