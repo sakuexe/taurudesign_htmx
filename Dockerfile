@@ -7,6 +7,8 @@ ENV NIX_CONFIG='experimental-features = nix-command flakes'
 COPY go.mod go.sum ./
 COPY flake.nix flake.lock ./
 
+RUN nix develop -c sh -c 'cp $(which jq) ./bin'
+
 # Download dependencies
 RUN nix develop -c go mod download
 RUN nix develop -c go mod verify
@@ -35,6 +37,7 @@ FROM scratch AS deployment
 WORKDIR /root/
 
 COPY --from=builder /go/src/taurudesign/bin/website .
+COPY --from=builder /go/src/taurudesign/bin/jq /jq
 COPY --from=builder /etc/ssl/certs/ca-bundle.crt /etc/ssl/certs/ca-certificates.crt
 
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt

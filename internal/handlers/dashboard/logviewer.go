@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"time"
@@ -72,7 +73,12 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 		)
 	}
 
-	cmd := exec.Command("jq", args...)
+	command := "/jq"
+	_, isDevMode := os.LookupEnv("DEVELOPMENT"); if isDevMode {
+		command = "jq"
+	}
+
+	cmd := exec.Command(command, args...)
 
 	output, err := cmd.Output()
 	if err != nil {
