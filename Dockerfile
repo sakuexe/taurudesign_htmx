@@ -7,6 +7,7 @@ ENV NIX_CONFIG='experimental-features = nix-command flakes'
 COPY go.mod go.sum ./
 COPY flake.nix flake.lock ./
 
+RUN mkdir -p bin
 RUN nix develop -c sh -c 'cp $(which jq) ./bin/jq'
 
 # Download dependencies
