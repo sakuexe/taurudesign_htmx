@@ -91,7 +91,7 @@ func createLogFile() (*os.File, error) {
 	logPath := path.Join(LogDirectory, fmt.Sprintf("%s.json", hostname))
 
 	// Open in append mode
-	logFile, err := os.OpenFile(logPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	logFile, err := os.OpenFile(logPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600) // #nosec G304
 	if err != nil {
 		slog.Error("error while opening log file", "error", err.Error())
 		return nil, err
