@@ -113,7 +113,15 @@ func main() {
 		ReadHeaderTimeout: 30 * time.Second,
 	}
 
-	slog.Info("Server starting frfr no cap 💯", "port", port, "time", time.Now().Local())
+	hostname, err := os.Hostname()
+	if err != nil {
+		slog.Error("Could not get hostname", "error", err.Error())
+	}
+
+	slog.Info(
+		fmt.Sprintf("🔥 Server %s started", hostname),
+		"port", port,
+		"time", time.Now().Local())
 
 	// handle the server and its errors
 	go func() {

@@ -42,6 +42,10 @@ func LogViewer(w http.ResponseWriter, r *http.Request) error {
 		RawQuery: r.FormValue("raw-query"),
 	}
 
+	if filters.Level == "" {
+		filters.Level = LogInfo
+	}
+
 	fmt.Println(filters)
 
 	logs, err := readLogs(&filters)
@@ -56,26 +60,27 @@ func LogViewer(w http.ResponseWriter, r *http.Request) error {
 	return component.Render(r.Context(), w)
 }
 
+// reads the logs from the ./logs directory.
+// uses JQ to do this, since it is good and fast
 func readLogs(filters *LogFilters) ([]map[string]any, error) {
 	files, err := filepath.Glob("logs/*.json")
 	if err != nil {
 		slog.Error("could not get glob of files", "error", err.Error(), "glob", "logs/*.json")
 		return nil, err
 	}
-
-	args := append([]string{"-s", "sort_by(.time)"}, files...)
 	
-	if filters.Level != "" {
-		args = append([]string{
-			"-s",
-			fmt.Sprintf("sort_by(.time) | map(select(.level == \"%s\"))", filters.Level)},
-			files...
-		)
+	args := []string{
+		"-s",
+		fmt.Sprintf("sort_by(.time) | reverse | map(select(.level == \"%s\"))", filters.Level),
 	}
 
+	// add the files that should be queried
+	args = append(args, files...)
+
+	// in prod, use the jq binary found in root
 	command := "/jq"
 	_, isDevMode := os.LookupEnv("DEVELOPMENT"); if isDevMode {
-		command = "/jq"
+		command = "jq"
 	}
 
 	cmd := exec.Command(command, args...) // #nosec G204

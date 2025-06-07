@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -24,10 +25,15 @@ func Logging(next http.Handler) http.Handler {
 			return
 		}
 
+		// don't log htmx components
+		if r.Header.Get("HX-Request") == "true" {
+			return
+		}
+
 		// log failed on non 200 and 300 codes
 		if strings.HasPrefix(strconv.Itoa(wrapped.statusCode), "2") && strings.HasPrefix(strconv.Itoa(wrapped.statusCode), "3") {
 			slog.Warn(
-				"Request failed",
+				fmt.Sprintf("❌ Request failed for %s", r.URL.Path),
 				"path", r.URL.Path,
 				"status", wrapped.statusCode,
 				"method", r.Method,
@@ -37,7 +43,7 @@ func Logging(next http.Handler) http.Handler {
 		}
 
 		slog.Info(
-			"Request recieved",
+			fmt.Sprintf("Request for %s", r.URL.Path),
 			"path", r.URL.Path,
 			"status", wrapped.statusCode,
 			"method", r.Method,
