@@ -106,6 +106,10 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 		return nil, err
 	}
 
+	if len(logOutput) == 0 {
+		return nil, fmt.Errorf("No logs were found with current filters")
+	}
+
 	// make the time more human readable
 	for _, log := range logOutput {
 		timeString, ok := log["time"].(string)

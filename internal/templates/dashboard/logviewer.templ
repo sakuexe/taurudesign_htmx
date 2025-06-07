@@ -8,7 +8,7 @@ type LogEntries struct {
 }
 
 templ logs() {
-	<section class="content">
+	<section id="log-viewer" class="content">
 		<div class="wide">
 			<h2>Lokikirjat</h2>
 			<form
@@ -16,14 +16,12 @@ templ logs() {
 				hx-trigger="load,change,submit"
 				hx-target="#log-results"
 				hx-swap="outerHTML"
-				class="space-y-4"
 			>
 				<div class="form-group">
 					<label for="level" class="grid gap-2">Taso</label>
 					<select
 						name="level"
 						id="level"
-						class="px-4 py-2 border-2 border-primary-fg"
 					>
 						<option value="INFO">Info</option>
 						<option value="WARN">Warning</option>
@@ -43,7 +41,6 @@ templ logs() {
 						id="query"
 						name="query"
 						placeholder={ "has(\"status\") and .status != 200" }
-						class="w-full px-4 py-2 border-2 border-primary-fg outline-0 focus-within:border-secondary"
 					/>
 				</div>
 				// loading skeleton
@@ -56,11 +53,11 @@ templ logs() {
 }
 
 func getLogPreview(log map[string]any) string {
-	return fmt.Sprintf("[%v] %v - %v", log["level"], log["time"], log["msg"])
+	return fmt.Sprintf("%v - %v", log["time"], log["msg"])
 }
 
 templ LogViewer(entries LogEntries) {
-	<div id="log-results" class="space-y-2 max-h-64 overflow-y-scroll">
+	<div id="log-results">
 		if entries.ErrorMessage != "" {
 			<div class="error">
 				<p>Could not fetch logs:</p>
@@ -68,8 +65,15 @@ templ LogViewer(entries LogEntries) {
 			</div>
 		} else {
 			for _, log := range entries.Logs {
-				<details class="border-2 border-b-0 border-primary-fg">
-					<summary class="px-4 py-2 border-b-2 border-primary-fg">{ getLogPreview(log) }</summary>
+				<details class="log-entry">
+					<summary>
+						<span
+							class={ fmt.Sprintf("level %s", log["level"]) }
+						>
+							[{ fmt.Sprint(log["level"]) }]
+						</span>
+						{ getLogPreview(log) }
+					</summary>
 					for key, value := range log {
 						<div class="px-4 py-2 border-b-2 border-primary-fg">
 							<p class="italic opacity-75">{ key }</p>

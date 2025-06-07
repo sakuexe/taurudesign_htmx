@@ -1,0 +1,85 @@
+/* log viewer */
+#log-viewer {
+  --padding-inline: 1rem;
+  --padding-block: 0.5rem;
+  --info-color: #4db86a;
+  --warn-color: #d1bf64;
+  --error-color: var(--color-secondary-text);
+}
+
+#log-viewer h2 {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+#log-viewer form {
+  display: grid;
+  gap: 1rem;
+}
+
+#log-viewer form .form-group {
+  display: grid;
+  gap: 0.25rem;
+}
+
+#log-viewer form .form-group select,
+#log-viewer form .form-group input {
+  padding-inline: var(--padding-inline);
+  padding-block: var(--padding-block);
+  width: 100%;
+  border: 2px solid var(--color-primary-fg);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: border-color 0.15s var(--default-transition-timing-function);
+  }
+}
+
+#log-viewer form .form-group select:focus,
+#log-viewer form .form-group input:focus {
+  border-color: var(--color-secondary);
+  outline: 0;
+}
+
+/* log results */
+#log-results {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 512px;
+  overflow-y: scroll;
+}
+
+/* log preview */
+#log-results .log-entry > summary {
+  padding-inline: var(--padding-inline);
+  padding-block: var(--padding-block);
+  border: 2px solid var(--color-primary-fg);
+  cursor: pointer;
+}
+
+#log-results .log-entry:open > summary {
+  border-bottom: 0;
+}
+
+#log-results .log-entry > summary::marker {
+  color: var(--color-secondary-text);
+}
+
+/* log level colors */
+#log-results .log-entry > summary > span.level.INFO {
+  color: var(--info-color);
+}
+
+#log-results .log-entry > summary > span.level.WARN {
+  color: var(--warn-color);
+}
+
+#log-results .log-entry > summary > span.level.ERROR {
+  color: var(--error-color);
+}
+
+/* the entry fields */
+#log-results .log-entry > div {
+  padding-inline: var(--padding-inline);
+  padding-block: var(--padding-block);
+  border: 2px solid var(--color-primary-fg);
+}
