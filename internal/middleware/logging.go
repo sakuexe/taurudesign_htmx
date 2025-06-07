@@ -30,6 +30,11 @@ func Logging(next http.Handler) http.Handler {
 			return
 		}
 
+		// don't log dashboard GET requests
+		if strings.HasPrefix(r.URL.Path, "/dashboard/") && r.Method == http.MethodGet {
+			return
+		}
+
 		// log failed on non 200 and 300 codes
 		if !strings.HasPrefix(strconv.Itoa(wrapped.statusCode), "2") && !strings.HasPrefix(strconv.Itoa(wrapped.statusCode), "3") {
 			slog.Warn(

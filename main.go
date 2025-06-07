@@ -144,5 +144,5 @@ func main() {
 		slog.Error("Error shutting down HTTP server", "error", err.Error())
 	}
 
-	slog.Info("Graceful shutdown of the server completed")
+	slog.Info("Graceful shutdown of the server completed", "hostname", hostname)
 }
