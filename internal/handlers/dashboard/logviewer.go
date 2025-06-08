@@ -9,6 +9,10 @@ import (
 	"os/exec"
 	"path/filepath"
 	"time"
+	// include timezone data in the build,
+	// so that we dont need to rely on the container's
+	// timezone data (non existent on scratch images)
+	_ "time/tzdata" 
 
 	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/templates/dashboard"
