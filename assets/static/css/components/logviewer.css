@@ -23,8 +23,14 @@
   gap: 0.25rem;
 }
 
+#log-viewer form .form-group:has(input[type="checkbox"]),
+#log-viewer form .form-group:has(input[type="radio"]) {
+  display: flex;
+  gap: 1ch;
+}
+
 #log-viewer form .form-group select,
-#log-viewer form .form-group input {
+#log-viewer form .form-group input:not([type="checkbox"]) {
   padding-inline: var(--padding-inline);
   padding-block: var(--padding-block);
   width: 100%;
@@ -41,7 +47,11 @@
 }
 
 /* log results */
-#log-results {
+#log-results > *:not(:last-child) {
+  margin-bottom: var(--padding-block);
+}
+
+#log-results > div {
   display: grid;
   gap: 0.5rem;
   max-height: 512px;

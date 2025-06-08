@@ -183,3 +183,8 @@ a:not(.no-underline):not(.primary-button):not(.secondary-button):hover {
   color: var(--color-primary);
   /*box-shadow: -4px 4px 0px var(--color-primary);*/
 }
+
+/* global accent color tweaks */
+input {
+  accent-color: var(--color-secondary);
+}

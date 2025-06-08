@@ -24,21 +24,24 @@ const (
 )
 
 type LogFilters struct {
-	Level LogLevel
-	RawQuery string
+	Level      LogLevel
+	NoRequests bool
+	RawQuery   string
 }
 
 func LogViewer(w http.ResponseWriter, r *http.Request) error {
 	entries := dashboard.LogEntries{}
 
-	err := r.ParseForm(); if err != nil {
+	err := r.ParseForm()
+	if err != nil {
 		entries.ErrorMessage = err.Error()
 		component := dashboard.LogViewer(entries)
 		return component.Render(r.Context(), w)
 	}
 
 	filters := LogFilters{
-		Level: LogLevel(r.FormValue("level")),
+		Level:    LogLevel(r.FormValue("level")),
+		NoRequests: r.FormValue("no-requests") != "",
 		RawQuery: r.FormValue("query"),
 	}
 
@@ -63,38 +66,35 @@ func LogViewer(w http.ResponseWriter, r *http.Request) error {
 func readLogs(filters *LogFilters) ([]map[string]any, error) {
 	files, err := filepath.Glob("logs/*.json")
 	if err != nil {
-		slog.Error("could not get glob of files", "error", err.Error(), "glob", "logs/*.json")
-		return nil, err
-	}
-	
-	args := []string{
-		"-s",
-		fmt.Sprintf("sort_by(.time) | reverse | map(select(.level == \"%s\"))", filters.Level),
+		return nil, fmt.Errorf("[%s] could not get glob of files: %s", err.Error(), "logs/*.json")
 	}
 
+	// create the query, one filter at a time
+	query := "sort_by(.time) | reverse"
+	query += fmt.Sprintf(" | map(select(.level == \"%s\"))", filters.Level)
 	// in the future if we need more freedom, we can make this base query more open
 	if filters.RawQuery != "" {
-		args = []string{
-			"-s",
-			fmt.Sprintf("sort_by(.time) | reverse | map(select(%s))", filters.RawQuery),
-		}
+		query += fmt.Sprintf(" | map(select(%s))", filters.RawQuery)
 	}
-
-	// add the files that should be queried
-	args = append(args, files...)
+	// filter out the request based ones
+	if filters.NoRequests {
+		query += " | map(select(.msg | sub(\"^[^a-zA-Z]*\"; \"\") | startswith(\"Request\") | not))"
+	}
 
 	// in prod, use the jq binary found in root
 	command := "/jq"
-	_, isDevMode := os.LookupEnv("DEVELOPMENT"); if isDevMode {
+	_, isDevMode := os.LookupEnv("DEVELOPMENT")
+	if isDevMode {
 		command = "jq"
 	}
 
-	cmd := exec.Command(command, args...) // #nosec G204
+	// create the args for the command
+	args := append([]string{"-s", query}, files...)
 
+	cmd := exec.Command(command, args...) // #nosec G204
 	output, err := cmd.Output()
 	if err != nil {
-		slog.Error("could not run command", "error", err.Error(), "command", fmt.Sprintf("jq %v", args))
-		return nil, err
+		return nil, fmt.Errorf("status:\n%s\nerror message:\n%s\ncommand:\njq %s", err.Error(), cmd.Stderr, args)
 	}
 
 	var logOutput []map[string]any
@@ -108,15 +108,20 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 	for _, log := range logOutput {
 		timeString, ok := log["time"].(string)
 		if !ok {
-			slog.Error("log does not have time attribute", "log", log)
-			continue
+			return nil, fmt.Errorf("log does not have time attribute: %s", log)
 		}
+
 		logTime, err := time.Parse(time.RFC3339Nano, timeString)
 		if err != nil {
-			slog.Error("could not parse log's time", "error", err.Error(), "time", timeString)
-			continue
+			return nil, fmt.Errorf("[%s] could not parse log's time: %s", err.Error(), timeString)
 		}
-		log["time"] = logTime.UTC().Local().Format(business.TimeFormat)
+
+		finland, err := time.LoadLocation("Europe/Helsinki")
+		if err != nil {
+			return nil, fmt.Errorf("[%s] No finnish location could be loaded: %s", err.Error(), "Europe/Helsinki")
+		}
+
+		log["time"] = logTime.In(finland).Format(business.TimeFormat)
 	}
 
 	return logOutput, nil

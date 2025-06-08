@@ -1,6 +1,7 @@
 package dashboard
 
 import "fmt"
+import "strings"
 
 type LogEntries struct {
 	Logs         []map[string]any
@@ -27,6 +28,10 @@ templ logs() {
 						<option value="WARN">Warning</option>
 						<option value="ERROR">Error</option>
 					</select>
+				</div>
+				<div class="form-group">
+					<input type="checkbox" id="no-requests" name="no-requests"/>
+					<label for="no-requests">Ei sivupyyntöjä</label>
 				</div>
 				<div class="form-group">
 					<label for="query">
@@ -58,31 +63,36 @@ func getLogPreview(log map[string]any) string {
 
 templ LogViewer(entries LogEntries) {
 	<div id="log-results">
-    <p>{ fmt.Sprint(len(entries.Logs)) } lokia löytyi</p>
-		if entries.ErrorMessage != "" {
-			<div class="error">
-				<p>Could not fetch logs:</p>
-				<p><strong>Error: { entries.ErrorMessage }</strong></p>
-			</div>
-		} else {
-			for _, log := range entries.Logs {
-				<details class="log-entry">
-					<summary>
-						<span
-							class={ fmt.Sprintf("level %s", log["level"]) }
-						>
-							[{ fmt.Sprint(log["level"]) }]
-						</span>
-						{ getLogPreview(log) }
-					</summary>
-					for key, value := range log {
-						<div class="px-4 py-2 border-b-2 border-primary-fg">
-							<p class="italic opacity-75">{ key }</p>
-							<p>{ fmt.Sprint(value) }</p>
-						</div>
+		<p>{ fmt.Sprint(len(entries.Logs)) } lokia löytyi</p>
+		<div>
+			if entries.ErrorMessage != "" {
+				<div class="error">
+					<p>Could not fetch logs:</p>
+					<p><strong>Error:</strong></p>
+					for _, line := range strings.Split(entries.ErrorMessage, "\n") {
+						<p>{ line }</p>
 					}
-				</details>
+				</div>
+			} else {
+				for _, log := range entries.Logs {
+					<details class="log-entry">
+						<summary>
+							<span
+								class={ fmt.Sprintf("level %s", log["level"]) }
+							>
+								[{ fmt.Sprint(log["level"]) }]
+							</span>
+							{ getLogPreview(log) }
+						</summary>
+						for key, value := range log {
+							<div class="px-4 py-2 border-b-2 border-primary-fg">
+								<p class="italic opacity-75">{ key }</p>
+								<p>{ fmt.Sprint(value) }</p>
+							</div>
+						}
+					</details>
+				}
 			}
-		}
+		</div>
 	</div>
 }
