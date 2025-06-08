@@ -80,7 +80,7 @@ func getWorksPageEntries(ctx context.Context, queries *database.Queries) []seo.S
 			Url: fmt.Sprintf("%s/works/%d", business.WebsiteUrl, work.WorkID),
 			Priority: 0.5,
 			ChangeFrequency: seo.ChangesMonthly,
-			LastModified: work.UpdatedAt.Time.Local().Format(time.RFC3339),
+			LastModified: work.UpdatedAt.Time.UTC().Format(time.RFC3339),
 		})
 	}
 

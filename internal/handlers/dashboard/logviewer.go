@@ -9,10 +9,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"time"
-	// include timezone data in the build,
-	// so that we dont need to rely on the container's
-	// timezone data (non existent on scratch images)
-	_ "time/tzdata" 
 
 	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/templates/dashboard"
@@ -120,12 +116,9 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 			return nil, fmt.Errorf("[%s] could not parse log's time: %s", err.Error(), timeString)
 		}
 
-		finland, err := time.LoadLocation("Europe/Helsinki")
-		if err != nil {
-			return nil, fmt.Errorf("[%s] No finnish location could be loaded: %s", err.Error(), "Europe/Helsinki")
-		}
+		finnishTime := business.ConvertToFinnishTime(logTime)
 
-		log["time"] = logTime.In(finland).Format(business.TimeFormat)
+		log["time"] = finnishTime.Format(business.TimeFormat)
 	}
 
 	return logOutput, nil

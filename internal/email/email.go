@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/templates/email"
 )
 
@@ -63,7 +64,7 @@ func SendEmail(subjectMsg, body, clientEmail string) error {
 	// email sending related information
 	recievers := strings.Split(EmailRecievers, " ")
 
-	timestamp := time.Now().Local().Format("02.01.2006 15:04")
+	timestamp := business.ConvertToFinnishTime(time.Now()).Format(business.TimeFormat)
 	subjectWithTimestamp := fmt.Sprintf("%s - %s", subjectMsg, timestamp)
 
 	// email content information

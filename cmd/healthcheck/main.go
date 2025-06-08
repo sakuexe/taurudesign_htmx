@@ -61,7 +61,7 @@ func sendNotificationEmail(body *emailTemplates.HealthCheckBody) error {
 	// email sending related information
 	recievers := strings.Split(email.EmailRecievers, " ")
 
-	timestamp := time.Now().Local().Format("02.01.2006 15:04")
+	timestamp := business.ConvertToFinnishTime(time.Now()).Format(business.TimeFormat)
 	subjectWithTimestamp := fmt.Sprintf("%s - %s", "Ongelma Taurudesign sivustolla", timestamp)
 
 	// email content information

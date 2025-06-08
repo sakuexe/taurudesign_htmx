@@ -15,6 +15,7 @@ import (
 
 	"github.com/sakuexe/taurudesign/assets"
 	database "github.com/sakuexe/taurudesign/db/generated"
+	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/handlers"
 	dashboard "github.com/sakuexe/taurudesign/internal/handlers/dashboard"
 	"github.com/sakuexe/taurudesign/internal/httperrors"
@@ -121,7 +122,7 @@ func main() {
 	slog.Info(
 		fmt.Sprintf("🔥 Server %s started", hostname),
 		"port", port,
-		"time", time.Now().Local())
+		"time", business.ConvertToFinnishTime(time.Now()))
 
 	// handle the server and its errors
 	go func() {

@@ -48,6 +48,6 @@ func parseModTimesList() {
 			continue
 		}
 
-		templateModTimes[strings.TrimSpace(elements[1])] = parsedTime.Local().Format(time.RFC3339)
+		templateModTimes[strings.TrimSpace(elements[1])] = parsedTime.UTC().Format(time.RFC3339)
 	}
 }
