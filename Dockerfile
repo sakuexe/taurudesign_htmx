@@ -8,7 +8,7 @@ COPY go.mod go.sum ./
 COPY flake.nix flake.lock ./
 
 RUN mkdir -p bin
-RUN nix develop -c sh -c 'cp $(which jq) ./bin/jq'
+RUN curl --output ./bin/jq https://github.com/jqlang/jq/releases/download/jq-1.8.0/jq-linux-amd64
 
 # Download dependencies
 RUN nix develop -c go mod download
