@@ -16,6 +16,13 @@ type ContactSubmission struct {
 	CreatedAt    sql.NullTime
 }
 
+type Price struct {
+	ServiceName    string
+	PriceCents     int64
+	SalePriceCents int64
+	UpdatedAt      sql.NullTime
+}
+
 type User struct {
 	UserID    int64
 	Username  string

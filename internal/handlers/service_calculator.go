@@ -6,14 +6,17 @@ import (
 	"log/slog"
 	"net/http"
 
+	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/httperrors"
+	"github.com/sakuexe/taurudesign/internal/middleware"
 	"github.com/sakuexe/taurudesign/internal/templates/services"
+	_ "modernc.org/sqlite"
 )
 
 type calculatorInputs struct {
-	alvIncluded  bool
-	material     business.Material
+	alvIncluded bool
+	material    business.Material
 }
 
 func CalculatorHandler(w http.ResponseWriter, r *http.Request) error {
@@ -23,15 +26,33 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) error {
 		return httperrors.NewHttpError(http.StatusUnprocessableEntity, err.Error(), "Arvoa ei voitu laskea", nil)
 	}
 
-	designPrice := business.ServicePrices[business.Design]
-	printingPrice := business.ServicePrices[business.Printing]
-	modelingPrice := business.ServicePrices[business.Modeling]
+	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
+	if !ok {
+		return httperrors.NewHttpError(
+			http.StatusInternalServerError,
+			"Could not get queries object from http.Request.Context during calculator handler",
+			"Yhteyttä tietokantaan ei saatu",
+			nil)
+	}
+
+	designPrice, err := queries.GetPrice(r.Context(), string(business.ServiceTypeDesign))
+	if err != nil {
+		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "Hintaa ei saatu haettua", nil)
+	}
+	printingPrice, err := queries.GetPrice(r.Context(), string(business.ServiceTypePrinting))
+	if err != nil {
+		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "Hintaa ei saatu haettua", nil)
+	}
+	modelingPrice, err := queries.GetPrice(r.Context(), string(business.ServiceTypeModeling))
+	if err != nil {
+		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "Hintaa ei saatu haettua", nil)
+	}
 
 	pageData := services.PricingCardsContent{
 		Design: services.CardContent{
 			Heading:         "Suunnittelu ja mallinnus",
-			Price:           designPrice.PriceToEuros(calculator.alvIncluded),
-			SalePrice:       designPrice.SaleToEuros(calculator.alvIncluded),
+			Price:           business.PriceToEuros(designPrice.PriceCents, calculator.alvIncluded),
+			SalePrice:       business.PriceToEuros(designPrice.SalePriceCents, calculator.alvIncluded),
 			AdditionalPrice: 0,
 			Comparisons: []services.ComparisonItem{
 				{Name: "Suunnittelu ja mallinnus", IsIncluded: true},
@@ -42,8 +63,8 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) error {
 
 		Printing: services.CardContent{
 			Heading:         "3D-tulostuspalvelu",
-			Price:           printingPrice.PriceToEuros(calculator.alvIncluded),
-			SalePrice:       printingPrice.SaleToEuros(calculator.alvIncluded),
+			Price:           business.PriceToEuros(printingPrice.PriceCents, calculator.alvIncluded),
+			SalePrice:       business.PriceToEuros(printingPrice.SalePriceCents, calculator.alvIncluded),
 			AdditionalPrice: calculator.material.PriceToEuros(),
 			Comparisons: []services.ComparisonItem{
 				{Name: "Suunnittelu ja mallinnus", IsIncluded: false},
@@ -54,8 +75,8 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) error {
 
 		Modeling: services.CardContent{
 			Heading:         "3D-mallinnus",
-			Price:           modelingPrice.PriceToEuros(calculator.alvIncluded),
-			SalePrice:       modelingPrice.SaleToEuros(calculator.alvIncluded),
+			Price:           business.PriceToEuros(modelingPrice.PriceCents, calculator.alvIncluded),
+			SalePrice:       business.PriceToEuros(modelingPrice.SalePriceCents, calculator.alvIncluded),
 			AdditionalPrice: calculator.material.PriceToEuros(),
 			Comparisons: []services.ComparisonItem{
 				{Name: "Suunnittelu ja mallinnus", IsIncluded: true},
@@ -92,17 +113,18 @@ func ParseCalculatorData(r *http.Request) (calculatorInputs, error) {
 }
 
 func validateCalculatorData(r *http.Request) bool {
-	err := r.ParseForm(); if err != nil {
+	err := r.ParseForm()
+	if err != nil {
 		slog.Error("could not parse calculator form data", "error", err.Error())
 		return false
 	}
 
 	// the honeypots for the bots
-	if (r.PostFormValue("honeypot") != "") {
+	if r.PostFormValue("honeypot") != "" {
 		slog.Info("honeypot was hit, expecting a bot and terminating request")
 		return false
 	}
-	if (r.PostFormValue("phonenumber") != "") {
+	if r.PostFormValue("phonenumber") != "" {
 		slog.Info("phonenumber (honeypot #2) was hit, expecting a bot and terminating request")
 		return false
 	}

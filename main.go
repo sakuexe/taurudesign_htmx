@@ -78,6 +78,7 @@ func main() {
 	dashboardRouter := http.NewServeMux()
 	dashboardRouter.HandleFunc("GET /", httperrors.ErrorHandler(dashboard.DashboardHandler))
 	dashboardRouter.HandleFunc("GET /logviewer", httperrors.ErrorHandler(dashboard.LogViewer))
+	dashboardRouter.HandleFunc("GET /pricing", httperrors.ErrorHandler(dashboard.PricingPageHandler))
 	router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
 
 	// seo specific handlers
