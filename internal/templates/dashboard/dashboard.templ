@@ -3,16 +3,13 @@ package dashboard
 import "github.com/sakuexe/taurudesign/internal/templates"
 
 templ dashboardHeadContent() {
-  <link rel="stylesheet" href="/static/css/components/logviewer.css">
+	<link rel="stylesheet" href="/static/css/components/contentlist.css"/>
+	<link rel="stylesheet" href="/static/css/components/logviewer.css"/>
 }
 
 templ Index(layoutData *templates.LayoutData) {
 	@templates.Layout(layoutData, dashboardHeadContent()) {
-		<section class="content">
-			<div class="wide relative">
-        <h1>Dashboard</h1>
-			</div>
-		</section>
-    @logs()
+		@contentList()
+		@logs()
 	}
 }

@@ -1,0 +1,33 @@
+.dashboard-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.dashboard-buttons > a {
+  text-decoration: none;
+  border: 2px solid var(--color-primary-fg);
+  padding: 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: all 0.15s var(--ease-in-out);
+  }
+}
+
+.dashboard-buttons > a:hover {
+  border-color: var(--color-secondary);
+}
+
+.dashboard-buttons > a svg {
+  width: min(100%, 75px);
+  fill: var(--color-secondary);
+}
+
+/* scale the contact icon to look like the others */
+.dashboard-buttons > a:last-child svg {
+  transform: scale(0.8);
+}
