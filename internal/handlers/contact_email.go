@@ -5,11 +5,10 @@ import (
 	"net/http"
 
 	database "github.com/sakuexe/taurudesign/db/generated"
+	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/email"
 	"github.com/sakuexe/taurudesign/internal/httperrors"
-	"github.com/sakuexe/taurudesign/internal/middleware"
 	"github.com/sakuexe/taurudesign/internal/templates/contact"
-	_ "modernc.org/sqlite"
 )
 
 func ContactEmailHandler(w http.ResponseWriter, r *http.Request) error {
@@ -27,17 +26,16 @@ func ContactEmailHandler(w http.ResponseWriter, r *http.Request) error {
 
 	slog.Info("Contact form request recieved", "email", formData.Email, "message", formData.Message)
 
-	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
-	if !ok {
-		formData.Errors = append(formData.Errors, "Could not get a connection to the database")
-		component := contact.Form(&formData)
-		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "", "", component)
-	}
+	ctx, cancel := business.GetDefaultContext()
+	defer cancel()
 
-	dbError := queries.AddContactSubmission(r.Context(), database.AddContactSubmissionParams{
-		Email:   formData.Email,
-		Message: formData.Message,
-	})
+	dbError := business.Queries.AddContactSubmission(
+		ctx,
+		database.AddContactSubmissionParams{
+			Email:   formData.Email,
+			Message: formData.Message, 
+		},
+	)
 
 	// log the errors if they happen, but do not stop
 	if dbError != nil {

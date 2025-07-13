@@ -9,9 +9,6 @@ import (
 	"sync"
 
 	"github.com/sakuexe/taurudesign/internal/business"
-	"github.com/sakuexe/taurudesign/internal/middleware"
-	database "github.com/sakuexe/taurudesign/db/generated"
-	_ "modernc.org/sqlite"
 )
 
 const FailedUrlsHeader = "TD-Failed-Urls"
@@ -20,14 +17,7 @@ const FailedUrlsHeader = "TD-Failed-Urls"
 // from a single endpoint
 func CheckHealthHandler(w http.ResponseWriter, r *http.Request) {
 	// check database connection
-	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
-	if !ok {
-		slog.Error("Could not get queries object from http.Request.Context during healthcheck")
-		w.WriteHeader(http.StatusInternalServerError)
-		return
-	}
-
-	ok = checkDatabaseEntries(queries, r)
+	ok := checkDatabaseEntries(r)
 	if !ok {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
@@ -45,23 +35,26 @@ func CheckHealthHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // check database
-func checkDatabaseEntries(queries *database.Queries, r *http.Request) bool {
+func checkDatabaseEntries(r *http.Request) bool {
+	ctx, cancel := business.GetDefaultContext()
+	defer cancel()
+
 	// check that users are found
-	_, err := queries.GetUsers(r.Context())
+	_, err := business.Queries.GetUsers(ctx)
 	if err != nil {
 		slog.Error("could not fetch users from the database during healthcheck", "error", err.Error())
 		return false
 	}
 
 	// check that works are found
-	_, err = queries.GetWorks(r.Context())
+	_, err = business.Queries.GetWorks(ctx)
 	if err != nil {
 		slog.Error("could not fetch works from the database during healthcheck", "error", err.Error())
 		return false
 	}
 
 	// check that contact submissions are found
-	_, err = queries.GetContactSubmissions(r.Context())
+	_, err = business.Queries.GetContactSubmissions(ctx)
 	if err != nil {
 		slog.Error("could not fetch contact form submissions from the database during healthcheck", "error", err.Error())
 		return false

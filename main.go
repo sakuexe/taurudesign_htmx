@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"flag"
 	"fmt"
@@ -14,25 +13,13 @@ import (
 	"time"
 
 	"github.com/sakuexe/taurudesign/assets"
-	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/handlers"
 	dashboard "github.com/sakuexe/taurudesign/internal/handlers/dashboard"
 	"github.com/sakuexe/taurudesign/internal/httperrors"
 	"github.com/sakuexe/taurudesign/internal/logging"
 	"github.com/sakuexe/taurudesign/internal/middleware"
-	_ "modernc.org/sqlite"
 )
-
-func initializeDatabase() *sql.DB {
-	dbPath := "db/taurudesign.db"
-	db, err := sql.Open("sqlite", dbPath)
-	if err != nil {
-		slog.Error(fmt.Sprintf("could not open sqlite database from %s", dbPath), "error", err)
-		panic("shutting down...")
-	}
-	return db
-}
 
 func main() {
 	var port int
@@ -78,8 +65,13 @@ func main() {
 	dashboardRouter := http.NewServeMux()
 	dashboardRouter.HandleFunc("GET /", httperrors.ErrorHandler(dashboard.DashboardHandler))
 	dashboardRouter.HandleFunc("GET /logviewer", httperrors.ErrorHandler(dashboard.LogViewer))
-	dashboardRouter.HandleFunc("GET /pricing", httperrors.ErrorHandler(dashboard.PricingPageHandler))
+
+	// pricing dashboard routes
+	pricingRouter := http.NewServeMux()
+	pricingRouter.HandleFunc("GET /", httperrors.ErrorHandler(dashboard.PricingPageHandler))
+
 	router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
+	router.Handle("/dashboard/pricing/", http.StripPrefix("/dashboard/pricing", middleware.Authenticate(pricingRouter)))
 
 	// seo specific handlers
 	router.HandleFunc("GET /sitemap.xml", httperrors.ErrorHandler(handlers.SitemapHandler))
@@ -94,17 +86,14 @@ func main() {
 	}))
 
 	// database functions
-	db := initializeDatabase()
-	defer db.Close() // close the db connection after everything is done
-	// queries on the database
-	queries := database.New(db)
+	business.InitializeDB()
+	defer business.DatabaseConnection.Close() // close the db connection after everything is done
 
 	// middlewares to use in all routes
 	stack := middleware.CreateStack(
 		middleware.Timeout,
 		middleware.Logging,
 		middleware.GracefulRecover,
-		middleware.Database(db, queries),
 		middleware.Caching,
 		middleware.SecurityHeaders,
 	)

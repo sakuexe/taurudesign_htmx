@@ -1,17 +1,13 @@
 package handlers
 
 import (
-	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
 
-	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/files"
-	"github.com/sakuexe/taurudesign/internal/httperrors"
-	"github.com/sakuexe/taurudesign/internal/middleware"
 	"github.com/sakuexe/taurudesign/internal/templates/seo"
 )
 
@@ -53,11 +49,7 @@ func SitemapHandler(w http.ResponseWriter, r *http.Request) error {
 	})
 
 	// add the dynamic pages
-    queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
-	if (!ok) {
-		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "Could not get db queries from context", "", nil)
-	}
-	worksEntries := getWorksPageEntries(r.Context(), queries)
+	worksEntries := getWorksPageEntries()
 	sitemapEntries = append(sitemapEntries, worksEntries...)
 
 	w.Header().Set("Content-Type", "application/xml")
@@ -67,8 +59,11 @@ func SitemapHandler(w http.ResponseWriter, r *http.Request) error {
 }
 
 // returns a sitemap entry slice filled with works pages entries
-func getWorksPageEntries(ctx context.Context, queries *database.Queries) []seo.SitemapEntry {
-	works, err := queries.GetWorks(ctx)
+func getWorksPageEntries() []seo.SitemapEntry {
+	ctx, cancel := business.GetDefaultContext()
+	defer cancel()
+
+	works, err := business.Queries.GetWorks(ctx)
 	workPageEntries := []seo.SitemapEntry{}
 	if err != nil {
 		slog.Error("Could not get count of works", "error", err.Error())

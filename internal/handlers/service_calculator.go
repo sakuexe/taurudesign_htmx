@@ -6,12 +6,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/httperrors"
-	"github.com/sakuexe/taurudesign/internal/middleware"
 	"github.com/sakuexe/taurudesign/internal/templates/services"
-	_ "modernc.org/sqlite"
 )
 
 type calculatorInputs struct {
@@ -26,24 +23,15 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) error {
 		return httperrors.NewHttpError(http.StatusUnprocessableEntity, err.Error(), "Arvoa ei voitu laskea", nil)
 	}
 
-	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
-	if !ok {
-		return httperrors.NewHttpError(
-			http.StatusInternalServerError,
-			"Could not get queries object from http.Request.Context during calculator handler",
-			"Yhteyttä tietokantaan ei saatu",
-			nil)
-	}
-
-	designPrice, err := queries.GetPrice(r.Context(), string(business.ServiceTypeDesign))
+	designPrice, err := business.Queries.GetPrice(r.Context(), string(business.ServiceTypeDesign))
 	if err != nil {
 		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "Hintaa ei saatu haettua", nil)
 	}
-	printingPrice, err := queries.GetPrice(r.Context(), string(business.ServiceTypePrinting))
+	printingPrice, err := business.Queries.GetPrice(r.Context(), string(business.ServiceTypePrinting))
 	if err != nil {
 		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "Hintaa ei saatu haettua", nil)
 	}
-	modelingPrice, err := queries.GetPrice(r.Context(), string(business.ServiceTypeModeling))
+	modelingPrice, err := business.Queries.GetPrice(r.Context(), string(business.ServiceTypeModeling))
 	if err != nil {
 		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "Hintaa ei saatu haettua", nil)
 	}

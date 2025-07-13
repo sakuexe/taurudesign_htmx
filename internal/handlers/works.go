@@ -4,9 +4,8 @@ import (
 	"fmt"
 	"net/http"
 
-	database "github.com/sakuexe/taurudesign/db/generated"
+	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/httperrors"
-	"github.com/sakuexe/taurudesign/internal/middleware"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	"github.com/sakuexe/taurudesign/internal/templates/works"
 )
@@ -44,13 +43,10 @@ func WorksHandler(w http.ResponseWriter, r *http.Request) error {
 }
 
 func WorkThumbnailsHandler(w http.ResponseWriter, r *http.Request) error {
-    queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
-    if !ok {
-        component := works.WorkThumbnailsError(http.StatusServiceUnavailable, "Virhe aikaisempia töitä haettaessa", "Tietokantaan ei saatu yhteyttä")
-		return httperrors.NewHttpError(http.StatusServiceUnavailable, "Could not get queries object from http.Request.Context", "", component)
-    }
+	ctx, cancel := business.GetDefaultContext()
+	defer cancel()
 
-    workThumbnails, err := queries.GetWorkThumbnails(r.Context(), 8)
+    workThumbnails, err := business.Queries.GetWorkThumbnails(ctx, 8)
     if err != nil {
         component := works.WorkThumbnailsError(http.StatusServiceUnavailable, "Virhe aikaisempia töitä haettaessa", "Töiden haku tietokannasta epäonnistui")
 		errMessage := fmt.Sprintf("error fetching work thumbnails: %s", err.Error())

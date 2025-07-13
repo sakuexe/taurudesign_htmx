@@ -6,15 +6,13 @@ import (
 	"strconv"
 	"strings"
 
-	database "github.com/sakuexe/taurudesign/db/generated"
 	"github.com/sakuexe/taurudesign/internal/auth"
+	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/httperrors"
-	"github.com/sakuexe/taurudesign/internal/middleware"
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	"github.com/sakuexe/taurudesign/internal/templates/login"
 	"golang.org/x/crypto/bcrypt"
-	_ "modernc.org/sqlite"
 )
 
 func LoginPageHandler(w http.ResponseWriter, r *http.Request) error {
@@ -48,17 +46,12 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) error {
 		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "", "", component)
 	}
 
-	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
-	if !ok {
-		slog.Error("Could not get queries object from http.Request.Context")
-		formData.Errors = append(formData.Errors, "Internal server error while prepairing database query")
-		component := login.LoginForm(&formData)
-		return httperrors.NewHttpError(http.StatusUnprocessableEntity, "", "", component)
-	}
-
 	slog.Debug("Login request recieved", "username", formData.Username, "password", strings.Repeat("*", len(formData.Password)))
 
-	currentUser, err := queries.GetUser(r.Context(), formData.Username)
+	ctx, cancel := business.GetDefaultContext()
+	defer cancel()
+
+	currentUser, err := business.Queries.GetUser(ctx, formData.Username)
 	if err != nil {
 		slog.Warn("Could not fetch user from database", "error", err.Error(), "username", formData.Username)
 		formData.Errors = append(formData.Errors, "Username/password is invalid")

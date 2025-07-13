@@ -7,8 +7,8 @@ import (
 	"strconv"
 
 	database "github.com/sakuexe/taurudesign/db/generated"
+	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/httperrors"
-	"github.com/sakuexe/taurudesign/internal/middleware"
 	"github.com/sakuexe/taurudesign/internal/security"
 	"github.com/sakuexe/taurudesign/internal/templates"
 	workpage "github.com/sakuexe/taurudesign/internal/templates/work_page"
@@ -44,18 +44,16 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) error {
 
 	id := getId(r)
 
-	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
-	if !ok {
-		return httperrors.NewHttpError(http.StatusInternalServerError, "Could not get queries object from http.Request.Context", "Tietokantaan ei saatu yhteyttä", nil)
-	}
+	ctx, cancel := business.GetDefaultContext()
+	defer cancel()
 
-	priorWork, err := queries.GetWork(r.Context(), id)
+	priorWork, err := business.Queries.GetWork(ctx, id)
 	if err != nil {
 		errMessage := fmt.Sprintf("Error fetching prior works: %s", err.Error())
 		return httperrors.NewHttpError(http.StatusNotFound, errMessage, "Etsimääsi työtä ei ole olemassa", nil)
 	}
 
-	workImages, err := queries.GetWorkImages(r.Context(), id)
+	workImages, err := business.Queries.GetWorkImages(ctx, id)
 	if err != nil {
 		errMessage := fmt.Sprintf("Error fetching work images: %s", err.Error())
 		return httperrors.NewHttpError(http.StatusNotFound, errMessage, "Etsimääsi työtä ei ole olemassa", nil)
@@ -107,18 +105,15 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) error {
 func AdditionalWorksHandler(w http.ResponseWriter, r *http.Request) error {
 	id := getId(r)
 
-	queries, ok := r.Context().Value(middleware.QueriesContextKey).(*database.Queries)
-	if !ok {
-        component := works.WorkThumbnailsError(http.StatusServiceUnavailable, "Virhe aikaisempia töitä haettaessa", "Tietokantaan ei saatu yhteyttä")
-		return httperrors.NewHttpError(http.StatusServiceUnavailable, "Could not get queries object from http.Request.Context", "", component)
-	}
-
 	params := database.GetAdditionalWorkThumbnailsParams{
 		WorkID: id,
 		Limit:  4,
 	}
 
-	workThumbnails, err := queries.GetAdditionalWorkThumbnails(r.Context(), params)
+	ctx, cancel := business.GetDefaultContext()
+	defer cancel()
+
+	workThumbnails, err := business.Queries.GetAdditionalWorkThumbnails(ctx, params)
 	if err != nil {
 		errMessage := fmt.Sprintf("error fetching work thumbnails: %s", err.Error())
 		component := works.WorkThumbnailsError(http.StatusServiceUnavailable, "Virhe aikaisempia töitä haettaessa", "Töiden haku tietokannasta epäonnistui")
