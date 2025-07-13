@@ -2,6 +2,7 @@ package dashboard
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -31,5 +32,25 @@ func PricingPageHandler(w http.ResponseWriter, r *http.Request) error {
 	}
 
 	component := pricing.Index(&layoutData, &prices)
+	return component.Render(r.Context(), w)
+}
+
+func ServiceCardHandler(w http.ResponseWriter, r *http.Request) error {
+	serviceID := r.PathValue("service")
+
+	ctx, cancel := business.GetDefaultContext()
+	defer cancel()
+
+	servicePricing, err := business.Queries.GetPrice(ctx, serviceID)
+	if err != nil {
+		return httperrors.NewHttpError(
+			http.StatusServiceUnavailable,
+			err.Error(),
+			fmt.Sprintf("could not fetch price for service %s", serviceID),
+			pricing.ServiceCardError("Tietoja ei voitu päivittää tietokantaan"),
+		)
+	}
+
+	component := pricing.ServiceCard(&servicePricing)
 	return component.Render(r.Context(), w)
 }

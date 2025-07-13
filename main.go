@@ -69,6 +69,7 @@ func main() {
 	// pricing dashboard routes
 	pricingRouter := http.NewServeMux()
 	pricingRouter.HandleFunc("GET /", httperrors.ErrorHandler(dashboard.PricingPageHandler))
+	pricingRouter.HandleFunc("POST /{service}", httperrors.ErrorHandler(dashboard.ServiceCardHandler))
 
 	router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
 	router.Handle("/dashboard/pricing/", http.StripPrefix("/dashboard/pricing", middleware.Authenticate(pricingRouter)))

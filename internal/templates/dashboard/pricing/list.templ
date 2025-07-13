@@ -7,63 +7,69 @@ import "fmt"
 import "github.com/sakuexe/taurudesign/internal/business"
 
 templ pricingPageHeadContent() {
-  <link rel="stylesheet" href={ files.AppendVersion("/static/css/forms.css") }>
+	<link rel="stylesheet" href={ files.AppendVersion("/static/css/forms.css") }/>
+	<link rel="stylesheet" href={ files.AppendVersion("/static/css/components/dashboard-card.css") }/>
 }
 
 templ Index(layoutData *templates.LayoutData, prices *[]database.Price) {
 	@templates.Layout(layoutData, pricingPageHeadContent()) {
-    <section class="content">
-      <div class="wide">
-        for _, price := range *prices {
-          @pricingCard(&price)
-        }
-      </div>
-    </section>
+		<section class="content">
+			<div class="wide">
+				for _, price := range *prices {
+					@ServiceCard(&price)
+				}
+			</div>
+		</section>
 	}
 }
 
-templ pricingCard(price *database.Price) {
-	<div
+templ ServiceCard(price *database.Price) {
+	<form
 		hx-post={ fmt.Sprintf("/dashboard/pricing/%s", price.ServiceName) }
-    hx-trigger="change"
+		hx-trigger="change"
 		class="dashboard-card"
 	>
-    <form>
-      <input type="text" name="honeypot" id="honeypot"/>
-      // service name
-      <label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          required
-          value={price.ServiceName}
-        />
-        <span>Palvelunimike:</span>
-      </label>
-      // service hourly price
-      <label>
-        <input
-          type="number"
-          id="price"
-          name="price"
-          required
-          value={fmt.Sprint(float64(price.PriceCents) / 100)}
-        />
-        <span>Hinta:</span>
-      </label>
-      // service hourly (SALE) price
-      <label>
-        <input
-          type="number"
-          id="sale-price"
-          name="sale-price"
-          value={fmt.Sprint(float64(price.SalePriceCents) / 100)}
-        />
-        <span>Hinta:</span>
-      </label>
-      // last updated
-      <p class="opacity-75 px-4">Viimeksi päivitetty: { price.UpdatedAt.Time.Format(business.TimeFormat) }</p>
-      </form>
-  </div>
+		<input type="text" name="honeypot" id="honeypot"/>
+		// service name
+		<label>
+			<input
+				type="text"
+				id="name"
+				name="name"
+				required
+				value={ price.ServiceName }
+			/>
+			<span>Palvelunimike:</span>
+		</label>
+		// service hourly price
+		<label>
+			<input
+				type="number"
+				id="price"
+				name="price"
+				required
+				value={ fmt.Sprint(float64(price.PriceCents) / 100) }
+			/>
+			<span>Hinta:</span>
+		</label>
+		// service hourly (SALE) price
+		<label>
+			<input
+				type="number"
+				id="sale-price"
+				name="sale-price"
+				value={ fmt.Sprint(float64(price.SalePriceCents) / 100) }
+			/>
+			<span>Hinta:</span>
+		</label>
+		// last updated
+		<p class="opacity-75 px-4">Viimeksi päivitetty: { price.UpdatedAt.Time.Format(business.TimeFormat) }</p>
+	</form>
+}
+
+templ ServiceCardError(errorMessage string) {
+	<div class="dashboard-card error">
+		<p>Virhe tallennettaessa:</p>
+		<p>{ errorMessage }</p>
+	</div>
 }
