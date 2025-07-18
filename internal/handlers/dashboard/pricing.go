@@ -51,6 +51,8 @@ func ServiceCardHandler(w http.ResponseWriter, r *http.Request) error {
 		)
 	}
 
+	time.Sleep(time.Second * 3)
+
 	component := pricing.ServiceCard(&servicePricing)
 	return component.Render(r.Context(), w)
 }

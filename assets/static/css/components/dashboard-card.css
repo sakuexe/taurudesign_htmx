@@ -3,3 +3,8 @@ div:has(> .dashboard-card) {
   gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
 }
+
+form.dashboard-card > .dashboard-loader:not(.htmx-request) {
+  opacity: 0;
+  pointer-events: none;
+}
