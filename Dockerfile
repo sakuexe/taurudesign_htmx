@@ -9,6 +9,7 @@ COPY flake.nix flake.lock ./
 
 RUN mkdir -p bin
 RUN curl --output ./bin/jq https://github.com/jqlang/jq/releases/download/jq-1.8.0/jq-linux-amd64
+RUN chmod u+x ./bin/jq
 
 # Download dependencies
 RUN nix develop -c go mod download
