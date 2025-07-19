@@ -65,7 +65,7 @@ func ServiceCardHandler(w http.ResponseWriter, r *http.Request) error {
 		return httperrors.NewHttpError(
 			http.StatusBadRequest,
 			err.Error(),
-			fmt.Sprintf("could not parse the form"),
+			"could not parse the form",
 			services.ServiceCardError("Täytettyjä tietoja ei voitu parsia"),
 		)
 	}
