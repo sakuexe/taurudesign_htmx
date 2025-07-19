@@ -60,7 +60,15 @@ func ServiceCardHandler(w http.ResponseWriter, r *http.Request) error {
 		)
 	}
 
-	updatedService := parseServiceForm(r, &currentService)
+	updatedService, err := parseServiceForm(r, &currentService)
+	if err != nil {
+		return httperrors.NewHttpError(
+			http.StatusBadRequest,
+			err.Error(),
+			fmt.Sprintf("could not parse the form"),
+			services.ServiceCardError("Täytettyjä tietoja ei voitu parsia"),
+		)
+	}
 
 	err = business.Queries.UpdateService(ctx, database.UpdateServiceParams{
 		Name:           updatedService.Name,
@@ -86,8 +94,10 @@ func ServiceCardHandler(w http.ResponseWriter, r *http.Request) error {
 	return component.Render(r.Context(), w)
 }
 
-func parseServiceForm(r *http.Request, original *database.Service) *database.Service {
-	r.ParseForm()
+func parseServiceForm(r *http.Request, original *database.Service) (*database.Service, error) {
+	err := r.ParseForm(); if err != nil {
+		return nil, err
+	}
 	newService := database.Service{}
 
 	newName := r.PostFormValue("name")
@@ -131,5 +141,5 @@ func parseServiceForm(r *http.Request, original *database.Service) *database.Ser
 		newService.PriceCents = 0
 	}
 
-	return &newService
+	return &newService, nil
 }
