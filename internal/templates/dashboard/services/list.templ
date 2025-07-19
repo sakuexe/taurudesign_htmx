@@ -1,0 +1,92 @@
+package services
+
+import (
+	"fmt"
+	"github.com/sakuexe/taurudesign/db/generated"
+	"github.com/sakuexe/taurudesign/internal/business"
+	"github.com/sakuexe/taurudesign/internal/files"
+	"github.com/sakuexe/taurudesign/internal/templates"
+)
+
+templ pricingPageHeadContent() {
+	<link rel="stylesheet" href={ files.AppendVersion("/static/css/forms.css") }/>
+	<link rel="stylesheet" href={ files.AppendVersion("/static/css/components/dashboard-card.css") }/>
+}
+
+templ Index(layoutData *templates.LayoutData, prices *[]database.Service) {
+	@templates.Layout(layoutData, pricingPageHeadContent()) {
+		<section class="content">
+			<div class="wide">
+				for _, service := range *prices {
+					@ServiceCard(&service)
+				}
+			</div>
+		</section>
+	}
+}
+
+templ ServiceCard(service *database.Service) {
+	<form
+		hx-put={ fmt.Sprintf("/dashboard/services/%d", service.ServiceID) }
+		hx-trigger="change,submit"
+		hx-swap="outerHTML transition:true"
+		hx-indicator={ fmt.Sprintf("#service-%d > .dashboard-loader", service.ServiceID) }
+		id={ fmt.Sprintf("service-%d", service.ServiceID) }
+		class="dashboard-card relative"
+	>
+		<input type="text" name="honeypot" id="honeypot"/>
+		// service name
+		<label>
+			<input
+				type="text"
+				id="name"
+				name="name"
+				required
+				value={ service.Name }
+			/>
+			<span>Palvelunimike:</span>
+		</label>
+		// service hourly service
+		<label>
+			<input
+				type="number"
+				id="price"
+				name="price"
+        min="0"
+        step="0.01"
+				required
+				value={ fmt.Sprint(float64(service.PriceCents) / 100) }
+			/>
+			<span>Hinta:</span>
+		</label>
+		// service hourly (SALE) service
+		<label>
+			<input
+				type="number"
+				id="sale-price"
+				name="sale-price"
+        min="0"
+        step="0.01"
+				value={ fmt.Sprint(float64(service.SalePriceCents) / 100) }
+			/>
+			<span>Alennus Hinta:</span>
+		</label>
+		// last updated
+		<p class="opacity-75 px-4">Viimeksi päivitetty: { service.UpdatedAt.Time.Format(business.TimeFormat) }</p>
+		// loading indicator
+		<div
+			class="dashboard-loader absolute top-0 left-0 w-full h-full flex flex-col items-center
+      justify-center gap-2 scale-110 bg-primary-bg/75 z-10 motion-safe:transition-all"
+		>
+			<img src="/static/images/staff/jere_the_kauppi.webp" alt="lataus jere" width="125" height="150"/>
+			<p>Röin alla...</p>
+		</div>
+	</form>
+}
+
+templ ServiceCardError(errorMessage string) {
+	<div class="dashboard-card error">
+		<p>Virhe tallennettaessa:</p>
+		<p>{ errorMessage }</p>
+	</div>
+}

@@ -67,12 +67,12 @@ func main() {
 	dashboardRouter.HandleFunc("GET /logviewer", httperrors.ErrorHandler(dashboard.LogViewer))
 
 	// pricing dashboard routes
-	pricingRouter := http.NewServeMux()
-	pricingRouter.HandleFunc("GET /", httperrors.ErrorHandler(dashboard.PricingPageHandler))
-	pricingRouter.HandleFunc("POST /{service}", httperrors.ErrorHandler(dashboard.ServiceCardHandler))
+	servicesRouter := http.NewServeMux()
+	servicesRouter.HandleFunc("GET /", httperrors.ErrorHandler(dashboard.ServiceDashboardHandler))
+	servicesRouter.HandleFunc("PUT /{id}", httperrors.ErrorHandler(dashboard.ServiceCardHandler))
 
 	router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
-	router.Handle("/dashboard/pricing/", http.StripPrefix("/dashboard/pricing", middleware.Authenticate(pricingRouter)))
+	router.Handle("/dashboard/services/", http.StripPrefix("/dashboard/services", middleware.Authenticate(servicesRouter)))
 
 	// seo specific handlers
 	router.HandleFunc("GET /sitemap.xml", httperrors.ErrorHandler(handlers.SitemapHandler))

@@ -16,10 +16,14 @@ type ContactSubmission struct {
 	CreatedAt    sql.NullTime
 }
 
-type Price struct {
-	ServiceName    string
+type Service struct {
+	ServiceID      int64
+	Name           string
 	PriceCents     int64
 	SalePriceCents int64
+	HasDesign      bool
+	HasPrinting    bool
+	HasPostage     bool
 	UpdatedAt      sql.NullTime
 }
 

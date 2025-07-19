@@ -23,58 +23,19 @@ func CalculatorHandler(w http.ResponseWriter, r *http.Request) error {
 		return httperrors.NewHttpError(http.StatusUnprocessableEntity, err.Error(), "Arvoa ei voitu laskea", nil)
 	}
 
-	designPrice, err := business.Queries.GetPrice(r.Context(), string(business.ServiceTypeDesign))
-	if err != nil {
-		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "Hintaa ei saatu haettua", nil)
-	}
-	printingPrice, err := business.Queries.GetPrice(r.Context(), string(business.ServiceTypePrinting))
-	if err != nil {
-		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "Hintaa ei saatu haettua", nil)
-	}
-	modelingPrice, err := business.Queries.GetPrice(r.Context(), string(business.ServiceTypeModeling))
-	if err != nil {
-		return httperrors.NewHttpError(http.StatusInternalServerError, err.Error(), "Hintaa ei saatu haettua", nil)
-	}
+	ctx, cancel := business.GetDefaultContext()
+	defer cancel()
 
-	pageData := services.PricingCardsContent{
-		Design: services.CardContent{
-			Heading:         "Suunnittelu ja mallinnus",
-			Price:           business.PriceToEuros(designPrice.PriceCents, calculator.alvIncluded),
-			SalePrice:       business.PriceToEuros(designPrice.SalePriceCents, calculator.alvIncluded),
-			AdditionalPrice: 0,
-			Comparisons: []services.ComparisonItem{
-				{Name: "Suunnittelu ja mallinnus", IsIncluded: true},
-				{Name: "Tulostus", IsIncluded: false},
-				{Name: "Fyysinen toimitus", IsIncluded: false},
-			},
-		},
-
-		Printing: services.CardContent{
-			Heading:         "3D-tulostuspalvelu",
-			Price:           business.PriceToEuros(printingPrice.PriceCents, calculator.alvIncluded),
-			SalePrice:       business.PriceToEuros(printingPrice.SalePriceCents, calculator.alvIncluded),
-			AdditionalPrice: calculator.material.PriceToEuros(),
-			Comparisons: []services.ComparisonItem{
-				{Name: "Suunnittelu ja mallinnus", IsIncluded: false},
-				{Name: "Tulostus", IsIncluded: true},
-				{Name: "Fyysinen toimitus", IsIncluded: true},
-			},
-		},
-
-		Modeling: services.CardContent{
-			Heading:         "3D-mallinnus",
-			Price:           business.PriceToEuros(modelingPrice.PriceCents, calculator.alvIncluded),
-			SalePrice:       business.PriceToEuros(modelingPrice.SalePriceCents, calculator.alvIncluded),
-			AdditionalPrice: calculator.material.PriceToEuros(),
-			Comparisons: []services.ComparisonItem{
-				{Name: "Suunnittelu ja mallinnus", IsIncluded: true},
-				{Name: "Tulostus", IsIncluded: true},
-				{Name: "Fyysinen toimitus", IsIncluded: true},
-			},
-		},
+	serviceEntries, err := business.Queries.GetServices(ctx); if err != nil {
+		return httperrors.NewHttpError(
+			http.StatusServiceUnavailable,
+			err.Error(),
+			"could not fetch services from the database",
+			nil,
+		)
 	}
 
-	component := services.PricingCards(&pageData)
+	component := services.PricingCards(&serviceEntries, calculator.material.PriceToEuros(), calculator.alvIncluded)
 	return component.Render(r.Context(), w)
 }
 

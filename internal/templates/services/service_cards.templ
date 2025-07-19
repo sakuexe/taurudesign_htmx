@@ -1,28 +1,10 @@
 package services
 
-import "fmt"
-import "math"
-import "github.com/sakuexe/taurudesign/internal/business"
-
-type CardContent struct {
-	Heading         string
-	Price           float64
-	SalePrice       float64
-	AdditionalPrice float64
-	Comparisons     []ComparisonItem
-}
-
-// use a custom type because maps are ordered randomly
-type ComparisonItem struct {
-	Name       string
-	IsIncluded bool
-}
-
-type PricingCardsContent struct {
-	Design   CardContent
-	Printing CardContent
-	Modeling CardContent
-}
+import (
+	"fmt"
+	"github.com/sakuexe/taurudesign/db/generated"
+	"github.com/sakuexe/taurudesign/internal/business"
+)
 
 templ serviceCards() {
 	<div class="content">
@@ -60,77 +42,113 @@ templ serviceCards() {
 				</div>
 			</div>
 			<hr/>
-			@PricingCards(&PricingCardsContent{})
+			@PricingCards(&[]database.Service{}, 0, true)
 		</form>
 	</div>
 }
 
-templ PricingCards(content *PricingCardsContent) {
+templ PricingCards(content *[]database.Service, additionalPrice float64, alvIncluded bool) {
 	<div class="card-container">
-		@priceCard(content.Design)
-		@priceCard(content.Printing)
-		@priceCard(content.Modeling)
+		for _, card := range *content {
+			@priceCard(&card, additionalPrice, alvIncluded)
+		}
 	</div>
 }
 
-templ priceCard(content CardContent) {
+templ priceCard(service *database.Service, additionalPrice float64, alvIncluded bool) {
 	<div class="card">
 		<div class="card-header">
-			<h3>{ content.Heading }</h3>
+			<h3>{ service.Name }</h3>
 		</div>
 		// price section
 		<div class="border-b-2 border-inherit">
 			<p class="price">
-				if content.SalePrice > 0 {
-					<span class="text-4xl font-bold">{ fmt.Sprint(content.SalePrice) }</span>
+				if service.SalePriceCents > 0 {
+					<span class="text-4xl font-bold">
+						{ fmt.Sprintf(
+              "%.2f",
+              business.PriceToEuros(service.SalePriceCents, alvIncluded),
+            ) }
+					</span>
 					<span>&euro;/h</span>
 					<span class="original-price line-through text-primary/50">
-						{ fmt.Sprint(content.Price) } &euro;
+						{ fmt.Sprintf(
+              "%.2f",   
+              business.PriceToEuros(service.PriceCents, alvIncluded),
+            ) }
+						&euro;
 					</span>
 				} else {
-					<span class="text-4xl font-bold">{ fmt.Sprint(content.Price) }</span>
+					<span class="text-4xl font-bold">
+						{ fmt.Sprintf(
+              "%.2f",   
+              business.PriceToEuros(service.PriceCents, alvIncluded),
+            ) }
+					</span>
 					<span>&euro;/h</span>
 				}
 			</p>
-			if content.AdditionalPrice > 0 {
+			if additionalPrice > 0 {
 				<p>
 					&plus; 
-					<span class="font-bold text-xl">{ fmt.Sprint(content.AdditionalPrice) }</span>
+					<span class="font-bold text-xl">{ fmt.Sprint(additionalPrice) }</span>
 					&euro;/m
 				</p>
 			}
 		</div>
 		// body (the comparisons of what is included)
 		<div class="card-body">
-			@comparisonList(&content.Comparisons)
+			@comparisonList(service)
 		</div>
 		// sale percentage
-		if content.SalePrice > 0 {
+		if service.SalePriceCents > 0 {
 			<div class="card-extra-info">
 				<p class="sale-percentage">
 					// calculate the percentage that the price has changed because of a sale or something
-					{ fmt.Sprint(math.Round(content.SalePrice / content.Price * 100) - 100) } &percnt;
+					{ fmt.Sprintf("%.0f", float64(service.SalePriceCents - service.PriceCents) / float64(service.PriceCents) * 100) } &percnt;
 				</p>
 			</div>
 		}
 	</div>
 }
 
-templ comparisonList(content *[]ComparisonItem) {
+templ comparisonList(service *database.Service) {
 	<ul class="property-list">
-		for _, comparison := range *content {
-			<li>
-				if comparison.IsIncluded {
-					<svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-						<path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
-					</svg>
-				} else {
-					<svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-						<path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
-					</svg>
-				}
-				{ comparison.Name }
-			</li>
-		}
+		<li>
+			if service.HasDesign {
+				<svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+					<path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
+				</svg>
+			} else {
+				<svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+					<path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
+				</svg>
+			}
+			Suunnittelu ja mallinnus
+		</li>
+		<li>
+			if service.HasPrinting {
+				<svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+					<path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
+				</svg>
+			} else {
+				<svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+					<path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
+				</svg>
+			}
+			3D-tulostuspalvelu
+		</li>
+		<li>
+			if service.HasPostage {
+				<svg class="included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+					<path d="M0 11l2-2 5 5L18 3l2 2L7 18z"></path>
+				</svg>
+			} else {
+				<svg class="not-included" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+					<path d="M10 8.586L2.929 1.515 1.515 2.929 8.586 10l-7.071 7.071 1.414 1.414L10 11.414l7.071 7.071 1.414-1.414L11.414 10l7.071-7.071-1.414-1.414L10 8.586z"></path>
+				</svg>
+			}
+			Postitoimitus
+		</li>
 	</ul>
 }

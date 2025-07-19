@@ -203,49 +203,58 @@ func seedUsers(queries *database.Queries) {
 	slog.Info(fmt.Sprintf("Crated %d Users into the database", len(users)))
 }
 
-func seedPrices(queries *database.Queries) {
+func seedServices(queries *database.Queries) {
 	ctx := context.Background()
-	prices, err := queries.GetPrices(ctx)
+	services, err := queries.GetServices(ctx)
 	if err != nil {
 		slog.Error("Error while fetching prices from database", "error", err.Error())
 		return
 	}
-	if len(prices) != 0 {
-		slog.Info("Prices already found in database, stopped seeding", "prices", len(prices))
+	if len(services) != 0 {
+		slog.Info("Services already found in database, stopped seeding", "prices", len(services))
 		return
 	}
 
-	err = queries.AddPrice(ctx, database.AddPriceParams{
-		ServiceName: "Design",
+	err = queries.AddService(ctx, database.AddServiceParams{
+		Name: "Suunnittelu ja mallinnus",
 		PriceCents: 1699,
+		HasDesign: true,
+		HasPrinting: false,
+		HasPostage: false,
 	})
 	if err != nil {
-		slog.Error("Could not create price into database", "service", "Design")
+		slog.Error("Could not create service into database", "name", "Design")
 	}
 
-	err = queries.AddPrice(ctx, database.AddPriceParams{
-		ServiceName: "Printing",
+	err = queries.AddService(ctx, database.AddServiceParams{
+		Name: "3D-tulostuspalvelu",
 		PriceCents: 2599,
+		HasDesign: false,
+		HasPrinting: true,
+		HasPostage: true,
 	})
 	if err != nil {
-		slog.Error("Could not create price into database", "service", "Printing")
+		slog.Error("Could not create service into database", "name", "Printing")
 	}
 
-	err = queries.AddPrice(ctx, database.AddPriceParams{
-		ServiceName: "Modeling",
+	err = queries.AddService(ctx, database.AddServiceParams{
+		Name: "3D-mallinnus",
 		PriceCents: 3999,
+		HasDesign: true,
+		HasPrinting: true,
+		HasPostage: true,
 	})
 	if err != nil {
-		slog.Error("Could not create price into database", "service", "Modeling")
+		slog.Error("Could not create service into database", "name", "Modeling")
 		return
 	}
 
-	prices, err = queries.GetPrices(ctx)
+	services, err = queries.GetServices(ctx)
 	if err != nil {
-		slog.Error("could not fetch prices from database after creating them", "error", err.Error())
+		slog.Error("could not fetch services from database after creating them", "error", err.Error())
 	}
 
-	slog.Info(fmt.Sprintf("Crated %d Prices into the database", len(prices)))
+	slog.Info(fmt.Sprintf("Crated %d services into the database", len(services)))
 }
 
 func main() {
@@ -260,5 +269,5 @@ func main() {
 	// seedWorks(queries)
 	// seedWorkImages(queries)
 	seedUsers(queries)
-	seedPrices(queries)
+	seedServices(queries)
 }
