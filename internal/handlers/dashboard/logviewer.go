@@ -8,62 +8,62 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"time"
 
 	"github.com/sakuexe/taurudesign/internal/business"
 	"github.com/sakuexe/taurudesign/internal/templates/dashboard"
 )
 
-type LogLevel string
-
-const (
-	LogDebug LogLevel = "DEBUG"
-	LogInfo  LogLevel = "INFO"
-	LogWarn  LogLevel = "WARN"
-	LogError LogLevel = "ERROR"
-)
-
-type LogFilters struct {
-	Level      LogLevel
-	NoRequests bool
-	RawQuery   string
-}
 
 func LogViewer(w http.ResponseWriter, r *http.Request) error {
 	entries := dashboard.LogEntries{}
 
 	err := r.ParseForm()
 	if err != nil {
-		entries.ErrorMessage = err.Error()
-		component := dashboard.LogViewer(entries)
+		component := dashboard.LogViewerError(err.Error())
 		return component.Render(r.Context(), w)
 	}
 
-	filters := LogFilters{
-		Level:    LogLevel(r.FormValue("level")),
+	currentBlock := 0
+	blockQuery := r.URL.Query().Get("block")
+	if blockQuery != ""  {
+		currentBlock, err = strconv.Atoi(blockQuery)
+		if err != nil {
+			component := dashboard.LogViewerError(err.Error())
+			return component.Render(r.Context(), w)
+		}
+	}
+
+	filters := dashboard.LogFilters{
+		Level:      dashboard.LogLevel(r.FormValue("level")),
 		NoRequests: r.FormValue("no-requests") != "",
-		RawQuery: r.FormValue("query"),
+		RawQuery:   r.FormValue("query"),
+		NthBlock:   currentBlock,
 	}
 
 	if filters.Level == "" {
-		filters.Level = LogInfo
+		filters.Level = dashboard.LogInfo
 	}
 
 	logs, err := readLogs(&filters)
 	if err != nil {
-		entries.ErrorMessage = err.Error()
-		component := dashboard.LogViewer(entries)
+		component := dashboard.LogViewerError(err.Error())
 		return component.Render(r.Context(), w)
+	}
+	if len(logs) == 0 {
+		return nil
 	}
 
 	entries.Logs = logs
+	entries.FiltersUsed = &filters
 	component := dashboard.LogViewer(entries)
 	return component.Render(r.Context(), w)
 }
 
 // reads the logs from the ./logs directory.
 // uses JQ to do this, since it is good and fast
-func readLogs(filters *LogFilters) ([]map[string]any, error) {
+func readLogs(filters *dashboard.LogFilters) ([]map[string]any, error) {
 	files, err := filepath.Glob("logs/*.json")
 	if err != nil {
 		return nil, fmt.Errorf("[%s] could not get glob of files: %s", err.Error(), "logs/*.json")
@@ -72,6 +72,7 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 	// create the query, one filter at a time
 	query := "sort_by(.time) | reverse"
 	query += fmt.Sprintf(" | map(select(.level == \"%s\"))", filters.Level)
+
 	// in the future if we need more freedom, we can make this base query more open
 	if filters.RawQuery != "" {
 		query += fmt.Sprintf(" | map(select(%s))", filters.RawQuery)
@@ -80,6 +81,10 @@ func readLogs(filters *LogFilters) ([]map[string]any, error) {
 	if filters.NoRequests {
 		query += " | map(select(.msg | sub(\"^[^a-zA-Z]*\"; \"\") | startswith(\"Request\") | not))"
 	}
+
+	// limit the results, so that not all are fetched at once
+	blockSize := 20 // how many logs fetched at once
+	query += fmt.Sprintf(" | .[%d:%d]", filters.NthBlock * blockSize, filters.NthBlock + 1 * blockSize)
 
 	// in prod, use the jq binary found in root
 	command := "/jq"

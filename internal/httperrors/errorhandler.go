@@ -74,9 +74,10 @@ func ErrorHandler(h func(w http.ResponseWriter, r *http.Request) error) http.Han
 			slog.Error("error from handler", "err", err.Error(), "status", httpErr.StatusCode, "path", r.URL.Path)
 		}
 
-		// handle 404 pages
+		// handle expected 404 pages
 		if httpErr.Component == nil && httpErr.StatusCode == http.StatusNotFound {
 			httpErr.Component = errorpages.NotFound(httpErr.FriendlyMessage)
+			return
 		}
 
 		if httpErr.Component == nil {

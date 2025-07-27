@@ -62,10 +62,9 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) error {
 	passwordMatchError := bcrypt.CompareHashAndPassword([]byte(currentUser.Password), []byte(formData.Password))
 	if passwordMatchError != nil {
 		slog.Warn(
-			"Passwords do not match",
+			"Given passwords does not match with stored one",
 			"error", passwordMatchError.Error(),
-			"username", formData.Username,
-			"password", formData.Password)
+			"username", formData.Username)
 		formData.Errors = append(formData.Errors, "Username/password is invalid")
 		component := login.LoginForm(&formData)
 		return httperrors.NewHttpError(http.StatusUnauthorized, "", "", component)

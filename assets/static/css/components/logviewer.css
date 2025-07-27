@@ -54,8 +54,8 @@
 #log-results > div {
   display: grid;
   gap: 0.5rem;
-  max-height: 512px;
-  overflow-y: scroll;
+  /* max-height: 512px; */
+  /* overflow-y: scroll; */
 }
 
 /* log preview */

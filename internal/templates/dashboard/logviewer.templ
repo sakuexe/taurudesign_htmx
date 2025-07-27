@@ -6,6 +6,23 @@ import "strings"
 type LogEntries struct {
 	Logs         []map[string]any
 	ErrorMessage string
+	FiltersUsed  *LogFilters
+}
+
+type LogLevel string
+
+const (
+	LogDebug LogLevel = "DEBUG"
+	LogInfo  LogLevel = "INFO"
+	LogWarn  LogLevel = "WARN"
+	LogError LogLevel = "ERROR"
+)
+
+type LogFilters struct {
+	Level      LogLevel
+	NoRequests bool
+	RawQuery   string
+	NthBlock   int
 }
 
 templ logs() {
@@ -15,8 +32,8 @@ templ logs() {
 			<form
 				hx-get="/dashboard/logviewer"
 				hx-trigger="load,change,submit"
-				hx-target="#log-results"
-				hx-swap="outerHTML"
+				hx-target="#log-results .log-container"
+				hx-swap="innerHTML"
 			>
 				<div class="form-group">
 					<label for="level" class="grid gap-2">Taso</label>
@@ -48,9 +65,10 @@ templ logs() {
 						placeholder={ "has(\"status\") and .status != 200" }
 					/>
 				</div>
-				// loading skeleton
+				// TODO: add loading skeleton
 				<div id="log-results">
-					Loading
+					<p>Lokikirjoja löytyi</p>
+					<div class="log-container">Ladataan...</div>
 				</div>
 			</form>
 		</div>
@@ -61,38 +79,44 @@ func getLogPreview(log map[string]any) string {
 	return fmt.Sprintf("%v - %v", log["time"], log["msg"])
 }
 
-templ LogViewer(entries LogEntries) {
-	<div id="log-results">
-		<p>{ fmt.Sprint(len(entries.Logs)) } lokia löytyi</p>
-		<div>
-			if entries.ErrorMessage != "" {
-				<div class="error">
-					<p>Could not fetch logs:</p>
-					<p><strong>Error:</strong></p>
-					for _, line := range strings.Split(entries.ErrorMessage, "\n") {
-						<p>{ line }</p>
-					}
-				</div>
-			} else {
-				for _, log := range entries.Logs {
-					<details class="log-entry">
-						<summary>
-							<span
-								class={ fmt.Sprintf("level %s", log["level"]) }
-							>
-								[{ fmt.Sprint(log["level"]) }]
-							</span>
-							{ getLogPreview(log) }
-						</summary>
-						for key, value := range log {
-							<div class="px-4 py-2 border-b-2 border-primary-fg">
-								<p class="italic opacity-75">{ key }</p>
-								<p>{ fmt.Sprint(value) }</p>
-							</div>
-						}
-					</details>
-				}
-			}
-		</div>
+templ LogViewerError(errorMessage string) {
+	<div class="error">
+		<p>Could not fetch logs:</p>
+		<p><strong>Error:</strong></p>
+		for _, line := range strings.Split(errorMessage, "\n") {
+			<p>{ line }</p>
+		}
 	</div>
+}
+
+templ LogViewer(entries LogEntries) {
+	for _, log := range entries.Logs {
+		<details class="log-entry">
+			<summary>
+				<span
+					class={ fmt.Sprintf("level %s", log["level"]) }
+				>
+					[{ fmt.Sprint(log["level"]) }]
+				</span>
+				{ getLogPreview(log) }
+			</summary>
+			for key, value := range log {
+				<div class="px-4 py-2 border-b-2 border-primary-fg">
+					<p class="italic opacity-75">{ key }</p>
+					<p>{ fmt.Sprint(value) }</p>
+				</div>
+			}
+		</details>
+	}
+	<div
+		hx-get={ fmt.Sprintf(
+        "/dashboard/logviewer?block=%d&level=%v&query=%s&no-requests=%v", 
+        entries.FiltersUsed.NthBlock + 1,
+        entries.FiltersUsed.Level,
+        entries.FiltersUsed.RawQuery,
+        entries.FiltersUsed.NoRequests) }
+		hx-trigger="revealed"
+		hx-target="#log-results .log-container"
+		hx-swap="beforeend"
+	></div>
 }
