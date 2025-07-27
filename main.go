@@ -115,6 +115,11 @@ func main() {
 		"port", port,
 		"time", business.ConvertToFinnishTime(time.Now()))
 
+	_, isDevMode := os.LookupEnv("DEVELOPMENT")
+	if isDevMode {
+		slog.Info("Development mode in use")
+	}
+
 	// handle the server and its errors
 	go func() {
 		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {

@@ -1,0 +1,27 @@
+services:
+  taurudesign:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ./website --port 8080
+    env_file:
+      - .env.local # email credentials
+    environment:
+        SECRET_TOKEN: "makapaka"
+        ALLOWED_ORIGINS: "http://localhost:8080 https://localhost:8080"
+        # DEVELOPMENT: true
+    volumes:
+      - type: bind
+        source: ./logs
+        target: /root/logs
+        read_only: false
+      - type: bind
+        source: ./db
+        target: /root/db
+        read_only: false
+      - type: bind
+        source: ./static
+        target: /root/static
+        read_only: true
+    ports:
+      - "8080:8080"
