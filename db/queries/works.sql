@@ -5,11 +5,29 @@ SELECT * FROM work;
 SELECT count(*) FROM work;
 
 -- name: GetWork :one
-SELECT * FROM work
-WHERE work_id = ? LIMIT 1;
+SELECT
+  w.work_id,
+  w.name,
+  w.description,
+  w.material_id,
+  w.size,
+  w.price,
+  w.model_url,
+  w.model_color,
+  w.created_at,
+  w.updated_at,
+  m.material_id   AS material_material_id,
+  m.name          AS material_name,
+  m.price_cents          AS material_price_cents,
+  m.description   AS material_description
+FROM work AS w
+JOIN material AS m
+  ON m.material_id = w.material_id
+WHERE w.work_id = ?
+LIMIT 1;
 
 -- name: AddWork :exec
-INSERT INTO work(name, description, material, size, price, model_url, model_color) 
+INSERT INTO work(name, description, material_id, size, price, model_url, model_color) 
 VALUES (?, ?, ?, ?, ?, ?, ?);
 
 -- name: AddWorkImage :exec

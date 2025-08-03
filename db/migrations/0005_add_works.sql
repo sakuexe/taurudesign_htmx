@@ -2,15 +2,16 @@
 -- +goose StatementBegin
 CREATE TABLE work (
   work_id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name VARCHAR(255) NOT NULL,
+  name TEXT NOT NULL,
   description TEXT NOT NULL,
-  material VARCHAR(255) NOT NULL,
-  size VARCHAR(255),
-  price float,
-  model_url VARCHAR(512),
-  model_color VARCHAR(255),
+  material_id INTEGER NOT NULL,
+  size TEXT,
+  price REAL,
+  model_url TEXT,
+  model_color TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (material_id) REFERENCES material(material_id)
 );
 
 -- Trigger to update `updatedAt` on row updates
@@ -23,10 +24,12 @@ BEGIN
 END;
 
 CREATE TABLE work_image (
-  work_image_Id INTEGER PRIMARY KEY AUTOINCREMENT,
+  work_image_id INTEGER PRIMARY KEY AUTOINCREMENT,
   work_id INTEGER NOT NULL,
-  image_url VARCHAR NOT NULL,
-  FOREIGN KEY (work_id) REFERENCES work(work_id) ON DELETE CASCADE
+  image_url TEXT NOT NULL,
+  FOREIGN KEY (work_id) REFERENCES work(work_id) 
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
 );
 -- +goose StatementEnd
 

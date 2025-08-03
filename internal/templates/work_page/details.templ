@@ -4,10 +4,10 @@ import "fmt"
 import "github.com/sakuexe/taurudesign/internal/templates/components"
 
 func getModelColorOrDefault(work *PriorWork) string {
-  if (work.ModelColor != "") {
-    return work.ModelColor
-  }
-  return "#ff8822"
+	if work.ModelColor != "" {
+		return work.ModelColor
+	}
+	return "#ff8822"
 }
 
 templ Details(work *PriorWork) {
@@ -21,8 +21,8 @@ templ Details(work *PriorWork) {
 					data-model-color={ getModelColorOrDefault(work) }
 					data-model-url={ work.ModelUrl }
 				>
-          <div class="threejs-notification"></div>
-        </div>
+					<div class="threejs-notification"></div>
+				</div>
 			} else if len(work.ImageUrls) > 0 {
 				<div class="w-full grow min-h-64 border-2 border-primary-fg overflow-clip">
 					<img
@@ -61,7 +61,11 @@ templ Details(work *PriorWork) {
 			<div class="grid grid-cols-1 grid-rows-2 gap-2 text-center sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
 				<div class="border-2 border-primary-fg p-4">
 					<p>Materiaali</p>
-					<h3 class="font-bold text-xl">{ work.Material }</h3>
+					<h3
+						class="font-bold text-xl w-fit mx-auto"
+						data-tooltip={ work.Material.Description.String }
+            tabindex="0"
+					>{ work.Material.Name }</h3>
 				</div>
 				<div class="border-2 border-primary-fg p-4">
 					<p>Koko</p>

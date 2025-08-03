@@ -1,12 +1,13 @@
 package workpage
 
 import "github.com/sakuexe/taurudesign/internal/templates"
+import "github.com/sakuexe/taurudesign/db/generated"
 
 type PriorWork struct {
 	Id          int
 	Name        string
 	Description string
-	Material    string
+	Material    database.Material
 	Size        string
 	Price       float64
 	ModelUrl    string
@@ -21,6 +22,7 @@ type WorkPageData struct {
 
 templ workPageHeadContent() {
 	<link href="/static/css/forms.css" rel="stylesheet"/>
+	<link href="/static/css/workpage.css" rel="stylesheet"/>
 	<link href="/static/css/threejs.css" rel="stylesheet"/>
 	<script type="importmap">
     {

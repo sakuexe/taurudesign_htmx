@@ -12,6 +12,61 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+func seedMaterials(queries *database.Queries) {
+	ctx := context.Background()
+
+	materials, err := queries.GetMaterials(ctx)
+	if err != nil {
+		slog.Error("could not get works from database", "error", err.Error())
+	}
+	if len(materials) != 0 {
+		slog.Info("Materials found in database, stopped seeding works", "works", len(materials))
+		return
+	}
+
+	err = queries.AddMaterial(ctx, database.AddMaterialParams{
+		Name: "PLA-muovi",
+		PriceCents: 49,
+		Description: sql.NullString{
+			String: "Helppokäyttöinen, jäykkä ja biohajoava muovi. Tulostuu matalassa lämpötilassa ja vääntyy vähän, mutta kestää heikosti kuumuutta (~55–60 °C) ja iskuja.",
+			Valid: true,
+		},
+	})
+
+	err = queries.AddMaterial(ctx, database.AddMaterialParams{
+		Name: "PETG-muovi",
+		PriceCents: 109,
+		Description: sql.NullString{
+			String: "Kestävä, joustava ja kosteutta hyvin sietävä muovi; yhdistää PLA:n helppokäytön ja ABS:n lujuuden, kestää paremmin kuumuutta (~70–80 °C) ja iskuja.",
+			Valid: true,
+		},
+	})
+
+	err = queries.AddMaterial(ctx, database.AddMaterialParams{
+		Name: "ABS-muovi",
+		PriceCents: 129,
+		Description: sql.NullString{
+			String: "Lujuudeltaan erinomainen ja kuumuutta (jopa ~100 °C) hyvin kestävä muovi; ihanteellinen kestävien ja teknisten osien valmistukseen.",
+			Valid: true,
+		},
+	})
+	
+	err = queries.AddMaterial(ctx, database.AddMaterialParams{
+		Name: "TPU-muovi",
+		PriceCents: 149,
+		Description: sql.NullString{
+			String: "Erittäin joustava ja kulutusta kestävä materiaali; sopii iskunkestäviin, taipuisiin ja pitävän pinnan omaaviin osiin. Lämmönkesto noin ~60-80 °C",
+			Valid: true,
+		},
+	})
+
+	materials, err = queries.GetMaterials(ctx)
+	if err != nil {
+		slog.Error("could not fetch Materials from database after creating them", "error", err)
+	}
+	slog.Info(fmt.Sprintf("Crated %d Materials into the database", len(materials)))
+}
+
 func seedWorks(queries *database.Queries) {
 	ctx := context.Background()
 
@@ -30,7 +85,7 @@ func seedWorks(queries *database.Queries) {
         elit. Dolorem sed quod officiis tempore a praesentium sequi.
         Voluptatem eum qui similique neque. Repudiandae libero eaque
         doloremque nulla at corporis quos maiores?`,
-		Material:   "PBT-muovi",
+		MaterialID: 1,
 		Size:       sql.NullString{String: "20cm, 15cm, 20cm", Valid: true},
 		Price:      sql.NullFloat64{Float64: 29.99, Valid: true},
 		ModelUrl:   sql.NullString{String: "/static/models/planetary_gear.stl", Valid: true},
@@ -46,7 +101,7 @@ func seedWorks(queries *database.Queries) {
         elit. Dolorem sed quod officiis tempore a praesentium sequi.
         Voluptatem eum qui similique neque. Repudiandae libero eaque
         doloremque nulla at corporis quos maiores?`,
-		Material: "ABS-muovi",
+		MaterialID: 2,
 		Size:     sql.NullString{String: "20cm, 15cm, 20cm", Valid: true},
 		Price:    sql.NullFloat64{Float64: 42.99, Valid: true},
 	})
@@ -60,7 +115,7 @@ func seedWorks(queries *database.Queries) {
         elit. Dolorem sed quod officiis tempore a praesentium sequi.
         Voluptatem eum qui similique neque. Repudiandae libero eaque
         doloremque nulla at corporis quos maiores?`,
-		Material: "PVC-muovi",
+		MaterialID: 3,
 		Size:     sql.NullString{String: "10cm, 15cm, 10cm", Valid: true},
 		Price:    sql.NullFloat64{Float64: 28.99, Valid: true},
 		ModelUrl: sql.NullString{String: "/static/models/planetary_spinner.stl", Valid: true},
@@ -76,7 +131,7 @@ func seedWorks(queries *database.Queries) {
         elit. Dolorem sed quod officiis tempore a praesentium sequi.
         Voluptatem eum qui similique neque. Repudiandae libero eaque
         doloremque nulla at corporis quos maiores?`,
-		Material: "PBT-muovi",
+		MaterialID: 1,
 		Size:     sql.NullString{String: "5cm, 5cm, 5cm", Valid: true},
 		Price:    sql.NullFloat64{Float64: 18.99, Valid: true},
 	})
@@ -90,7 +145,7 @@ func seedWorks(queries *database.Queries) {
         elit. Dolorem sed quod officiis tempore a praesentium sequi.
         Voluptatem eum qui similique neque. Repudiandae libero eaque
         doloremque nulla at corporis quos maiores?`,
-		Material: "ABS-muovi",
+		MaterialID: 3,
 		Size:     sql.NullString{String: "20cm, 15cm, 20cm", Valid: true},
 		Price:    sql.NullFloat64{Float64: 52.99, Valid: true},
 		ModelUrl: sql.NullString{String: "/static/models/pawl.stl", Valid: true},
@@ -266,8 +321,9 @@ func main() {
 
 	queries := database.New(db)
 
-	// seedWorks(queries)
-	// seedWorkImages(queries)
+	seedMaterials(queries)
+	seedWorks(queries)
+	seedWorkImages(queries)
 	seedUsers(queries)
 	seedServices(queries)
 }

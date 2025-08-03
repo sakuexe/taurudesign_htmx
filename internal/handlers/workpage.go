@@ -63,12 +63,16 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) error {
 		Id:          int(priorWork.WorkID),
 		Name:        priorWork.Name,
 		Description: priorWork.Description,
-		Material:    priorWork.Material,
-		Size:        priorWork.Size.String,
-		Price:       priorWork.Price.Float64,
-		ModelUrl:    priorWork.ModelUrl.String,
-		ModelColor:  priorWork.ModelColor.String,
-		ImageUrls:   workImages,
+		Material: database.Material{
+			Name:        priorWork.MaterialName,
+			PriceCents:  priorWork.MaterialPriceCents,
+			Description: priorWork.MaterialDescription,
+		},
+		Size:       priorWork.Size.String,
+		Price:      priorWork.Price.Float64,
+		ModelUrl:   priorWork.ModelUrl.String,
+		ModelColor: priorWork.ModelColor.String,
+		ImageUrls:  workImages,
 	}
 
 	err = security.SetCsrfToken(&w)
@@ -82,7 +86,7 @@ func WorkPageHandler(w http.ResponseWriter, r *http.Request) error {
 		Keywords: []string{
 			"Taurudesign",
 			priorWork.Name,
-			priorWork.Material,
+			priorWork.MaterialName,
 			"3D-tulostus",
 			"Töitämme",
 		},

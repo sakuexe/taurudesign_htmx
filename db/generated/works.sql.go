@@ -11,14 +11,14 @@ import (
 )
 
 const addWork = `-- name: AddWork :exec
-INSERT INTO work(name, description, material, size, price, model_url, model_color) 
+INSERT INTO work(name, description, material_id, size, price, model_url, model_color) 
 VALUES (?, ?, ?, ?, ?, ?, ?)
 `
 
 type AddWorkParams struct {
 	Name        string
 	Description string
-	Material    string
+	MaterialID  int64
 	Size        sql.NullString
 	Price       sql.NullFloat64
 	ModelUrl    sql.NullString
@@ -29,7 +29,7 @@ func (q *Queries) AddWork(ctx context.Context, arg AddWorkParams) error {
 	_, err := q.db.ExecContext(ctx, addWork,
 		arg.Name,
 		arg.Description,
-		arg.Material,
+		arg.MaterialID,
 		arg.Size,
 		arg.Price,
 		arg.ModelUrl,
@@ -146,24 +146,63 @@ func (q *Queries) GetAllWorkImages(ctx context.Context) ([]string, error) {
 }
 
 const getWork = `-- name: GetWork :one
-SELECT work_id, name, description, material, size, price, model_url, model_color, created_at, updated_at FROM work
-WHERE work_id = ? LIMIT 1
+SELECT
+  w.work_id,
+  w.name,
+  w.description,
+  w.material_id,
+  w.size,
+  w.price,
+  w.model_url,
+  w.model_color,
+  w.created_at,
+  w.updated_at,
+  m.material_id   AS material_material_id,
+  m.name          AS material_name,
+  m.price_cents          AS material_price_cents,
+  m.description   AS material_description
+FROM work AS w
+JOIN material AS m
+  ON m.material_id = w.material_id
+WHERE w.work_id = ?
+LIMIT 1
 `
 
-func (q *Queries) GetWork(ctx context.Context, workID int64) (Work, error) {
+type GetWorkRow struct {
+	WorkID              int64
+	Name                string
+	Description         string
+	MaterialID          int64
+	Size                sql.NullString
+	Price               sql.NullFloat64
+	ModelUrl            sql.NullString
+	ModelColor          sql.NullString
+	CreatedAt           sql.NullTime
+	UpdatedAt           sql.NullTime
+	MaterialMaterialID  int64
+	MaterialName        string
+	MaterialPriceCents  int64
+	MaterialDescription sql.NullString
+}
+
+func (q *Queries) GetWork(ctx context.Context, workID int64) (GetWorkRow, error) {
 	row := q.db.QueryRowContext(ctx, getWork, workID)
-	var i Work
+	var i GetWorkRow
 	err := row.Scan(
 		&i.WorkID,
 		&i.Name,
 		&i.Description,
-		&i.Material,
+		&i.MaterialID,
 		&i.Size,
 		&i.Price,
 		&i.ModelUrl,
 		&i.ModelColor,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.MaterialMaterialID,
+		&i.MaterialName,
+		&i.MaterialPriceCents,
+		&i.MaterialDescription,
 	)
 	return i, err
 }
@@ -244,7 +283,7 @@ func (q *Queries) GetWorkThumbnails(ctx context.Context, limit int64) ([]GetWork
 }
 
 const getWorks = `-- name: GetWorks :many
-SELECT work_id, name, description, material, size, price, model_url, model_color, created_at, updated_at FROM work
+SELECT work_id, name, description, material_id, size, price, model_url, model_color, created_at, updated_at FROM work
 `
 
 func (q *Queries) GetWorks(ctx context.Context) ([]Work, error) {
@@ -260,7 +299,7 @@ func (q *Queries) GetWorks(ctx context.Context) ([]Work, error) {
 			&i.WorkID,
 			&i.Name,
 			&i.Description,
-			&i.Material,
+			&i.MaterialID,
 			&i.Size,
 			&i.Price,
 			&i.ModelUrl,

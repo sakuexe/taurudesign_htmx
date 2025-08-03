@@ -16,6 +16,15 @@ type ContactSubmission struct {
 	CreatedAt    sql.NullTime
 }
 
+type Material struct {
+	MaterialID  int64
+	Name        string
+	PriceCents  int64
+	Description sql.NullString
+	CreatedAt   sql.NullTime
+	UpdatedAt   sql.NullTime
+}
+
 type Service struct {
 	ServiceID      int64
 	Name           string
@@ -40,7 +49,7 @@ type Work struct {
 	WorkID      int64
 	Name        string
 	Description string
-	Material    string
+	MaterialID  int64
 	Size        sql.NullString
 	Price       sql.NullFloat64
 	ModelUrl    sql.NullString
