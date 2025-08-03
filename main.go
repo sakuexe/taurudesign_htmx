@@ -71,8 +71,14 @@ func main() {
 	servicesRouter.HandleFunc("GET /", httperrors.ErrorHandler(dashboard.ServiceDashboardHandler))
 	servicesRouter.HandleFunc("PUT /{id}", httperrors.ErrorHandler(dashboard.ServiceCardHandler))
 
+	// prior works dashboard routes
+	priorWorksRouter := http.NewServeMux()
+	priorWorksRouter.HandleFunc("GET /", httperrors.ErrorHandler(dashboard.PriorWorksDashboardHandler))
+	priorWorksRouter.HandleFunc("PUT /{id}", httperrors.ErrorHandler(dashboard.ServiceCardHandler))
+
 	router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
 	router.Handle("/dashboard/services/", http.StripPrefix("/dashboard/services", middleware.Authenticate(servicesRouter)))
+	router.Handle("/dashboard/works/", http.StripPrefix("/dashboard/works", middleware.Authenticate(priorWorksRouter)))
 
 	// seo specific handlers
 	router.HandleFunc("GET /sitemap.xml", httperrors.ErrorHandler(handlers.SitemapHandler))

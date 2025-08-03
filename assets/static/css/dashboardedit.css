@@ -1,0 +1,12 @@
+section.breadcrumb {
+  margin-bottom: 2rem;
+}
+
+.breadcrumb > ol {
+  display: flex;
+}
+
+.breadcrumb > ol > li:not(:last-child)::after {
+  content: ">";
+  margin-inline: 0.5rem;
+}

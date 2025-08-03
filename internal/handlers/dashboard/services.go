@@ -26,7 +26,7 @@ func ServiceDashboardHandler(w http.ResponseWriter, r *http.Request) error {
 	layoutData.Seo = templates.SeoMetadata{
 		CanIndex:  false,
 		CanFollow: false,
-		PageUrl:   "/dashboard/pricing/",
+		PageUrl:   "/dashboard/services/",
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*10)
