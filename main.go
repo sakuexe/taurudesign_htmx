@@ -74,7 +74,7 @@ func main() {
 	// prior works dashboard routes
 	priorWorksRouter := http.NewServeMux()
 	priorWorksRouter.HandleFunc("GET /", httperrors.ErrorHandler(dashboard.PriorWorksDashboardHandler))
-	priorWorksRouter.HandleFunc("PUT /{id}", httperrors.ErrorHandler(dashboard.ServiceCardHandler))
+	priorWorksRouter.HandleFunc("PUT /{id}", httperrors.ErrorHandler(dashboard.PriorWorkCardHandler))
 
 	router.Handle("/dashboard/", http.StripPrefix("/dashboard", middleware.Authenticate(dashboardRouter)))
 	router.Handle("/dashboard/services/", http.StripPrefix("/dashboard/services", middleware.Authenticate(servicesRouter)))

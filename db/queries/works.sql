@@ -30,6 +30,12 @@ LIMIT 1;
 INSERT INTO work(name, description, material_id, size, price, model_url, model_color) 
 VALUES (?, ?, ?, ?, ?, ?, ?);
 
+-- name: UpdateWork :one
+UPDATE work
+SET name = ?, price = ?, description = ?
+WHERE work_id = ?
+RETURNING *;
+
 -- name: AddWorkImage :exec
 INSERT INTO work_image(work_id, image_url)
 VALUES (?, ?);

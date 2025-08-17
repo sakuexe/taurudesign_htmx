@@ -16,28 +16,27 @@ templ worksPageHeadContent() {
 
 templ Index(layoutData *templates.LayoutData, works *[]database.Work) {
 	@templates.Layout(layoutData, worksPageHeadContent()) {
-    <section aria-label="breadcrumb" class="content breadcrumb">
-      <ol>
-        <li>
-          <a href="/dashboard">Hallintapaneeli</a>
-        </li>
-        <li>
-          <a href={ templ.SafeURL(layoutData.Seo.PageUrl) }>{ layoutData.Title }</a>
-        </li>
-      </ol>
-    </section>
-
+		<section aria-label="breadcrumb" class="content breadcrumb">
+			<ol>
+				<li>
+					<a href="/dashboard">Hallintapaneeli</a>
+				</li>
+				<li>
+					<a href={ templ.SafeURL(layoutData.Seo.PageUrl) }>{ layoutData.Title }</a>
+				</li>
+			</ol>
+		</section>
 		<section class="content">
 			<div class="wide">
 				for _, work := range *works {
-					@WorkCard(&work)
+					@WorkCard(&work, map[string]string{})
 				}
 			</div>
 		</section>
 	}
 }
 
-templ WorkCard(work *database.Work) {
+templ WorkCard(work *database.Work, errors map[string]string) {
 	<form
 		hx-put={ fmt.Sprintf("/dashboard/works/%d", work.WorkID) }
 		hx-trigger="change,submit"
@@ -55,8 +54,17 @@ templ WorkCard(work *database.Work) {
 				name="name"
 				required
 				value={ work.Name }
+				if (errors["name"] != "") {
+					aria-invalid
+				}
 			/>
-			<span>Työn nimi:</span>
+			<span>
+				if (errors["name"] == "") {
+					Työn nimi:
+				} else {
+					{ errors["name"] }
+				}
+			</span>
 		</label>
 		// work final price
 		<label>
@@ -67,18 +75,28 @@ templ WorkCard(work *database.Work) {
 				min="0"
 				step="0.01"
 				required
-				value={ fmt.Sprint(work.Price) }
+				value={ fmt.Sprint(work.Price.Float64) }
+				if (errors["price"] != "") {
+					aria-invalid
+				}
 			/>
 			<span>Hinta:</span>
 		</label>
+		<span>{ errors["price"] }</span>
 		// work description
 		<label>
 			<textarea
 				id="description"
 				name="description"
-        rows="8"
+				rows="8"
 			>{ work.Description }</textarea>
-			<span>Tekstisiältö:</span>
+			<span>
+				if (errors["description"] == "") {
+					Tekstisiältö:
+				} else {
+					{ errors["description"] }
+				}
+			</span>
 		</label>
 		// last updated
 		<p class="opacity-75 px-4">Viimeksi päivitetty: { work.UpdatedAt.Time.Format(business.TimeFormat) }</p>
@@ -87,7 +105,14 @@ templ WorkCard(work *database.Work) {
 			class="dashboard-loader absolute top-0 left-0 w-full h-full flex flex-col items-center
       justify-center gap-2 scale-110 bg-primary-bg/75 z-10 motion-safe:transition-all"
 		>
-			<img src="/static/images/staff/jere_the_kauppi.webp" alt="lataus jere" width="125" height="150"/>
+			<img
+				src="/static/images/staff/jere_the_kauppi.webp"
+				alt="lataus jere"
+				width="125"
+				height="150"
+				loading="lazy"
+				decoding="async"
+			/>
 			<p>Röin alla...</p>
 		</div>
 	</form>

@@ -319,3 +319,40 @@ func (q *Queries) GetWorks(ctx context.Context) ([]Work, error) {
 	}
 	return items, nil
 }
+
+const updateWork = `-- name: UpdateWork :one
+UPDATE work
+SET name = ?, price = ?, description = ?
+WHERE work_id = ?
+RETURNING work_id, name, description, material_id, size, price, model_url, model_color, created_at, updated_at
+`
+
+type UpdateWorkParams struct {
+	Name        string
+	Price       sql.NullFloat64
+	Description string
+	WorkID      int64
+}
+
+func (q *Queries) UpdateWork(ctx context.Context, arg UpdateWorkParams) (Work, error) {
+	row := q.db.QueryRowContext(ctx, updateWork,
+		arg.Name,
+		arg.Price,
+		arg.Description,
+		arg.WorkID,
+	)
+	var i Work
+	err := row.Scan(
+		&i.WorkID,
+		&i.Name,
+		&i.Description,
+		&i.MaterialID,
+		&i.Size,
+		&i.Price,
+		&i.ModelUrl,
+		&i.ModelColor,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}

@@ -81,3 +81,16 @@ form > label > textarea:is(:-webkit-autofill, :autofill) {
 form > button[type="submit"] {
   width: 100%;
 }
+
+/* errors */
+form input[aria-invalid],
+form input:invalid {
+  border-color: var(--color-secondary);
+}
+
+form label:has(input[aria-invalid]) span::before,
+form label:has(input:invalid) span::before {
+  content: "⚠";
+  margin-right: 1ch;
+  color: var(--color-secondary-text);
+}

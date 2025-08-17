@@ -11,21 +11,32 @@ import (
 templ pricingPageHeadContent() {
 	<link rel="stylesheet" href={ files.AppendVersion("/static/css/forms.css") }/>
 	<link rel="stylesheet" href={ files.AppendVersion("/static/css/components/dashboard-card.css") }/>
+	<link rel="stylesheet" href={ files.AppendVersion("/static/css/dashboardedit.css") }/>
 }
 
 templ Index(layoutData *templates.LayoutData, prices *[]database.Service) {
 	@templates.Layout(layoutData, pricingPageHeadContent()) {
+		<section aria-label="breadcrumb" class="content breadcrumb">
+			<ol>
+				<li>
+					<a href="/dashboard">Hallintapaneeli</a>
+				</li>
+				<li>
+					<a href={ templ.SafeURL(layoutData.Seo.PageUrl) }>{ layoutData.Title }</a>
+				</li>
+			</ol>
+		</section>
 		<section class="content">
 			<div class="wide">
 				for _, service := range *prices {
-					@ServiceCard(&service)
+					@ServiceCard(&service, map[string]string{})
 				}
 			</div>
 		</section>
 	}
 }
 
-templ ServiceCard(service *database.Service) {
+templ ServiceCard(service *database.Service, errors map[string]string) {
 	<form
 		hx-put={ fmt.Sprintf("/dashboard/services/%d", service.ServiceID) }
 		hx-trigger="change,submit"
@@ -43,8 +54,17 @@ templ ServiceCard(service *database.Service) {
 				name="name"
 				required
 				value={ service.Name }
+				if (errors["name"] != "") {
+					aria-invalid
+				}
 			/>
-			<span>Palvelunimike:</span>
+			<span>
+				if (errors["name"] == "") {
+					Palvelun nimi:
+				} else {
+					{ errors["name"] }
+				}
+			</span>
 		</label>
 		// service hourly service
 		<label>
@@ -56,8 +76,17 @@ templ ServiceCard(service *database.Service) {
         step="0.01"
 				required
 				value={ fmt.Sprint(float64(service.PriceCents) / 100) }
+				if (errors["price"] != "") {
+					aria-invalid
+				}
 			/>
-			<span>Hinta:</span>
+			<span>
+				if (errors["price"] == "") {
+					Hinta:
+				} else {
+					{ errors["price"] }
+				}
+			</span>
 		</label>
 		// service hourly (SALE) service
 		<label>
@@ -68,8 +97,17 @@ templ ServiceCard(service *database.Service) {
         min="0"
         step="0.01"
 				value={ fmt.Sprint(float64(service.SalePriceCents) / 100) }
+				if (errors["price"] != "") {
+					aria-invalid
+				}
 			/>
-			<span>Alennus Hinta:</span>
+			<span>
+				if (errors["price"] == "") {
+					Alennus Hinta:
+				} else {
+					{ errors["price"] }
+				}
+			</span>
 		</label>
 		// last updated
 		<p class="opacity-75 px-4">Viimeksi päivitetty: { service.UpdatedAt.Time.Format(business.TimeFormat) }</p>

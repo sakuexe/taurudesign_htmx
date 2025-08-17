@@ -60,13 +60,14 @@ func ServiceCardHandler(w http.ResponseWriter, r *http.Request) error {
 		)
 	}
 
-	updatedService, err := parseServiceForm(r, &currentService)
+	updatedService, parseErrors := parseServiceForm(r)
 	if err != nil {
+		updatedService.ServiceID = int64(serviceID)
 		return httperrors.NewHttpError(
 			http.StatusBadRequest,
 			err.Error(),
 			"could not parse the form",
-			services.ServiceCardError("Täytettyjä tietoja ei voitu parsia"),
+			services.ServiceCard(updatedService, parseErrors),
 		)
 	}
 
@@ -90,19 +91,21 @@ func ServiceCardHandler(w http.ResponseWriter, r *http.Request) error {
 	updatedService.UpdatedAt = sql.NullTime{Time: time.Now(), Valid: true}
 	updatedService.ServiceID = currentService.ServiceID
 
-	component := services.ServiceCard(updatedService)
+	component := services.ServiceCard(updatedService, map[string]string{})
 	return component.Render(r.Context(), w)
 }
 
-func parseServiceForm(r *http.Request, original *database.Service) (*database.Service, error) {
+func parseServiceForm(r *http.Request) (*database.Service, map[string]string) {
+	errors := map[string]string{}
 	err := r.ParseForm(); if err != nil {
-		return nil, err
+		errors["other"] = "Lomaketta ei voitu parsia"
+		return nil, errors
 	}
 	newService := database.Service{}
 
 	newName := r.PostFormValue("name")
 	if newName == "" {
-		newService.Name = original.Name
+		errors["name"] = "Nimi ei voi olla tyhjä"
 	} else {
 		newService.Name = newName
 	}
@@ -111,35 +114,37 @@ func parseServiceForm(r *http.Request, original *database.Service) (*database.Se
 	priceCents := math.Round(float64(priceEuros) * 100)
 
 	if err != nil {
-		slog.Warn("price in euros could not be parsed, not updating it", "error", err.Error(), "price", r.PostFormValue("price"))
-		newService.PriceCents = original.PriceCents
+		slog.Warn(
+			"price in euros could not be parsed, not updating it", 
+			"error", err.Error(), 
+			"price", r.PostFormValue("price"),
+		)
+		errors["price"] = "Hinta ei ollut desimaali muodossa"
 	} else {
 		newService.PriceCents = int64(priceCents)
 	}
 
 	if newService.PriceCents < 0 {
-		newService.PriceCents = 0
+		errors["price"] = "Hinta ei voi olla alle 0 euroa"
 	}
 
 	salePriceEuros, err := strconv.ParseFloat(r.PostFormValue("sale-price"), 32)
 	salePriceCents := math.Round(float64(salePriceEuros) * 100)
 
-	slog.Info("sale price in euros", "euros", salePriceEuros, "cents", salePriceCents)
-
 	if err != nil {
-		slog.Warn("price in euros could not be parsed, not updating it", "error", err.Error(), "price", r.PostFormValue("sale-price"))
-		newService.SalePriceCents = original.SalePriceCents
+		slog.Warn(
+			"price in euros could not be parsed, not updating it", 
+			"error", err.Error(), 
+			"price", r.PostFormValue("sale-price"),
+		)
+		errors["price"] = "Hintaa ei saatua muutettua tallennettavaan muotoon"
 	} else {
 		newService.SalePriceCents = int64(salePriceCents)
 	}
 
 	if newService.SalePriceCents < 0 {
-		newService.SalePriceCents = 0
+		errors["sale-price"] = "Alennushinta ei voi olla alle 0 euroa"
 	}
 
-	if newService.PriceCents < 0 {
-		newService.PriceCents = 0
-	}
-
-	return &newService, nil
+	return &newService, errors
 }
