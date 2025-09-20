@@ -84,12 +84,12 @@ form > button[type="submit"] {
 
 /* errors */
 form input[aria-invalid],
-form input:invalid {
+form input:user-invalid {
   border-color: var(--color-secondary);
 }
 
 form label:has(input[aria-invalid]) span::before,
-form label:has(input:invalid) span::before {
+form label:has(input:user-invalid) span::before {
   content: "⚠";
   margin-right: 1ch;
   color: var(--color-secondary-text);

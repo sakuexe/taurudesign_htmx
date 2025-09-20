@@ -37,7 +37,7 @@ func ContactHandler(writer http.ResponseWriter, request *http.Request) error {
 			ImageUrl: "/static/images/staff/jere.webp",
 			Title:    "Toimitusjohtaja, Kone- ja tuotantotekniikka",
 			Links: map[components.IconType]string{
-				components.IconTypeEmail:     "mailto:jeretauru@gmail.com",
+				components.IconTypeEmail:     "mailto:taurujere@gmail.com",
 				components.IconTypeLinkedin:  "https://www.linkedin.com/in/jere-tauru-85bb11220/",
 				components.IconTypeInstagram: "https://www.instagram.com/jeretauru/",
 			},
