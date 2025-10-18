@@ -1,5 +1,7 @@
 package templates
 
+import "github.com/sakuexe/taurudesign/internal/templates/components"
+
 type HeroText struct {
 	Header    string
 	Subheader string
@@ -13,12 +15,7 @@ templ pageHeading(text *HeroText) {
     [&>.bg-square]:-z-1 [&>.bg-square]:inset-0 [&>.bg-square]:m-auto"
 	>
 		<div class="flex gap-2 justify-center items-center flex-wrap">
-			<img
-				src="/static/images/td-white.svg"
-				alt="Taurudesign logo"
-				class="w-20"
-				width="150"
-			/>
+      @components.Logo("fill-primary w-20 h-auto")
 			<hgroup class="flex flex-col justify-center max-w-max leading-3">
 				<p class="w-max">{ text.Subheader }</p>
 				<h1 class="w-max font-bold text-3xl sm:text-4xl">{ text.Header }</h1>
