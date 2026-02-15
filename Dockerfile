@@ -34,12 +34,15 @@ RUN nix develop -c ./build.sh
 # deployment stage
 FROM scratch AS deployment
 
-WORKDIR /root/
+WORKDIR /app
 
-COPY --from=builder /go/src/taurudesign/bin/website .
-COPY --from=builder /go/src/taurudesign/result-bin/bin/jq /jq
+# copy binary owned by non-root UID
+COPY --from=builder --chown=10001:10001 /go/src/taurudesign/bin/website .
+COPY --from=builder --chown=10001:10001 /go/src/taurudesign/result-bin/bin/jq /jq
 COPY --from=builder /etc/ssl/certs/ca-bundle.crt /etc/ssl/certs/ca-certificates.crt
 
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 
-ENTRYPOINT ["./website", "--port", "80"]
+USER 50007
+
+ENTRYPOINT ["./website", "--port", "8080"]
