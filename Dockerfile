@@ -37,9 +37,12 @@ FROM scratch AS deployment
 WORKDIR /app
 
 # copy binary owned by non-root UID
-COPY --from=builder --chown=10001:10001 /go/src/taurudesign/bin/website .
-COPY --from=builder --chown=10001:10001 /go/src/taurudesign/result-bin/bin/jq /jq
+COPY --from=builder --chown=50007:50007 /go/src/taurudesign/bin/website .
+COPY --from=builder --chown=50007:50007 /go/src/taurudesign/result-bin/bin/jq /jq
 COPY --from=builder /etc/ssl/certs/ca-bundle.crt /etc/ssl/certs/ca-certificates.crt
+
+# make the /app folder be owned by 50007
+COPY --from=builder --chown=50007:50007 /dev/null /app/.keep
 
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 
