@@ -28,22 +28,21 @@ services:
       # enable watchtower
       - "com.centurylinklabs.watchtower.enable=true"
     restart: unless-stopped
-    # user: root
     entrypoint: ./website --port 80
     env_file:
       - .env
     volumes:
       - type: bind
         source: ./logs
-        target: /root/logs
+        target: /app/logs
         read_only: false
       - type: bind
         source: ./db
-        target: /root/db
+        target: /app/db
         read_only: false
       - type: bind
         source: ./static
-        target: /root/static
+        target: /app/static
         read_only: true
     ports:
       - "80"
@@ -53,7 +52,7 @@ services:
 
   traefik:
     container_name: traefik
-    image: traefik:v3.4
+    image: traefik:v3.6
     command:
       - "--api.insecure=true"
       - "--providers.docker=true"
@@ -71,6 +70,8 @@ services:
       # - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
       # logs
       - "--log.level=INFO"
+      # rootless docker socker
+      - "--providers.docker.endpoint=unix:///var/run/docker.sock"
     ports:
       # host:container
       - "80:80"
@@ -78,8 +79,8 @@ services:
       # Web UI
       - "8080:8080"
     volumes:
-      # allow Traefik to listen for docker events
-      - /var/run/docker.sock:/var/run/docker.sock
+      # allow Traefik to listen for docker events (rootless)
+      - /run/user/1000/docker.sock:/var/run/docker.sock:ro
       # persist the ssl certificate
       - letsencrypt:/letsencrypt
       # SSL certs
@@ -91,7 +92,7 @@ services:
     # watchtower checks for new pushes to the portfolio image
     # and then pulls them automatically
     # https://containrrr.dev/watchtower
-    image: containrrr/watchtower
+    image: nickfedor/watchtower:1.13
     command:
       # https://containrrr.dev/watchtower/arguments
       - "--label-enable"
@@ -103,8 +104,9 @@ services:
       - "--log-level"
       - "warn"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /run/user/1000/docker.sock:/var/run/docker.sock:ro
       - /home/sakuk/.docker/config.json:/config.json:ro
+    restart: always
     # use the host's github proxies, so that ipv6 works with github
     # otherwise watchtower cannot connect to gchr.io
     network_mode: "host"
