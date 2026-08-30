@@ -17,7 +17,8 @@ import (
 var (
 	EmailRecievers string
 	EmailSender    string
-	PassCode       string
+	ProjectID      string
+	SecretKey      string
 )
 
 // makes sure that when the program starts the needed env variables are set
@@ -40,11 +41,19 @@ func init() {
 		isInvalid = true
 	}
 
-	if PassCode == "" {
-		PassCode = strings.TrimSpace(os.Getenv("GMAIL_CODE"))
+	if SecretKey == "" {
+		SecretKey = strings.TrimSpace(os.Getenv("SECRET_KEY"))
 	}
-	if PassCode == "" {
-		slog.Error("GMAIL_CODE environment variable is not set!!!!!")
+	if SecretKey == "" {
+		slog.Error("SECRET_KEY environment variable is not set!!!!!")
+		isInvalid = true
+	}
+
+	if ProjectID == "" {
+		ProjectID = strings.TrimSpace(os.Getenv("PROJECT_ID"))
+	}
+	if ProjectID == "" {
+		slog.Error("PROJECT_ID environment variable is not set!!!!!")
 		isInvalid = true
 	}
 
@@ -68,13 +77,19 @@ func SendEmail(subjectMsg, body, clientEmail string) error {
 	subjectWithTimestamp := fmt.Sprintf("%s - %s", subjectMsg, timestamp)
 
 	// email content information
-	mime := "MIME-version: 1.0;\nContent-Type: text/html; charset=\"UTF-8\";\n\n"
-	subject := fmt.Sprintf("Subject: %s\n", subjectWithTimestamp)
-	msg := []byte(subject + mime + createEmailBody(body, clientEmail))
+	mime := "MIME-Version: 1.0\r\n" +
+		"Content-Type: text/html; charset=\"UTF-8\"\r\n"
+
+	msg := []byte("From: " + EmailSender + "\r\n" +
+		"To: " + strings.Join(recievers, ",") + "\r\n" +
+		"Subject: " + subjectWithTimestamp + "\r\n" +
+		mime +
+		"\r\n" +
+		createEmailBody(body, clientEmail))
 
 	err := smtp.SendMail(
-		"smtp.gmail.com:587", // email sending address
-		smtp.PlainAuth("", EmailSender, PassCode, "smtp.gmail.com"), // auth
+		"smtp.tem.scaleway.com:587",                                       // email sending address
+		smtp.PlainAuth("", ProjectID, SecretKey, "smtp.tem.scaleway.com"), // auth
 		EmailSender, recievers, // from -> to
 		msg, // actual body of the message
 	)

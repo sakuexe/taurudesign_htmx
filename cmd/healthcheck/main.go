@@ -71,7 +71,7 @@ func sendNotificationEmail(body *emailTemplates.HealthCheckBody) error {
 
 	err := smtp.SendMail(
 		"smtp.gmail.com:587", // email sending address
-		smtp.PlainAuth("", email.EmailSender, email.PassCode, "smtp.gmail.com"), // auth
+		smtp.PlainAuth("", email.EmailSender, email.SecretKey, "smtp.gmail.com"), // auth
 		email.EmailSender, recievers, // from -> to
 		msg, // actual body of the message
 	)

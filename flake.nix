@@ -46,7 +46,8 @@
               # should include the following variables (no quotes)
               # GMAIL_CODE=aa bb cc dd
               # EMAIL_SENDER=email.sender@gmail.com
-              export GMAIL_CODE=$(grep "GMAIL_CODE" .env.local | cut -d"=" -f2)
+              export SECRET_KEY=$(grep "SECRET_KEY" .env.local | cut -d"=" -f2)
+              export PROJECT_ID=$(grep "PROJECT_ID" .env.local | cut -d"=" -f2)
               export EMAIL_SENDER=$(grep "EMAIL_SENDER" .env.local | cut -d"=" -f2)
               export EMAIL_RECIEVERS=$(grep "EMAIL_RECIEVERS" .env.local | cut -d"=" -f2)
             '';
