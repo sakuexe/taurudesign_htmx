@@ -102,6 +102,8 @@
               export EMAIL_SENDER="dummy@example.com"
               export EMAIL_RECIEVERS="test@example.com"
               export ALLOWED_ORIGINS="http://localhost:8080 http://localhost:8080"
+              export PROJECT_ID=30c03b6c-9616-4f3c-873e-423f647d42a7
+              export SECRET_KEY=bcfd5bc0-e358-4ef5-b0b7-406294006ccc
 
               # run security tests
               staticcheck . ./internal/...
